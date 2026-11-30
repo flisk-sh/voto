@@ -12,21 +12,24 @@ exports[`markup baseline SCR-03 listing, a voter, the launch is live 1`] = `
 <nav role="navigation" aria-label="Main">
 <div>
 <div>
-<a href="/">
-<span>
+<div>
+<a aria-label="Voto" href="/">
 <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 <rect x="3" y="7" width="10" height="6.5" rx="1.5">
 </rect>
 <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2">
 </path>
 </svg>
-</span>
-<span>
-<span>
-<span>voto</span>
-</span>
-</span>
 </a>
+<span>
+<a data-astryx-pressable="" data-color="secondary" href="https://flisk.sh">
+<span data-type="body" data-size="xsm" data-color="inherit">Flisk</span>
+</a>
+<a data-astryx-pressable="" data-color="primary" href="/">
+<span data-type="body" data-color="inherit">voto</span>
+</a>
+</span>
+</div>
 </div>
 <div>
 <a data-astryx-pressable="" href="/">Today</a>
@@ -37,12 +40,31 @@ exports[`markup baseline SCR-03 listing, a voter, the launch is live 1`] = `
 <div>
 <div data-direction="horizontal" data-gap="2">
 <div data-direction="horizontal" data-gap="2">
-<a aria-label="Ada" aria-describedby="_R_2f5b_" data-avatar-item="" data-size="sm" data-shape="circle" href="/me/notice">
+<button type="button" data-variant="ghost" data-size="md" data-elevation="none" data-astryx-pressable="" aria-haspopup="menu" aria-expanded="false" aria-controls="_R_2f5b_" data-astryx-edge-comp="">
+<span>
+<span>
+<div role="img" aria-label="Ada" tabindex="0" data-size="sm" data-shape="circle">
 <div>
 <div data-size="sm">
 </div>
 </div>
-</a>
+</div>
+<template>
+</template>
+</span>
+<span>Ada</span>
+<span>
+<span aria-hidden="true" data-size="sm" data-color="inherit">
+<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="m6 9 6 6 6-6">
+</path>
+</svg>
+</span>
+</span>
+</span>
+<span role="status" aria-live="polite">
+</span>
+</button>
 <template>
 </template>
 </div>
@@ -209,21 +231,24 @@ exports[`markup baseline SCR-01 board, a visitor 1`] = `
 <nav role="navigation" aria-label="Main">
 <div>
 <div>
-<a href="/">
-<span>
+<div>
+<a aria-label="Voto" href="/">
 <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 <rect x="3" y="7" width="10" height="6.5" rx="1.5">
 </rect>
 <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2">
 </path>
 </svg>
-</span>
-<span>
-<span>
-<span>voto</span>
-</span>
-</span>
 </a>
+<span>
+<a data-astryx-pressable="" data-color="secondary" href="https://flisk.sh">
+<span data-type="body" data-size="xsm" data-color="inherit">Flisk</span>
+</a>
+<a data-astryx-pressable="" data-color="primary" href="/">
+<span data-type="body" data-color="inherit">voto</span>
+</a>
+</span>
+</div>
 </div>
 <div>
 <a aria-current="page" data-astryx-pressable="" data-selected="selected" href="/">Today</a>
@@ -465,21 +490,24 @@ exports[`markup baseline SCR-01 board, a voter who voted, after the lock 1`] = `
 <nav role="navigation" aria-label="Main">
 <div>
 <div>
-<a href="/">
-<span>
+<div>
+<a aria-label="Voto" href="/">
 <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 <rect x="3" y="7" width="10" height="6.5" rx="1.5">
 </rect>
 <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2">
 </path>
 </svg>
-</span>
-<span>
-<span>
-<span>voto</span>
-</span>
-</span>
 </a>
+<span>
+<a data-astryx-pressable="" data-color="secondary" href="https://flisk.sh">
+<span data-type="body" data-size="xsm" data-color="inherit">Flisk</span>
+</a>
+<a data-astryx-pressable="" data-color="primary" href="/">
+<span data-type="body" data-color="inherit">voto</span>
+</a>
+</span>
+</div>
 </div>
 <div>
 <a aria-current="page" data-astryx-pressable="" data-selected="selected" href="/">Today</a>
@@ -490,12 +518,31 @@ exports[`markup baseline SCR-01 board, a voter who voted, after the lock 1`] = `
 <div>
 <div data-direction="horizontal" data-gap="2">
 <div data-direction="horizontal" data-gap="2">
-<a aria-label="Ada" aria-describedby="_R_2f5b_" data-avatar-item="" data-size="sm" data-shape="circle" href="/me/notice">
+<button type="button" data-variant="ghost" data-size="md" data-elevation="none" data-astryx-pressable="" aria-haspopup="menu" aria-expanded="false" aria-controls="_R_2f5b_" data-astryx-edge-comp="">
+<span>
+<span>
+<div role="img" aria-label="Ada" tabindex="0" data-size="sm" data-shape="circle">
 <div>
 <div data-size="sm">
 </div>
 </div>
-</a>
+</div>
+<template>
+</template>
+</span>
+<span>Ada</span>
+<span>
+<span aria-hidden="true" data-size="sm" data-color="inherit">
+<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="m6 9 6 6 6-6">
+</path>
+</svg>
+</span>
+</span>
+</span>
+<span role="status" aria-live="polite">
+</span>
+</button>
 <template>
 </template>
 </div>
@@ -760,21 +807,24 @@ exports[`markup baseline SCR-07 my launches 1`] = `
 <nav role="navigation" aria-label="Main">
 <div>
 <div>
-<a href="/">
-<span>
+<div>
+<a aria-label="Voto" href="/">
 <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 <rect x="3" y="7" width="10" height="6.5" rx="1.5">
 </rect>
 <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2">
 </path>
 </svg>
-</span>
-<span>
-<span>
-<span>voto</span>
-</span>
-</span>
 </a>
+<span>
+<a data-astryx-pressable="" data-color="secondary" href="https://flisk.sh">
+<span data-type="body" data-size="xsm" data-color="inherit">Flisk</span>
+</a>
+<a data-astryx-pressable="" data-color="primary" href="/">
+<span data-type="body" data-color="inherit">voto</span>
+</a>
+</span>
+</div>
 </div>
 <div>
 <a data-astryx-pressable="" href="/">Today</a>
@@ -785,12 +835,31 @@ exports[`markup baseline SCR-07 my launches 1`] = `
 <div>
 <div data-direction="horizontal" data-gap="2">
 <div data-direction="horizontal" data-gap="2">
-<a aria-label="Ada" aria-describedby="_R_2f5b_" data-avatar-item="" data-size="sm" data-shape="circle" href="/me/notice">
+<button type="button" data-variant="ghost" data-size="md" data-elevation="none" data-astryx-pressable="" aria-haspopup="menu" aria-expanded="false" aria-controls="_R_2f5b_" data-astryx-edge-comp="">
+<span>
+<span>
+<div role="img" aria-label="Ada" tabindex="0" data-size="sm" data-shape="circle">
 <div>
 <div data-size="sm">
 </div>
 </div>
-</a>
+</div>
+<template>
+</template>
+</span>
+<span>Ada</span>
+<span>
+<span aria-hidden="true" data-size="sm" data-color="inherit">
+<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="m6 9 6 6 6-6">
+</path>
+</svg>
+</span>
+</span>
+</span>
+<span role="status" aria-live="polite">
+</span>
+</button>
 <template>
 </template>
 </div>
@@ -1060,21 +1129,24 @@ exports[`markup baseline SCR-02 results, a corrected final day with an award 1`]
 <nav role="navigation" aria-label="Main">
 <div>
 <div>
-<a href="/">
-<span>
+<div>
+<a aria-label="Voto" href="/">
 <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 <rect x="3" y="7" width="10" height="6.5" rx="1.5">
 </rect>
 <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2">
 </path>
 </svg>
-</span>
-<span>
-<span>
-<span>voto</span>
-</span>
-</span>
 </a>
+<span>
+<a data-astryx-pressable="" data-color="secondary" href="https://flisk.sh">
+<span data-type="body" data-size="xsm" data-color="inherit">Flisk</span>
+</a>
+<a data-astryx-pressable="" data-color="primary" href="/">
+<span data-type="body" data-color="inherit">voto</span>
+</a>
+</span>
+</div>
 </div>
 <div>
 <a data-astryx-pressable="" href="/">Today</a>

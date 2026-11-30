@@ -1,4 +1,4 @@
-import { AppShell, Avatar, Badge, Button, HStack, Layout, Text, TopNav, TopNavHeading, TopNavItem, VStack } from "@astryxdesign/core";
+import { AppShell, Avatar, Badge, Button, DropdownMenu, DropdownMenuDivider, DropdownMenuItem, HStack, Layout, Text, TopNav, TopNavHeading, TopNavItem, VStack } from "@astryxdesign/core";
 import type { ReactNode } from "react";
 import { useContext } from "react";
 import type { Me } from "../context";
@@ -23,6 +23,12 @@ function navLinks(me: Me | null) {
   return [...LINKS, ...(me ? [{ href: "/me/launches", label: "My launches" }] : []), ...(me?.is_moderator ? [{ href: "/mod", label: "Review queue" }] : [])];
 }
 
+/** Ends the session on the server (the cookie is HttpOnly, so only the server can clear it), then starts over on the board. */
+export async function signOut(go: (to: string) => void = (to) => window.location.assign(to)): Promise<void> {
+  await fetch("/api/v1/session", { method: "DELETE", credentials: "same-origin" }).catch(() => null);
+  go("/");
+}
+
 /** The page frame of every screen, Astryx only: TopNav on desktop, the mobile menu below 640 px (design-system, Platform posture). */
 export function Page({ me, banner, current, children }: PageProps) {
   const phone = useContext(DeviceHint);
@@ -30,7 +36,16 @@ export function Page({ me, banner, current, children }: PageProps) {
   const who = me ? (
     <HStack gap={2} vAlign="center">
       {me.unread_notices > 0 ? <Badge label={`${me.unread_notices} new`} variant="warning" /> : null}
-      <Avatar src={me.account.avatar_url ?? undefined} name={me.account.display_name} size="sm" href="/me/notice" tooltip={me.unread_notices > 0 ? `${me.account.display_name}, ${me.unread_notices} new notices` : `${me.account.display_name}, notices`} />
+      <DropdownMenu
+        button={{ label: me.account.display_name, variant: "ghost", icon: <Avatar src={me.account.avatar_url ?? undefined} name={me.account.display_name} size="sm" /> }}
+        alignment="end"
+        menuWidth={220}
+      >
+        <DropdownMenuItem label="Notices" description={me.unread_notices > 0 ? `${me.unread_notices} new` : undefined} href="/me/notice" />
+        <DropdownMenuItem label="My launches" href="/me/launches" />
+        <DropdownMenuDivider />
+        <DropdownMenuItem label="Sign out" onClick={() => void signOut()} />
+      </DropdownMenu>
     </HStack>
   ) : (
     <Button label="Sign in" href="/sign-in" variant="secondary" />
@@ -40,7 +55,7 @@ export function Page({ me, banner, current, children }: PageProps) {
       topNav={
         <TopNav
           label="Main"
-          heading={<TopNavHeading logo={<LockIcon />} logoLabel="Voto" heading="voto" headingHref="/" />}
+          heading={<TopNavHeading logo={<LockIcon />} logoLabel="Voto" superheading="Flisk" superheadingHref="https://flisk.sh" heading="voto" headingHref="/" />}
           startContent={links.map((l) => (
             <TopNavItem key={l.href} href={l.href} label={l.label} isSelected={l.href === current} />
           ))}
@@ -61,6 +76,7 @@ export function Page({ me, banner, current, children }: PageProps) {
               <TopNavItem key={l.href} href={l.href} label={l.label} isSelected={l.href === current} />
             ))}
             <Button label="Launch a product" href="/submit" variant="primary" />
+            {me ? <Button label="Sign out" variant="secondary" onClick={() => void signOut()} /> : null}
           </VStack>
         ),
       }}

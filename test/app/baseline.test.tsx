@@ -13,7 +13,9 @@ import { html } from "../support/render";
 const card = (n: number) => ({ launch_id: `l${n}`, listing_id: `p${n}`, name: `Product ${n}`, tagline: `Tagline ${n}`, category: "tools", kind: "software", platforms: ["web", "ios"], pricing_model: "free", price_summary: "Free", logo_url: null });
 const board: BoardData = { day: "2026-12-10", sealed: true, vote_lock_at: "2026-12-11T05:59:00.000Z", next_day_starts_at: "2026-12-11T08:01:00.000Z", launches: [card(1), card(2)] };
 const me: Me = { account: { id: "a1", provider: "github", display_name: "Ada", avatar_url: null, state: "active" }, unread_notices: 0, is_moderator: false };
-const bare = (h: string) => h.replace(/ class="[^"]*"/g, "").replace(/ style="[^"]*"/g, "").replace(/></g, ">\n<");
+// Date wording comes from the platform's ICU: macOS writes "Dec 9, 2026 at 12:00 AM", Linux CI "Dec 9, 2026, 12:00 AM". One form for both.
+const sameDateWording = (h: string) => h.replace(/(\d{4}) at (\d{1,2}:\d{2})/g, "$1, $2");
+const bare = (h: string) => sameDateWording(h.replace(/ class="[^"]*"/g, "").replace(/ style="[^"]*"/g, "").replace(/></g, ">\n<"));
 
 const listing: ListingData = {
   id: "p1", maker_id: "m1", origin: "maker", name: "Test Product", tagline: "A small tool", website_url: "https://example.test/path", app_store_url: null, logo_url: null,

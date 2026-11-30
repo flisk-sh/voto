@@ -1125,7 +1125,7 @@ exports[`markup baseline SCR-02 results, a corrected final day with an award 1`]
 <span dir="ltr">Final</span>
 </span>
 <span data-type="body" data-size="sm" data-color="secondary">Revealed <span data-type="supporting" data-color="secondary" data-format="date_time">
-<time dateTime="2026-12-09T08:00:00.000Z">Dec 9, 2026 at 12:00 AM</time>
+<time dateTime="2026-12-09T08:00:00.000Z">Dec 9, 2026, 12:00 AM</time>
 </span>
 </span>
 </div>

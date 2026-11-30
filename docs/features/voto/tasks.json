@@ -1,0 +1,634 @@
+{
+  "slug": "voto",
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Scaffold the Voto Worker, tooling, route table and error outcomes",
+      "layer": "wiring",
+      "deps": [],
+      "acs": [],
+      "dod": "`bun test` passes, including a contract test that every `operationId` in `contracts/openapi.yaml` has a route-table entry and a handler module",
+      "files_hint": [
+        "package.json",
+        "wrangler.toml",
+        "tsconfig.json",
+        ".spectral.yaml",
+        ".github/workflows/",
+        "src/worker.ts",
+        "src/app/",
+        "src/api/",
+        "src/jobs/",
+        "src/adapters/",
+        "src/domain/errors.ts",
+        "test/"
+      ],
+      "file": "docs/features/voto/tasks/t01-scaffold-worker-and-tooling.md",
+      "status": "done"
+    },
+    {
+      "id": "T2",
+      "title": "Promote the 14 staged catalog migrations to the live D1 tree",
+      "layer": "migration",
+      "deps": [
+        "T1"
+      ],
+      "acs": [
+        "AC-09",
+        "AC-18"
+      ],
+      "dod": "every staged pair is present in `migrations/` byte for byte and applies to an empty D1 with `wrangler d1 migrations apply --local`",
+      "files_hint": [
+        "migrations/",
+        "schema.sql",
+        "docs/features/voto/migrations/01_*",
+        "docs/features/voto/migrations/02_*",
+        "docs/features/voto/migrations/03_*",
+        "docs/features/voto/migrations/04_*",
+        "docs/features/voto/migrations/05_*",
+        "docs/features/voto/migrations/06_*",
+        "docs/features/voto/migrations/07_*",
+        "docs/features/voto/migrations/08_*",
+        "docs/features/voto/migrations/09_*",
+        "docs/features/voto/migrations/10_*",
+        "docs/features/voto/migrations/11_*",
+        "docs/features/voto/migrations/12_*",
+        "docs/features/voto/migrations/13_*",
+        "docs/features/voto/migrations/14_*",
+        "test/migrations/"
+      ],
+      "file": "docs/features/voto/tasks/t02-promote-catalog-migrations.md",
+      "status": "done"
+    },
+    {
+      "id": "T3",
+      "title": "Build the launch calendar, launch rules and listing rules in the domain",
+      "layer": "domain",
+      "deps": [
+        "T1"
+      ],
+      "acs": [
+        "AC-07",
+        "AC-08",
+        "AC-09",
+        "AC-20",
+        "AC-23"
+      ],
+      "dod": "unit tests pass for calendar (including both DST changes), launch-day range, move rule, lock, product key, validation (one test per field limit) and offer expiry",
+      "files_hint": [
+        "src/domain/launch/",
+        "src/domain/listing/",
+        "test/domain/launch/",
+        "test/domain/listing/"
+      ],
+      "file": "docs/features/voto/tasks/t03-build-launch-and-listing-rules.md",
+      "status": "done"
+    },
+    {
+      "id": "T4",
+      "title": "Build trust scoring, not-counted grouping and ranking in the domain",
+      "layer": "domain",
+      "deps": [
+        "T1"
+      ],
+      "acs": [
+        "AC-03b",
+        "AC-13",
+        "AC-14",
+        "AC-15"
+      ],
+      "dod": "unit and property tests pass using only the sample rules file",
+      "files_hint": [
+        "src/domain/trust/",
+        "test/domain/trust/",
+        "test/fixtures/trust-rules.sample.ts"
+      ],
+      "file": "docs/features/voto/tasks/t04-build-trust-scoring-rules.md",
+      "status": "done"
+    },
+    {
+      "id": "T5",
+      "title": "Build the vote rules and the moderation rules in the domain",
+      "layer": "domain",
+      "deps": [
+        "T3"
+      ],
+      "acs": [
+        "AC-04",
+        "AC-05",
+        "AC-11b",
+        "AC-18",
+        "AC-21",
+        "AC-22"
+      ],
+      "dod": "unit tests cover every decision above and every branch in the inlined flows",
+      "files_hint": [
+        "src/domain/vote/",
+        "src/domain/moderation/",
+        "test/domain/vote/",
+        "test/domain/moderation/"
+      ],
+      "file": "docs/features/voto/tasks/t05-build-vote-and-moderation-rules.md",
+      "status": "done"
+    },
+    {
+      "id": "T6",
+      "title": "Build the D1 repositories, snapshot cache and test fixtures",
+      "layer": "infra",
+      "deps": [
+        "T2",
+        "T3"
+      ],
+      "acs": [
+        "AC-09",
+        "AC-10"
+      ],
+      "dod": "repository tests pass on the promoted migrations",
+      "files_hint": [
+        "src/adapters/d1/",
+        "src/adapters/cache/",
+        "test/fixtures/",
+        "test/adapters/d1/"
+      ],
+      "file": "docs/features/voto/tasks/t06-build-d1-repositories-and-snapshot-cache.md",
+      "status": "done"
+    },
+    {
+      "id": "T7",
+      "title": "Build the Day votes Durable Object: cast, take back, lock, seal",
+      "layer": "infra",
+      "deps": [
+        "T5"
+      ],
+      "acs": [
+        "AC-03",
+        "AC-03b",
+        "AC-04",
+        "AC-05",
+        "AC-21"
+      ],
+      "dod": "the interface test proves no pre-close operation can return a tally (QG-1)",
+      "files_hint": [
+        "src/adapters/dayvotes/",
+        "docs/features/voto/migrations/dayvotes/01_create_day_votes.up.sql",
+        "docs/features/voto/migrations/dayvotes/01_create_day_votes.down.sql",
+        "test/adapters/dayvotes/"
+      ],
+      "file": "docs/features/voto/tasks/t07-build-day-votes-durable-object.md",
+      "status": "done"
+    },
+    {
+      "id": "T8",
+      "title": "Build the guarded fetcher, login, Turnstile, mail and price-reader adapters",
+      "layer": "infra",
+      "deps": [
+        "T1"
+      ],
+      "acs": [
+        "AC-06",
+        "AC-14"
+      ],
+      "dod": "tests with fakes pass for every adapter, including the private-address and redirect cases",
+      "files_hint": [
+        "src/adapters/fetcher/",
+        "src/adapters/ai/",
+        "src/adapters/login/",
+        "src/adapters/turnstile/",
+        "src/adapters/mail/",
+        "test/adapters/"
+      ],
+      "file": "docs/features/voto/tasks/t08-build-outside-adapters-and-guarded-fetcher.md",
+      "status": "done"
+    },
+    {
+      "id": "T9",
+      "title": "Build the reveal alarm: score the day, write results, correct a day",
+      "layer": "app",
+      "deps": [
+        "T4",
+        "T6",
+        "T7"
+      ],
+      "acs": [
+        "AC-12",
+        "AC-13",
+        "AC-14",
+        "AC-15",
+        "AC-22"
+      ],
+      "dod": "a test reveals a day with established, new and automated voters and asserts the scores and the Maker totals by group (AC-13, AC-14, AC-15)",
+      "files_hint": [
+        "src/adapters/dayvotes/",
+        "src/adapters/dayvotes/reveal.ts",
+        "src/domain/trust/loader.ts",
+        "test/adapters/dayvotes/reveal.test.ts"
+      ],
+      "file": "docs/features/voto/tasks/t09-build-reveal-scoring-and-correction.md",
+      "status": "done"
+    },
+    {
+      "id": "T10",
+      "title": "Build the session, notice and vote endpoints",
+      "layer": "ports",
+      "deps": [
+        "T6",
+        "T7",
+        "T8"
+      ],
+      "acs": [
+        "AC-03",
+        "AC-04",
+        "AC-05",
+        "AC-06"
+      ],
+      "dod": "contract tests pass for every status of the eight operations",
+      "files_hint": [
+        "src/api/session.ts",
+        "src/api/votes.ts",
+        "test/api/session.test.ts",
+        "test/api/votes.test.ts"
+      ],
+      "file": "docs/features/voto/tasks/t10-build-session-and-vote-endpoints.md",
+      "status": "done"
+    },
+    {
+      "id": "T11",
+      "title": "Build the submit, edit, move-day, review and relaunch endpoints",
+      "layer": "ports",
+      "deps": [
+        "T3",
+        "T6"
+      ],
+      "acs": [
+        "AC-07",
+        "AC-08",
+        "AC-09",
+        "AC-11",
+        "AC-11b",
+        "AC-23",
+        "AC-30"
+      ],
+      "dod": "contract tests pass for all six operations and every status in the table above",
+      "files_hint": [
+        "src/api/listings.ts",
+        "src/api/spam-check.ts",
+        "test/api/listings.test.ts"
+      ],
+      "file": "docs/features/voto/tasks/t11-build-listing-and-launch-endpoints.md",
+      "status": "done"
+    },
+    {
+      "id": "T12",
+      "title": "Build the one-link import, the badge image, badge verification and claim endpoints",
+      "layer": "ports",
+      "deps": [
+        "T3",
+        "T6",
+        "T8"
+      ],
+      "acs": [
+        "AC-25",
+        "AC-26",
+        "AC-27",
+        "AC-30"
+      ],
+      "dod": "contract tests pass for all five operations",
+      "files_hint": [
+        "src/api/imports.ts",
+        "src/api/import/",
+        "src/api/badge.ts",
+        "src/api/claims.ts",
+        "test/api/imports.test.ts",
+        "test/api/badge.test.ts",
+        "test/api/claims.test.ts"
+      ],
+      "file": "docs/features/voto/tasks/t12-build-import-badge-and-claim-endpoints.md",
+      "status": "done"
+    },
+    {
+      "id": "T13",
+      "title": "Build the report, appeal, case, vote-detail, ban and correction endpoints",
+      "layer": "ports",
+      "deps": [
+        "T5",
+        "T6",
+        "T7",
+        "T8",
+        "T9"
+      ],
+      "acs": [
+        "AC-11b",
+        "AC-17",
+        "AC-18",
+        "AC-21",
+        "AC-22",
+        "AC-24"
+      ],
+      "dod": "contract tests pass for all eight operations",
+      "files_hint": [
+        "src/api/reports.ts",
+        "src/api/moderation.ts",
+        "test/api/reports.test.ts",
+        "test/api/moderation.test.ts"
+      ],
+      "file": "docs/features/voto/tasks/t13-build-moderation-report-and-appeal-endpoints.md",
+      "status": "done"
+    },
+    {
+      "id": "T14",
+      "title": "Build the board, day results, launch results, listing and mentions read endpoints",
+      "layer": "ports",
+      "deps": [
+        "T3",
+        "T6"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-02",
+        "AC-10",
+        "AC-12",
+        "AC-15",
+        "AC-16",
+        "AC-19",
+        "AC-20",
+        "AC-29"
+      ],
+      "dod": "contract tests pass for all five operations",
+      "files_hint": [
+        "src/api/results.ts",
+        "src/api/listings-read.ts",
+        "test/api/results.test.ts",
+        "test/api/listings-read.test.ts"
+      ],
+      "file": "docs/features/voto/tasks/t14-build-board-results-and-listing-read-endpoints.md",
+      "status": "done"
+    },
+    {
+      "id": "T15",
+      "title": "Build the cron dispatcher, day start, reveal hand-off, awards and seeding jobs",
+      "layer": "app",
+      "deps": [
+        "T6",
+        "T8",
+        "T9"
+      ],
+      "acs": [
+        "AC-10",
+        "AC-28"
+      ],
+      "dod": "tests with a fake clock and fakes pass for each job, including reruns",
+      "files_hint": [
+        "src/jobs/dispatcher.ts",
+        "src/jobs/job-run.ts",
+        "src/jobs/day-start.ts",
+        "src/jobs/reveal-handoff.ts",
+        "src/jobs/awards.ts",
+        "src/jobs/seed.ts",
+        "src/jobs/events.ts",
+        "test/jobs/"
+      ],
+      "file": "docs/features/voto/tasks/t15-build-dispatcher-day-start-awards-and-seeding.md",
+      "status": "done"
+    },
+    {
+      "id": "T16",
+      "title": "Build the price check, mentions and badge re-check jobs",
+      "layer": "app",
+      "deps": [
+        "T3",
+        "T8",
+        "T15"
+      ],
+      "acs": [
+        "AC-19",
+        "AC-27",
+        "AC-29"
+      ],
+      "dod": "tests for AC-19 (price change detected and Maker asked), AC-27 (badge re-check keeps or clears verification) and AC-29 (mentions saved, no effect on score or rank) pass",
+      "files_hint": [
+        "src/jobs/price-check.ts",
+        "src/jobs/mentions.ts",
+        "src/jobs/badge-recheck.ts",
+        "test/jobs/price-check.test.ts",
+        "test/jobs/mentions.test.ts",
+        "test/jobs/badge-recheck.test.ts"
+      ],
+      "file": "docs/features/voto/tasks/t16-build-price-check-mentions-and-badge-recheck-jobs.md",
+      "status": "done"
+    },
+    {
+      "id": "T17",
+      "title": "Build the board, day results and sign-in screens (SCR-01, SCR-02, SCR-04)",
+      "layer": "ui",
+      "deps": [
+        "T10",
+        "T14"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-02",
+        "AC-03",
+        "AC-05",
+        "AC-06",
+        "AC-12"
+      ],
+      "dod": "component tests pass for every state in the three tables above",
+      "files_hint": [
+        "src/app/routes/board.tsx",
+        "src/app/routes/results.tsx",
+        "src/app/routes/sign-in.tsx",
+        "src/app/components/launch-row.tsx",
+        "src/app/components/vote-button.tsx",
+        "src/app/lib/shuffle.ts",
+        "test/app/board.test.tsx",
+        "test/app/results.test.tsx"
+      ],
+      "file": "docs/features/voto/tasks/t17-build-board-results-and-sign-in-screens.md",
+      "status": "done"
+    },
+    {
+      "id": "T18",
+      "title": "Build the listing page and the report dialog (SCR-03, SCR-11)",
+      "layer": "ui",
+      "deps": [
+        "T10",
+        "T11",
+        "T13",
+        "T14"
+      ],
+      "acs": [
+        "AC-03",
+        "AC-04",
+        "AC-10",
+        "AC-19",
+        "AC-20",
+        "AC-24",
+        "AC-29",
+        "AC-30"
+      ],
+      "dod": "component tests pass for every state of SCR-03 and SCR-11",
+      "files_hint": [
+        "src/app/routes/listing.tsx",
+        "src/app/components/report-dialog.tsx",
+        "test/app/listing.test.tsx",
+        "test/app/report-dialog.test.tsx"
+      ],
+      "file": "docs/features/voto/tasks/t18-build-listing-and-report-screens.md",
+      "status": "done"
+    },
+    {
+      "id": "T19",
+      "title": "Build the paste-link and listing form screens (SCR-05, SCR-06)",
+      "layer": "ui",
+      "deps": [
+        "T11",
+        "T12"
+      ],
+      "acs": [
+        "AC-07",
+        "AC-08",
+        "AC-09",
+        "AC-23",
+        "AC-25",
+        "AC-26"
+      ],
+      "dod": "component tests pass for every state in SCR-05 and SCR-06",
+      "files_hint": [
+        "src/app/routes/submit-link.tsx",
+        "src/app/routes/submit-form.tsx",
+        "test/app/submit.test.tsx"
+      ],
+      "file": "docs/features/voto/tasks/t19-build-submit-screens.md",
+      "status": "done"
+    },
+    {
+      "id": "T20",
+      "title": "Build My launches, My launch results and the account notice (SCR-07, SCR-08, SCR-14)",
+      "layer": "ui",
+      "deps": [
+        "T10",
+        "T11",
+        "T13",
+        "T14"
+      ],
+      "acs": [
+        "AC-07",
+        "AC-11",
+        "AC-11b",
+        "AC-15",
+        "AC-16",
+        "AC-18",
+        "AC-19",
+        "AC-22",
+        "AC-24"
+      ],
+      "dod": "component tests pass for every state of SCR-07, SCR-08 and SCR-14",
+      "files_hint": [
+        "src/app/routes/my-launches.tsx",
+        "src/app/routes/my-results.tsx",
+        "src/app/routes/account-notice.tsx",
+        "test/app/my-launches.test.tsx",
+        "test/app/my-results.test.tsx",
+        "test/app/account-notice.test.tsx"
+      ],
+      "file": "docs/features/voto/tasks/t20-build-maker-and-account-screens.md",
+      "status": "done"
+    },
+    {
+      "id": "T21",
+      "title": "Build the launch badge and claim screens (SCR-09, SCR-10)",
+      "layer": "ui",
+      "deps": [
+        "T12",
+        "T14"
+      ],
+      "acs": [
+        "AC-27",
+        "AC-30"
+      ],
+      "dod": "component tests pass for every state of SCR-09 and SCR-10",
+      "files_hint": [
+        "src/app/routes/badge.tsx",
+        "src/app/routes/claim.tsx",
+        "test/app/badge.test.tsx",
+        "test/app/claim.test.tsx"
+      ],
+      "file": "docs/features/voto/tasks/t21-build-badge-and-claim-screens.md",
+      "status": "done"
+    },
+    {
+      "id": "T22",
+      "title": "Build the Moderator queue and case screens (SCR-12, SCR-13)",
+      "layer": "ui",
+      "deps": [
+        "T13"
+      ],
+      "acs": [
+        "AC-09",
+        "AC-11",
+        "AC-11b",
+        "AC-17",
+        "AC-18",
+        "AC-21",
+        "AC-22",
+        "AC-24"
+      ],
+      "dod": "component tests pass for every state of SCR-12 and SCR-13",
+      "files_hint": [
+        "src/app/routes/mod-queue.tsx",
+        "src/app/routes/mod-case.tsx",
+        "test/app/mod-queue.test.tsx",
+        "test/app/mod-case.test.tsx"
+      ],
+      "file": "docs/features/voto/tasks/t22-build-moderator-screens.md",
+      "status": "done"
+    },
+    {
+      "id": "T23",
+      "title": "Verify the seal end to end, the daily seal probe, and the load and CPU budget",
+      "layer": "tests",
+      "deps": [
+        "T16",
+        "T17",
+        "T18",
+        "T19",
+        "T20",
+        "T21",
+        "T22"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-02",
+        "AC-13",
+        "AC-14",
+        "AC-21"
+      ],
+      "dod": "the end-to-end suite passes, including the seal phase over every surface",
+      "files_hint": [
+        "test/e2e/",
+        "test/load/",
+        "src/jobs/seal-probe.ts",
+        "scripts/seal-probe.ts"
+      ],
+      "file": "docs/features/voto/tasks/t23-verify-seal-integrity-and-free-tier-load.md",
+      "status": "done"
+    },
+    {
+      "id": "T24",
+      "title": "Document the Ranker hand-over, the rollout order and the operator runbook",
+      "layer": "docs",
+      "deps": [
+        "T23"
+      ],
+      "acs": [
+        "AC-31"
+      ],
+      "dod": "both documents exist and name the order Voto live, seed checked, then Ranker change",
+      "files_hint": [
+        "docs/ranker-handoff.md",
+        "docs/runbook.md"
+      ],
+      "file": "docs/features/voto/tasks/t24-document-ranker-handoff-and-runbook.md",
+      "status": "done"
+    }
+  ]
+}

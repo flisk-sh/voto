@@ -1,0 +1,9 @@
+{
+  "$schema": "https://biomejs.dev/schemas/latest/schema.json",
+  "formatter": { "enabled": false },
+  "linter": {
+    "enabled": true,
+    "rules": { "suspicious": { "noExplicitAny": "off" }, "style": { "useTemplate": "off", "noNonNullAssertion": "off" } }
+  },
+  "files": { "includes": ["src/**", "test/**"] }
+}

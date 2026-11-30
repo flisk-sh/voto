@@ -1,0 +1,37 @@
+{
+  "name": "voto",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun run build:assets && wrangler dev --local",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check src test",
+    "spectral": "spectral lint docs/features/voto/contracts/openapi.yaml",
+    "build:assets": "bun scripts/build-assets.ts",
+    "schema": "bun scripts/gen-schema.ts"
+  },
+  "dependencies": {
+    "@astryxdesign/core": "^0.7.17",
+    "@astryxdesign/theme-neutral": "^0.7.17",
+    "react": "19",
+    "react-dom": "19",
+    "react-router": "7",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.9",
+    "@cloudflare/workers-types": "^5.20261129.1",
+    "@stoplight/spectral-cli": "^6.17.1",
+    "@types/bun": "^1.4.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "fast-check": "^4.11.0",
+    "happy-dom": "^21.0.4",
+    "typescript": "^7.0.2",
+    "wrangler": "^4.169.1"
+  }
+}

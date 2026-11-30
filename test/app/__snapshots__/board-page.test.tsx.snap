@@ -1,0 +1,179 @@
+// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
+
+exports[`SCR-01 as the server sends it: the light page a markup baseline of the whole page, a visitor 1`] = `
+"<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Today's launches | Voto</title>
+<meta name="description" content="Products launching on Voto today. Votes stay sealed until the day ends.">
+<meta property="og:site_name" content="Voto">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Today's launches | Voto">
+<meta property="og:description" content="Products launching on Voto today. Votes stay sealed until the day ends.">
+<meta property="og:url" content="https://voto.test/">
+<meta name="voto-turnstile-key" content="1x00000000000000000000AA">
+<link rel="stylesheet" href="/assets/astryx.css">
+<style/>
+</head>
+<body>
+<div id="root">
+<div data-astryx-theme="voto" data-theme="light">
+<div data-variant="elevated">
+<a href="#astryx-app-shell-main" data-testid="skip-to-content">Skip to content</a>
+<div data-height="fill">
+<div>
+<div role="banner" data-variant="elevated">
+<div>
+<div>
+<nav role="navigation" aria-label="Main">
+<div>
+<div>
+<a href="/">
+<span>
+<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<rect x="3" y="7" width="10" height="6.5" rx="1.5">
+</rect>
+<path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2">
+</path>
+</svg>
+</span>
+<span>
+<span>
+<span>voto</span>
+</span>
+</span>
+</a>
+</div>
+<div>
+<a aria-current="page" data-astryx-pressable="" data-selected="selected" href="/">Today</a>
+<a data-astryx-pressable="" href="/submit">Submit</a>
+</div>
+</div>
+<div>
+<div data-direction="horizontal" data-gap="2">
+<a data-variant="secondary" data-size="md" data-elevation="none" data-astryx-pressable="" href="/sign-in">
+<span>
+<span>Sign in</span>
+</span>
+<span role="status" aria-live="polite">
+</span>
+</a>
+<a data-variant="primary" data-size="md" data-elevation="none" data-astryx-pressable="" href="/submit">
+<span>
+<span>Launch a product</span>
+</span>
+<span role="status" aria-live="polite">
+</span>
+</a>
+</div>
+</div>
+</nav>
+</div>
+</div>
+</div>
+<div>
+<div>
+<div>
+<div role="main" id="astryx-app-shell-main" tabindex="-1">
+<main>
+<div data-height="fill">
+<div>
+<div>
+<div>
+<div data-direction="vertical" data-gap="6">
+<div data-direction="horizontal" data-gap="4" data-wrap="wrap">
+<div data-direction="vertical" data-gap="2">
+<h1 data-level="1" data-color="primary" data-type="display-3">Today&#x27;s launches</h1>
+<span data-type="body" data-color="secondary">Dec 10, 2026 (Pacific Time). Votes are sealed until the day ends.</span>
+</div>
+<div role="radiogroup" aria-label="Today or past day" data-size="md">
+<button type="button" role="radio" aria-checked="true" data-value="today" tabindex="0" data-size="md" data-selected="selected">
+<span data-astryx-segment-title="">Today</span>
+</button>
+<button type="button" role="radio" aria-checked="false" data-value="past" data-astryx-pressable="" tabindex="-1" data-size="md">
+<span data-astryx-segment-title="">Past day</span>
+</button>
+<template>
+</template>
+</div>
+</div>
+<div data-gap="6">
+<div data-variant="default" data-elevation="none">
+<div data-direction="vertical" data-gap="3">
+<div data-direction="horizontal" data-gap="2" data-wrap="wrap">
+<span data-type="body" data-size="sm" data-color="secondary">Shown in an order shuffled for you. It stays the same all day.</span>
+<a data-astryx-pressable="" data-color="accent" href="/days/2026-12-09">
+<span data-type="body" data-color="inherit">See yesterday&#x27;s results</span>
+</a>
+</div>
+<div data-direction="vertical" data-gap="2">
+<div data-direction="vertical" data-gap="3" aria-busy="true">
+<span data-type="body" data-color="secondary">Loading today&#x27;s launches</span>
+<div aria-hidden="true">
+</div>
+<div aria-hidden="true">
+</div>
+<div aria-hidden="true">
+</div>
+</div>
+<noscript>
+<ul>
+<li>
+<a href="/listings/ID">Alpha Notes</a>: Notes that sync (Free; productivity; web, ios)</li>
+<li>
+<a href="/listings/ID">Beta Mail</a>: Mail for teams (Free; productivity; web, ios)</li>
+</ul>
+<p>
+<a href="/sign-in">Sign in</a> with script on to vote.</p>
+</noscript>
+<div data-direction="horizontal" data-gap="1" data-wrap="wrap">
+<span data-type="body" data-size="sm" data-color="secondary">Next launch day starts</span>
+<span data-type="body" data-size="sm" data-color="secondary">
+<time dateTime="2026-12-11T08:01:00.000Z">Dec 11, 12:01 AM PT</time>
+</span>
+</div>
+</div>
+</div>
+</div>
+<div data-direction="vertical" data-gap="4">
+<div data-variant="default" data-elevation="none">
+<div data-direction="vertical" data-gap="3">
+<h2 data-level="2" data-color="primary">How ranking works</h2>
+<span data-type="body" data-color="primary">
+<span data-type="body" data-color="primary">Sealed all day.</span> Nobody sees counts or ranks until the day ends, makers included.</span>
+<span data-type="body" data-color="primary">
+<span data-type="body" data-color="primary">Your own order.</span> Everyone gets a different shuffle, so no slot is worth buying.</span>
+<span data-type="body" data-color="secondary">Everyone votes in secret. After the day ends, results open with every vote counted by how much it can be trusted.</span>
+</div>
+</div>
+<div data-variant="default" data-elevation="none">
+<div data-direction="vertical" data-gap="2">
+<h2 data-level="2" data-color="primary">Your votes today</h2>
+<span data-type="body" data-color="secondary">Sign in with GitHub to vote.</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<data/>
+<script type="module" src="/assets/client.js">
+</script>
+</body>
+</html>"
+`;

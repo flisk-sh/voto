@@ -1,0 +1,254 @@
+import { Badge, Banner, Button, EmptyState, Heading, HStack, InfoTip, Layout, Link, List, MetadataList, MetadataListItem, Skeleton, Text, Thumbnail, Timestamp, useToast, VStack } from "@astryxdesign/core";
+import { useState } from "react";
+import { useLoaderData } from "react-router";
+import { Page } from "../components/page";
+import { VoteButton, type VoteState } from "../components/vote-button";
+import type { Me } from "../context";
+import { formatPtDay } from "../lib/time";
+import { castVote, takeBackVote } from "../lib/vote-client";
+
+export interface Plan { name: string; amount_minor: number; currency: string; billing_period: "once" | "month" | "year" }
+const planLine = (p: Plan) => `${p.amount_minor % 100 === 0 ? p.amount_minor / 100 : (p.amount_minor / 100).toFixed(2)} ${p.currency}${p.billing_period === "once" ? "" : ` a ${p.billing_period}`}`;
+
+export interface ListingData {
+  id: string; maker_id: string | null; origin: string; name: string; tagline: string; website_url: string | null; app_store_url: string | null; logo_url: string | null;
+  category: string; kind: string; platforms: string[]; pricing_model: string; free_trial_days: number | null; refunds: string | null; pricing_url: string | null;
+  plans: Plan[] | null;
+  offer: { text: string; ends_on: string } | null;
+  source_repo: string | null; stars_frozen: number | null;
+  price_check: { status: string; last_checked_at: string | null; changed_on: string | null; found: Plan[] | null };
+}
+export interface MentionData { id: string; source: string; author?: string | null; title?: string | null; url: string; posted_at: string }
+export interface ListingLaunch { id: string; day: string; state: string }
+export interface ListingLoaderData {
+  me: Me | null;
+  listing: ListingData | null;
+  mentions: MentionData[];
+  launch: ListingLaunch | null;
+  voted: boolean;
+  /** Set once the day is revealed. */
+  result: { rank: number; score: number } | null;
+  now: number;
+  lockAt: string | null;
+}
+
+export type ListingState = "default" | "voted" | "already_voted" | "locked" | "revealed" | "unclaimed" | "loading" | "not_found";
+
+export interface ListingViewProps extends Omit<ListingLoaderData, "now" | "lockAt"> {
+  state: ListingState;
+  onVote?: () => void | Promise<void>;
+  onTakeBack?: () => void | Promise<void>;
+  /** A page-level problem from a vote attempt (Banner, never a Toast). */
+  voteError?: string | null;
+}
+
+/** The host of a link, so a person sees where it really goes (injection abuse case). */
+export const hostOf = (url: string): string => {
+  try {
+    return new URL(url).host;
+  } catch {
+    return url;
+  }
+};
+const safeHref = (url: string | null): string | undefined => (url && /^https?:\/\//i.test(url) ? url : undefined);
+
+function RealLink({ url, label }: { url: string; label?: string }) {
+  const href = safeHref(url);
+  return href ? (
+    <Link href={href} rel="noopener noreferrer nofollow ugc">
+      {label ?? hostOf(url)} ({hostOf(url)})
+    </Link>
+  ) : (
+    <Text>{url}</Text>
+  );
+}
+
+function PriceFacts({ l }: { l: ListingData }) {
+  const pc = l.price_check;
+  return (
+    <MetadataList title="Price">
+      <MetadataListItem label="Pricing">{l.pricing_model}</MetadataListItem>
+      {l.plans?.map((p) => (
+        <MetadataListItem key={p.name} label={p.name}>
+          {planLine(p)}
+        </MetadataListItem>
+      ))}
+      {l.free_trial_days ? <MetadataListItem label="Free trial">{l.free_trial_days} days</MetadataListItem> : null}
+      {l.refunds ? <MetadataListItem label="Refunds">{l.refunds}</MetadataListItem> : null}
+      {l.offer ? (
+        <MetadataListItem label="Launch offer">
+          {l.offer.text} (until <Timestamp value={l.offer.ends_on} format="date" />)
+        </MetadataListItem>
+      ) : null}
+      {pc.status === "changed" ? (
+        <MetadataListItem label="Price check">
+          <HStack gap={2} wrap="wrap">
+            <Badge label="Price changed" variant="warning" />
+            <Text>
+              Found {pc.found?.length ? pc.found.map((f) => `${f.name} ${planLine(f)}`).join(", ") : "a different price"}
+              {pc.changed_on ? <>, changed <Timestamp value={pc.changed_on} format="date" /></> : null}
+              {pc.last_checked_at ? <>, last checked <Timestamp value={pc.last_checked_at} format="date" /></> : null}
+            </Text>
+          </HStack>
+        </MetadataListItem>
+      ) : pc.status === "not_checked" ? (
+        <MetadataListItem label="Price check">
+          <HStack gap={2} wrap="wrap">
+            <Badge label="Not checked" variant="neutral" />
+            <InfoTip content="Voto could not read the pricing page twice in a row, so the price may be out of date." label="Why is the price not checked" />
+          </HStack>
+        </MetadataListItem>
+      ) : pc.last_checked_at ? (
+        <MetadataListItem label="Price check">
+          Checked <Timestamp value={pc.last_checked_at} format="date" />
+        </MetadataListItem>
+      ) : null}
+    </MetadataList>
+  );
+}
+
+function Mentions({ items }: { items: MentionData[] }) {
+  if (!items.length) return <EmptyState title="No outside mentions yet" description="Posts on other sites that name this product will show here. They never change a launch's place." />;
+  return (
+    <List>
+      {items.map((m) => (
+        <li key={m.id}>
+          <VStack gap={1}>
+            <RealLink url={m.url} label={m.title ?? m.source} />
+            <Text color="secondary" size="sm">
+              {m.source}
+              {m.author ? ` · ${m.author}` : ""} · <Timestamp value={m.posted_at} format="date" />
+            </Text>
+          </VStack>
+        </li>
+      ))}
+    </List>
+  );
+}
+
+function voteStateOf(v: ListingViewProps): VoteState {
+  if (!v.me) return "signed_out";
+  if (v.state === "locked" || v.state === "revealed") return "locked";
+  return v.voted ? "voted" : "vote";
+}
+
+function listingBanner(v: ListingViewProps, listingId: string, unclaimed: boolean) {
+  if (v.voteError) return <Banner status="error" title={v.voteError} />;
+  if (unclaimed)
+    return <Banner status="info" title="Nobody has claimed this listing yet." description="It can be read but it does not launch and takes no votes until its owner proves they run the website." endContent={<Button label="Claim this listing" href={`/claim/${listingId}`} />} />;
+  if (v.state === "locked") return <Banner status="warning" title="Votes for today locked at 22:00 Pacific Time." description="Results open after the day ends at 24:00 PT." />;
+  if (v.state === "already_voted") return <Banner status="info" title="You already voted for this launch." description="Your vote is sealed. You can take it back until 22:00 PT." />;
+  if (v.state === "voted") return <Banner status="info" title="Vote sealed." description="Your vote opens with all others after the day ends." />;
+  return undefined;
+}
+
+export function ListingView(v: ListingViewProps) {
+  const l = v.listing;
+  if (v.state === "loading")
+    return (
+      <Page me={v.me}>
+        <Layout contentWidth={1120} padding={6} content={<VStack gap={3}><Skeleton height={32} width={240} /><Skeleton height={120} /><Skeleton height={120} /></VStack>} />
+      </Page>
+    );
+  if (v.state === "not_found" || !l)
+    return (
+      <Page me={v.me}>
+        <Layout contentWidth={1120} padding={6} content={<EmptyState title="We could not find this listing" description="It may have been removed or the link is wrong." actions={<Button label="Back to today" href="/" />} />} />
+      </Page>
+    );
+  const unclaimed = v.state === "unclaimed" || l.maker_id === null;
+  const reportPath = v.launch ? `/listings/${l.id}/report?launch=${v.launch.id}` : `/listings/${l.id}/report`; // with the launch, organized votes can be reported (AC-24)
+  const banner = listingBanner(v, l.id, unclaimed);
+  return (
+    <Page me={v.me} banner={banner}>
+      <Layout
+       contentWidth={1120}
+        padding={6}
+        content={
+          <VStack gap={4}>
+            <HStack gap={3} wrap="wrap">
+              <Thumbnail src={l.logo_url ?? undefined} alt="" label={l.name} />
+              <VStack gap={1}>
+                <Heading level={1}>{l.name}</Heading>
+                <Text>{l.tagline}</Text>
+              </VStack>
+            </HStack>
+            <HStack gap={2} wrap="wrap">
+              <Badge label={l.category} variant="neutral" />
+              {l.platforms.map((p) => <Badge key={p} label={p} variant="neutral" />)}
+              {v.launch ? <Text color="secondary" size="sm">Launch day {formatPtDay(v.launch.day)}</Text> : null}
+            </HStack>
+            {v.state === "revealed" && v.result ? (
+              <HStack gap={2} wrap="wrap">
+                <Badge label={`Rank ${v.result.rank}`} variant="info" />
+                <Text>Score {v.result.score}</Text>
+              </HStack>
+            ) : null}
+            <MetadataList title="Links">
+              {l.website_url ? <MetadataListItem label="Website"><RealLink url={l.website_url} /></MetadataListItem> : null}
+              {l.app_store_url ? <MetadataListItem label="App Store"><RealLink url={l.app_store_url} /></MetadataListItem> : null}
+              {l.pricing_url ? <MetadataListItem label="Pricing page"><RealLink url={l.pricing_url} /></MetadataListItem> : null}
+              {l.source_repo ? <MetadataListItem label="Source repo"><Text>{l.source_repo}</Text></MetadataListItem> : null}
+              {l.source_repo && l.stars_frozen !== null ? <MetadataListItem label="Ranker stars"><Text>{l.stars_frozen} at 00:01 PT on the launch day</Text></MetadataListItem> : null}
+            </MetadataList>
+            <PriceFacts l={l} />
+            <VStack gap={2}>
+              <Heading level={2}>Mentions elsewhere</Heading>
+              <Mentions items={v.mentions} />
+            </VStack>
+          <VStack gap={3}>
+            {!unclaimed && v.launch?.state === "live" && v.state !== "revealed" ? (
+              <VoteButton state={voteStateOf(v)} signInHref={`/sign-in?next=${encodeURIComponent(`/listings/${l.id}`)}`} onVote={v.onVote} onTakeBack={v.onTakeBack} />
+            ) : null}
+            <Button label="Report" variant="secondary" href={v.me ? reportPath : `/sign-in?next=${encodeURIComponent(reportPath)}`} />
+          </VStack>
+          </VStack>
+        }
+      />
+    </Page>
+  );
+}
+
+export function stateOf(d: ListingLoaderData, voteJustCast: boolean, already: boolean): ListingState {
+  if (!d.listing) return "not_found";
+  if (d.listing.maker_id === null) return "unclaimed";
+  if (d.result) return "revealed";
+  if (d.lockAt && d.now >= Date.parse(d.lockAt)) return "locked";
+  if (already) return "already_voted";
+  return d.voted || voteJustCast ? "voted" : "default";
+}
+
+export default function ListingRoute() {
+  const data = useLoaderData() as ListingLoaderData;
+  const toast = useToast();
+  const [voted, setVoted] = useState(data.voted);
+  const [locked, setLocked] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [already, setAlready] = useState(false);
+  const launchId = data.launch?.id ?? "";
+  const base = { ...data, voted } as ListingLoaderData;
+  const state = locked ? "locked" : stateOf(base, false, already);
+  const apply = (out: Awaited<ReturnType<typeof castVote>>, on: boolean) => {
+    if (out.kind === "voted") {
+      setError(null);
+      setAlready(false);
+      setVoted(on);
+      if (on) toast({ body: "Vote sealed. Your vote opens with all others after the day ends." });
+    } else if (out.kind === "signed_out") window.location.assign(`/sign-in?next=${encodeURIComponent(`/listings/${data.listing?.id}`)}`);
+    else if (out.kind === "locked") setLocked(true);
+    else setError(out.message);
+  };
+  return (
+    <ListingView
+      {...data}
+      voted={voted}
+      state={state}
+      voteError={error}
+      onVote={async () => {
+        if (voted) return setAlready(true);
+        apply(await castVote(launchId), true);
+      }}
+      onTakeBack={async () => apply(await takeBackVote(launchId), false)}
+    />
+  );
+}

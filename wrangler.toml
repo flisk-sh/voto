@@ -1,0 +1,62 @@
+# One Worker on the Cloudflare FREE plan (ADR-0001). No paid binding may be added here.
+name = "voto"
+main = "src/worker.ts"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+routes = [{ pattern = "voto.flisk.si", custom_domain = true }]
+
+# Builds public/assets (the stylesheet and the browser bundle client.js) before `wrangler dev` and `wrangler deploy`; no network, no paid service.
+[build]
+command = "bun scripts/build-assets.ts"
+watch_dir = ["src", "theme", "scripts"]
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[ai]
+binding = "AI"
+
+# Voto shares the flisk-inference D1 database (the free plan caps the number of databases). Its tables have their own names and
+# were applied once with `wrangler d1 execute` (see docs/runbook.md "Database"); do not run `d1 migrations apply` against it.
+[[d1_databases]]
+binding = "DB"
+database_name = "flisk-inference"
+database_id = "f72dd429-fe8d-459c-ae1e-8ab1793ed315"
+
+# Durable Object with SQLite storage (free plan requires new_sqlite_classes).
+[[durable_objects.bindings]]
+name = "DAY_VOTES"
+class_name = "DayVotes"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["DayVotes"]
+
+# Public settings (not secrets). TURNSTILE_SITE_KEY is REQUIRED at deploy: fill it with the site key of an invisible Turnstile widget for
+# voto.flisk.si (owner action, free). Empty means no browser check runs and every vote keeps only half its trust (ADR-0006).
+[vars]
+TURNSTILE_SITE_KEY = "0x4AAAAAAGY4hS--Me3QRhA2"
+LOGIN_BASE = "https://login.flisk.si"   # login.flisk.si's /start?return= and flisk_token hand-back (its src/index.js; ASK 3 closed 2026-11-30)
+# The PUBLIC Ed25519 key login.flisk.si signs with (served at https://login.flisk.si/key; not a secret). Change it only if login rotates its key.
+LOGIN_VERIFY_KEY = "g_3cGlqaMDf4mM4Bgfv8EO6js7yW_bcSW7cOUpSwLc0"
+PUBLIC_ORIGIN = "https://voto.flisk.si"  # the aud a login token must carry
+RANKER_BASE = "https://ranker.flisk.si" # /api/v1/stars and /api/v1/seed, live since flisk-sh/ranker#80 (2026-11-30)
+LOGIN_PROVIDERS = "github"               # login.flisk.si offers GitHub only; do not list google
+# OWNER_EMAIL is a secret (wrangler secret put OWNER_EMAIL), kept out of this public file: owner alerts (reveal late, seal leak) go there; unset makes the jobs fail loudly
+CF_ACCOUNT_ID = ""                      # OPTIONAL: the Cloudflare account id, with the CF_ANALYTICS_TOKEN secret it turns the usage alerts on
+MODERATORS = "github:24225497"                         # REQUIRED at deploy: comma list of provider:provider_user_id, for example github:12345
+
+# One dispatcher for all timed work (ADR-0009).
+# No [triggers] crons: the free plan allows 5 cron triggers per account and they are used up (Cloudflare error 10072). The tick is started every
+# 5 minutes by .github/workflows/tick.yml calling POST /internal/tick with the TICK_TOKEN secret (docs/runbook.md, "The tick").
+
+# Secrets (names only, never values; set with `wrangler secret put` at deploy time):
+#   TRUST_RULES          deploy-time anti-cheat thresholds (ADR-0011)
+#   EMAIL_SERVICE_KEY    notice email service (ADR-0012)
+#   TURNSTILE_SECRET     vote challenge check (ADR-0006)
+#   SESSION_SECRET       signs the session cookie (ADR-0007)
+#   TICK_TOKEN           bearer token for POST /internal/tick, the same value as the GitHub secret VOTO_TICK_TOKEN
+#   CF_ANALYTICS_TOKEN   OPTIONAL read-only Cloudflare analytics token for the usage alerts; without it the alerts are off, the owner gets
+#                        a weekly "usage alerts are off" email, and the numbers are read by hand from the dashboard (runbook)
+# Local development reads placeholders from .dev.vars (copy .dev.vars.example).

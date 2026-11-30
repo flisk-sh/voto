@@ -1,0 +1,1032 @@
+// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
+
+exports[`markup baseline SCR-03 listing, a voter, the launch is live 1`] = `
+"<div data-astryx-theme="voto" data-theme="light">
+<div data-variant="elevated">
+<a href="#astryx-app-shell-main" data-testid="skip-to-content">Skip to content</a>
+<div data-height="fill">
+<div>
+<div role="banner" data-variant="elevated">
+<div>
+<div>
+<nav role="navigation" aria-label="Main">
+<div>
+<div>
+<a href="/">
+<span>
+<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<rect x="3" y="7" width="10" height="6.5" rx="1.5">
+</rect>
+<path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2">
+</path>
+</svg>
+</span>
+<span>
+<span>
+<span>voto</span>
+</span>
+</span>
+</a>
+</div>
+<div>
+<a data-astryx-pressable="" href="/">Today</a>
+<a data-astryx-pressable="" href="/submit">Submit</a>
+<a data-astryx-pressable="" href="/me/launches">My launches</a>
+</div>
+</div>
+<div>
+<div data-direction="horizontal" data-gap="2">
+<a data-variant="ghost" data-size="md" data-elevation="none" data-astryx-pressable="" data-astryx-edge-comp="" href="/me/notice">
+<span>
+<span>Ada</span>
+</span>
+<span role="status" aria-live="polite">
+</span>
+</a>
+<a data-variant="primary" data-size="md" data-elevation="none" data-astryx-pressable="" href="/submit">
+<span>
+<span>Launch a product</span>
+</span>
+<span role="status" aria-live="polite">
+</span>
+</a>
+</div>
+</div>
+</nav>
+</div>
+</div>
+</div>
+<div>
+<div>
+<div>
+<div role="main" id="astryx-app-shell-main" tabindex="-1">
+<main>
+<div data-height="fill">
+<div>
+<div>
+<div>
+<div data-direction="vertical" data-gap="4">
+<div data-direction="horizontal" data-gap="3" data-wrap="wrap">
+<div>
+<div role="group" aria-label="Test Product">
+<div>
+<div>
+<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+<path d="M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2M8.5 13.5l2.5 3 3.5-4.5 4.5 6H5l3.5-5.5z">
+</path>
+</svg>
+</div>
+</div>
+</div>
+</div>
+<template>
+</template>
+<div data-direction="vertical" data-gap="1">
+<h1 data-level="1" data-color="primary">Test Product</h1>
+<span data-type="body" data-color="primary">A small tool</span>
+</div>
+</div>
+<div data-direction="horizontal" data-gap="2" data-wrap="wrap">
+<span data-variant="neutral" title="tools">
+<span dir="ltr">tools</span>
+</span>
+<span data-variant="neutral" title="web">
+<span dir="ltr">web</span>
+</span>
+<span data-type="body" data-size="sm" data-color="secondary">Launch day <!-- -->Dec 10, 2026</span>
+</div>
+<div data-columns="single" data-orientation="vertical">
+<div>Links</div>
+<dl id="_R_ilab_">
+<dt>Website</dt>
+<dd>
+<a rel="noopener noreferrer nofollow ugc" data-astryx-pressable="" data-color="accent" href="https://example.test/path">
+<span data-type="body" data-color="inherit">example.test<!-- --> (<!-- -->example.test<!-- -->)</span>
+</a>
+</dd>
+<dt>Pricing page</dt>
+<dd>
+<a rel="noopener noreferrer nofollow ugc" data-astryx-pressable="" data-color="accent" href="https://example.test/pricing">
+<span data-type="body" data-color="inherit">example.test<!-- --> (<!-- -->example.test<!-- -->)</span>
+</a>
+</dd>
+</dl>
+</div>
+<div data-columns="single" data-orientation="vertical">
+<div>Price</div>
+<dl id="_R_mlab_">
+<dt>Pricing</dt>
+<dd>paid</dd>
+<dt>Pro</dt>
+<dd>9 USD a month</dd>
+<dt>Free trial</dt>
+<dd>14<!-- --> days</dd>
+<dt>Refunds</dt>
+<dd>30 days</dd>
+<dt>Price check</dt>
+<dd>Checked <span data-type="supporting" data-color="secondary" data-format="date">
+<time dateTime="2026-12-09T04:00:00.000Z">Dec 9, 2026</time>
+</span>
+</dd>
+</dl>
+</div>
+<div data-direction="vertical" data-gap="2">
+<h2 data-level="2" data-color="primary">Mentions elsewhere</h2>
+<div>
+<div>
+<h3>No outside mentions yet</h3>
+<div>Posts on other sites that name this product will show here. They never change a launch&#x27;s place.</div>
+</div>
+</div>
+</div>
+<div data-direction="vertical" data-gap="3">
+<button type="button" data-variant="ghost" data-size="md" data-elevation="none" data-astryx-pressable="" data-is-pressed="false" aria-pressed="false" aria-label="Vote" data-astryx-edge-comp="">
+<span>
+<span>
+<span>
+<span>Vote</span>
+<span aria-hidden="true">Vote</span>
+</span>
+</span>
+</span>
+<span role="status" aria-live="polite">
+</span>
+</button>
+<a data-variant="secondary" data-size="md" data-elevation="none" data-astryx-pressable="" href="/listings/p1/report?launch=l1">
+<span>
+<span>Report</span>
+</span>
+<span role="status" aria-live="polite">
+</span>
+</a>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>"
+`;
+
+exports[`markup baseline SCR-01 board, a visitor 1`] = `
+"<div data-astryx-theme="voto" data-theme="light">
+<div data-variant="elevated">
+<a href="#astryx-app-shell-main" data-testid="skip-to-content">Skip to content</a>
+<div data-height="fill">
+<div>
+<div role="banner" data-variant="elevated">
+<div>
+<div>
+<nav role="navigation" aria-label="Main">
+<div>
+<div>
+<a href="/">
+<span>
+<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<rect x="3" y="7" width="10" height="6.5" rx="1.5">
+</rect>
+<path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2">
+</path>
+</svg>
+</span>
+<span>
+<span>
+<span>voto</span>
+</span>
+</span>
+</a>
+</div>
+<div>
+<a aria-current="page" data-astryx-pressable="" data-selected="selected" href="/">Today</a>
+<a data-astryx-pressable="" href="/submit">Submit</a>
+</div>
+</div>
+<div>
+<div data-direction="horizontal" data-gap="2">
+<a data-variant="secondary" data-size="md" data-elevation="none" data-astryx-pressable="" href="/sign-in">
+<span>
+<span>Sign in</span>
+</span>
+<span role="status" aria-live="polite">
+</span>
+</a>
+<a data-variant="primary" data-size="md" data-elevation="none" data-astryx-pressable="" href="/submit">
+<span>
+<span>Launch a product</span>
+</span>
+<span role="status" aria-live="polite">
+</span>
+</a>
+</div>
+</div>
+</nav>
+</div>
+</div>
+</div>
+<div>
+<div>
+<div>
+<div role="main" id="astryx-app-shell-main" tabindex="-1">
+<main>
+<div data-height="fill">
+<div>
+<div>
+<div>
+<div data-direction="vertical" data-gap="6">
+<div data-direction="horizontal" data-gap="4" data-wrap="wrap">
+<div data-direction="vertical" data-gap="2">
+<h1 data-level="1" data-color="primary" data-type="display-3">Today&#x27;s launches</h1>
+<span data-type="body" data-color="secondary">Dec 10, 2026 (Pacific Time). Votes are sealed until the day ends.</span>
+</div>
+<div role="radiogroup" aria-label="Today or past day" data-size="md">
+<button type="button" role="radio" aria-checked="true" data-value="today" tabindex="0" data-size="md" data-selected="selected">
+<span data-astryx-segment-title="">Today</span>
+</button>
+<button type="button" role="radio" aria-checked="false" data-value="past" data-astryx-pressable="" tabindex="-1" data-size="md">
+<span data-astryx-segment-title="">Past day</span>
+</button>
+<template>
+</template>
+</div>
+</div>
+<div data-gap="6">
+<div data-variant="default" data-elevation="none">
+<div data-direction="vertical" data-gap="3">
+<div data-direction="horizontal" data-gap="2" data-wrap="wrap">
+<span data-type="body" data-size="sm" data-color="secondary">Shown in an order shuffled for you. It stays the same all day.</span>
+<a data-astryx-pressable="" data-color="accent" href="/days/2026-12-09">
+<span data-type="body" data-color="inherit">See yesterday&#x27;s results</span>
+</a>
+</div>
+<div data-direction="vertical" data-gap="2">
+<ul role="list" data-density="balanced" data-list-style="none">
+<div data-density="balanced" data-align="center">
+<span>
+<div>
+<div role="group" aria-label="Product 1">
+<div>
+<div>
+<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+<path d="M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2M8.5 13.5l2.5 3 3.5-4.5 4.5 6H5l3.5-5.5z">
+</path>
+</svg>
+</div>
+</div>
+</div>
+</div>
+<template>
+</template>
+</span>
+<span>
+<span>
+<a data-astryx-pressable="" data-color="accent" href="/listings/p1">
+<span data-type="body" data-color="inherit">Product 1</span>
+</a>
+</span>
+<span id="_R_dcqlab_">
+<span data-type="body" data-color="primary">Tagline 1</span>
+<div data-direction="horizontal" data-gap="2" data-wrap="wrap">
+<span data-type="body" data-size="sm" data-color="secondary">Free</span>
+<span data-variant="neutral" title="tools">
+<span dir="ltr">tools</span>
+</span>
+<span data-variant="neutral" title="web">
+<span dir="ltr">web</span>
+</span>
+<span data-variant="neutral" title="ios">
+<span dir="ltr">ios</span>
+</span>
+</div>
+</span>
+</span>
+<span>
+<a data-variant="primary" data-size="md" data-elevation="none" data-astryx-pressable="" href="/sign-in?next=%2F%3Fvote%3Dl1">
+<span>
+<span>Vote</span>
+</span>
+<span role="status" aria-live="polite">
+</span>
+</a>
+</span>
+</div>
+<div data-density="balanced" data-align="center">
+<span>
+<div>
+<div role="group" aria-label="Product 2">
+<div>
+<div>
+<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+<path d="M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2M8.5 13.5l2.5 3 3.5-4.5 4.5 6H5l3.5-5.5z">
+</path>
+</svg>
+</div>
+</div>
+</div>
+</div>
+<template>
+</template>
+</span>
+<span>
+<span>
+<a data-astryx-pressable="" data-color="accent" href="/listings/p2">
+<span data-type="body" data-color="inherit">Product 2</span>
+</a>
+</span>
+<span id="_R_lcqlab_">
+<span data-type="body" data-color="primary">Tagline 2</span>
+<div data-direction="horizontal" data-gap="2" data-wrap="wrap">
+<span data-type="body" data-size="sm" data-color="secondary">Free</span>
+<span data-variant="neutral" title="tools">
+<span dir="ltr">tools</span>
+</span>
+<span data-variant="neutral" title="web">
+<span dir="ltr">web</span>
+</span>
+<span data-variant="neutral" title="ios">
+<span dir="ltr">ios</span>
+</span>
+</div>
+</span>
+</span>
+<span>
+<a data-variant="primary" data-size="md" data-elevation="none" data-astryx-pressable="" href="/sign-in?next=%2F%3Fvote%3Dl2">
+<span>
+<span>Vote</span>
+</span>
+<span role="status" aria-live="polite">
+</span>
+</a>
+</span>
+</div>
+</ul>
+<div data-direction="horizontal" data-gap="1" data-wrap="wrap">
+<span data-type="body" data-size="sm" data-color="secondary">Next launch day starts</span>
+<span data-type="body" data-size="sm" data-color="secondary">
+<time dateTime="2026-12-11T08:01:00.000Z">Dec 11, 12:01 AM PT</time>
+</span>
+</div>
+</div>
+</div>
+</div>
+<div data-direction="vertical" data-gap="4">
+<div data-variant="default" data-elevation="none">
+<div data-direction="vertical" data-gap="3">
+<h2 data-level="2" data-color="primary">How ranking works</h2>
+<span data-type="body" data-color="primary">
+<span data-type="body" data-color="primary">Sealed all day.</span> Nobody sees counts or ranks until the day ends, makers included.</span>
+<span data-type="body" data-color="primary">
+<span data-type="body" data-color="primary">Your own order.</span> Everyone gets a different shuffle, so no slot is worth buying.</span>
+<span data-type="body" data-color="secondary">Everyone votes in secret. After the day ends, results open with every vote counted by how much it can be trusted.</span>
+</div>
+</div>
+<div data-variant="default" data-elevation="none">
+<div data-direction="vertical" data-gap="2">
+<h2 data-level="2" data-color="primary">Your votes today</h2>
+<span data-type="body" data-color="secondary">Sign in with GitHub to vote.</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>"
+`;
+
+exports[`markup baseline SCR-01 board, a voter who voted, after the lock 1`] = `
+"<div data-astryx-theme="voto" data-theme="light">
+<div data-variant="elevated">
+<a href="#astryx-app-shell-main" data-testid="skip-to-content">Skip to content</a>
+<div data-height="fill">
+<div>
+<div role="banner" data-variant="elevated">
+<div>
+<div>
+<nav role="navigation" aria-label="Main">
+<div>
+<div>
+<a href="/">
+<span>
+<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<rect x="3" y="7" width="10" height="6.5" rx="1.5">
+</rect>
+<path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2">
+</path>
+</svg>
+</span>
+<span>
+<span>
+<span>voto</span>
+</span>
+</span>
+</a>
+</div>
+<div>
+<a aria-current="page" data-astryx-pressable="" data-selected="selected" href="/">Today</a>
+<a data-astryx-pressable="" href="/submit">Submit</a>
+<a data-astryx-pressable="" href="/me/launches">My launches</a>
+</div>
+</div>
+<div>
+<div data-direction="horizontal" data-gap="2">
+<a data-variant="ghost" data-size="md" data-elevation="none" data-astryx-pressable="" data-astryx-edge-comp="" href="/me/notice">
+<span>
+<span>Ada</span>
+</span>
+<span role="status" aria-live="polite">
+</span>
+</a>
+<a data-variant="primary" data-size="md" data-elevation="none" data-astryx-pressable="" href="/submit">
+<span>
+<span>Launch a product</span>
+</span>
+<span role="status" aria-live="polite">
+</span>
+</a>
+</div>
+</div>
+</nav>
+</div>
+</div>
+</div>
+<div>
+<div>
+<div>
+<div role="main" id="astryx-app-shell-main" tabindex="-1">
+<main>
+<div data-height="fill">
+<div>
+<div>
+<div>
+<div data-container="card" data-elevation="none">
+<div data-container="card" data-status="warning">
+<span aria-hidden="true" data-status="warning" data-size="md" data-color="inherit">
+<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3">
+</path>
+<path d="M12 9v4">
+</path>
+<path d="M12 17h.01">
+</path>
+</svg>
+</span>
+<div>
+<div>Votes for today locked at 22:00 Pacific Time.</div> <div>Results open after the day ends at 24:00 PT.</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div data-height="fill">
+<div>
+<div>
+<div>
+<div data-direction="vertical" data-gap="6">
+<div data-direction="horizontal" data-gap="4" data-wrap="wrap">
+<div data-direction="vertical" data-gap="2">
+<h1 data-level="1" data-color="primary" data-type="display-3">Today&#x27;s launches</h1>
+<span data-type="body" data-color="secondary">Dec 10, 2026 (Pacific Time). Votes are sealed until the day ends.</span>
+</div>
+<div role="radiogroup" aria-label="Today or past day" data-size="md">
+<button type="button" role="radio" aria-checked="true" data-value="today" tabindex="0" data-size="md" data-selected="selected">
+<span data-astryx-segment-title="">Today</span>
+</button>
+<button type="button" role="radio" aria-checked="false" data-value="past" data-astryx-pressable="" tabindex="-1" data-size="md">
+<span data-astryx-segment-title="">Past day</span>
+</button>
+<template>
+</template>
+</div>
+</div>
+<div data-gap="6">
+<div data-variant="default" data-elevation="none">
+<div data-direction="vertical" data-gap="3">
+<div data-direction="horizontal" data-gap="2" data-wrap="wrap">
+<span data-type="body" data-size="sm" data-color="secondary">Shown in an order shuffled for you. It stays the same all day.</span>
+<a data-astryx-pressable="" data-color="accent" href="/days/2026-12-09">
+<span data-type="body" data-color="inherit">See yesterday&#x27;s results</span>
+</a>
+</div>
+<div data-direction="vertical" data-gap="2">
+<ul role="list" data-density="balanced" data-list-style="none">
+<div data-density="balanced" data-align="center">
+<span>
+<div>
+<div role="group" aria-label="Product 1">
+<div>
+<div>
+<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+<path d="M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2M8.5 13.5l2.5 3 3.5-4.5 4.5 6H5l3.5-5.5z">
+</path>
+</svg>
+</div>
+</div>
+</div>
+</div>
+<template>
+</template>
+</span>
+<span>
+<span>
+<a data-astryx-pressable="" data-color="accent" href="/listings/p1">
+<span data-type="body" data-color="inherit">Product 1</span>
+</a>
+</span>
+<span id="_R_dcqlab_">
+<span data-type="body" data-color="primary">Tagline 1</span>
+<div data-direction="horizontal" data-gap="2" data-wrap="wrap">
+<span data-type="body" data-size="sm" data-color="secondary">Free</span>
+<span data-variant="neutral" title="tools">
+<span dir="ltr">tools</span>
+</span>
+<span data-variant="neutral" title="web">
+<span dir="ltr">web</span>
+</span>
+<span data-variant="neutral" title="ios">
+<span dir="ltr">ios</span>
+</span>
+</div>
+</span>
+</span>
+<span>
+<button type="button" data-variant="ghost" data-size="md" data-elevation="none" data-astryx-pressable="" data-is-pressed="false" aria-pressed="false" aria-label="Vote" data-astryx-edge-comp="" aria-disabled="true">
+<span>
+<span>
+<span>
+<span>Vote</span>
+<span aria-hidden="true">Vote</span>
+</span>
+</span>
+</span>
+<span role="status" aria-live="polite">
+</span>
+</button>
+</span>
+</div>
+<div data-density="balanced" data-align="center">
+<span>
+<div>
+<div role="group" aria-label="Product 2">
+<div>
+<div>
+<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+<path d="M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2M8.5 13.5l2.5 3 3.5-4.5 4.5 6H5l3.5-5.5z">
+</path>
+</svg>
+</div>
+</div>
+</div>
+</div>
+<template>
+</template>
+</span>
+<span>
+<span>
+<a data-astryx-pressable="" data-color="accent" href="/listings/p2">
+<span data-type="body" data-color="inherit">Product 2</span>
+</a>
+</span>
+<span id="_R_lcqlab_">
+<span data-type="body" data-color="primary">Tagline 2</span>
+<div data-direction="horizontal" data-gap="2" data-wrap="wrap">
+<span data-type="body" data-size="sm" data-color="secondary">Free</span>
+<span data-variant="neutral" title="tools">
+<span dir="ltr">tools</span>
+</span>
+<span data-variant="neutral" title="web">
+<span dir="ltr">web</span>
+</span>
+<span data-variant="neutral" title="ios">
+<span dir="ltr">ios</span>
+</span>
+</div>
+</span>
+</span>
+<span>
+<button type="button" data-variant="ghost" data-size="md" data-elevation="none" data-astryx-pressable="" data-is-pressed="false" aria-pressed="false" aria-label="Vote" data-astryx-edge-comp="" aria-disabled="true">
+<span>
+<span>
+<span>
+<span>Vote</span>
+<span aria-hidden="true">Vote</span>
+</span>
+</span>
+</span>
+<span role="status" aria-live="polite">
+</span>
+</button>
+</span>
+</div>
+</ul>
+<div data-direction="horizontal" data-gap="1" data-wrap="wrap">
+<span data-type="body" data-size="sm" data-color="secondary">Next launch day starts</span>
+<span data-type="body" data-size="sm" data-color="secondary">
+<time dateTime="2026-12-11T08:01:00.000Z">Dec 11, 12:01 AM PT</time>
+</span>
+</div>
+</div>
+</div>
+</div>
+<div data-direction="vertical" data-gap="4">
+<div data-variant="default" data-elevation="none">
+<div data-direction="vertical" data-gap="3">
+<h2 data-level="2" data-color="primary">How ranking works</h2>
+<span data-type="body" data-color="primary">
+<span data-type="body" data-color="primary">Sealed all day.</span> Nobody sees counts or ranks until the day ends, makers included.</span>
+<span data-type="body" data-color="primary">
+<span data-type="body" data-color="primary">Your own order.</span> Everyone gets a different shuffle, so no slot is worth buying.</span>
+<span data-type="body" data-color="secondary">Everyone votes in secret. After the day ends, results open with every vote counted by how much it can be trusted.</span>
+</div>
+</div>
+<div data-variant="default" data-elevation="none">
+<div data-direction="vertical" data-gap="2">
+<h2 data-level="2" data-color="primary">Your votes today</h2>
+<span data-type="body" data-color="secondary">My votes: 1</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>"
+`;
+
+exports[`markup baseline SCR-07 my launches 1`] = `
+"<div data-astryx-theme="voto" data-theme="light">
+<div data-variant="elevated">
+<a href="#astryx-app-shell-main" data-testid="skip-to-content">Skip to content</a>
+<div data-height="fill">
+<div>
+<div role="banner" data-variant="elevated">
+<div>
+<div>
+<nav role="navigation" aria-label="Main">
+<div>
+<div>
+<a href="/">
+<span>
+<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<rect x="3" y="7" width="10" height="6.5" rx="1.5">
+</rect>
+<path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2">
+</path>
+</svg>
+</span>
+<span>
+<span>
+<span>voto</span>
+</span>
+</span>
+</a>
+</div>
+<div>
+<a data-astryx-pressable="" href="/">Today</a>
+<a data-astryx-pressable="" href="/submit">Submit</a>
+<a data-astryx-pressable="" href="/me/launches">My launches</a>
+</div>
+</div>
+<div>
+<div data-direction="horizontal" data-gap="2">
+<a data-variant="ghost" data-size="md" data-elevation="none" data-astryx-pressable="" data-astryx-edge-comp="" href="/me/notice">
+<span>
+<span>Ada</span>
+</span>
+<span role="status" aria-live="polite">
+</span>
+</a>
+<a data-variant="primary" data-size="md" data-elevation="none" data-astryx-pressable="" href="/submit">
+<span>
+<span>Launch a product</span>
+</span>
+<span role="status" aria-live="polite">
+</span>
+</a>
+</div>
+</div>
+</nav>
+</div>
+</div>
+</div>
+<div>
+<div>
+<div>
+<div role="main" id="astryx-app-shell-main" tabindex="-1">
+<main>
+<div data-height="fill">
+<div>
+<div>
+<div>
+<div data-direction="vertical" data-gap="4">
+<div data-direction="horizontal" data-gap="3" data-wrap="wrap">
+<h1 data-level="1" data-color="primary">My launches</h1>
+<a data-variant="primary" data-size="md" data-elevation="none" data-astryx-pressable="" href="/submit">
+<span>
+<span>Submit a product</span>
+</span>
+<span role="status" aria-live="polite">
+</span>
+</a>
+</div>
+<nav aria-label="Filter launches">
+<div data-direction="horizontal" data-gap="3" data-wrap="wrap">
+<a data-astryx-pressable="" data-color="accent" aria-current="page" href="/me/launches">
+<span data-type="body" data-color="inherit">
+<span data-type="body" data-color="primary">All</span>
+</span>
+</a>
+<a data-astryx-pressable="" data-color="accent" href="/me/launches?tab=scheduled">
+<span data-type="body" data-color="inherit">Scheduled</span>
+</a>
+<a data-astryx-pressable="" data-color="accent" href="/me/launches?tab=live">
+<span data-type="body" data-color="inherit">Live</span>
+</a>
+<a data-astryx-pressable="" data-color="accent" href="/me/launches?tab=past">
+<span data-type="body" data-color="inherit">Past</span>
+</a>
+</div>
+</nav>
+<ul role="list" data-density="balanced" data-list-style="none">
+<div data-density="balanced" data-align="center">
+<span>
+<span data-variant="info" title="Scheduled">
+<span dir="ltr">Scheduled</span>
+</span>
+</span>
+<span>
+<span>
+<a data-astryx-pressable="" data-color="accent" href="/listings/p1">
+<span data-type="body" data-color="inherit">Acme</span>
+</a>
+</span>
+<span id="_R_delab_">
+<div data-direction="vertical" data-gap="1">
+<span data-type="body" data-color="primary">Goes live at 00:01 PT on Dec 20, 2026 (Dec 20, 12:01 AM PT).</span>
+</div>
+</span>
+</span>
+<span>
+<div data-direction="horizontal" data-gap="2" data-wrap="wrap">
+<a data-variant="secondary" data-size="md" data-elevation="none" data-astryx-pressable="" href="/me/launches/l1/badge">
+<span>
+<span>Badge</span>
+</span>
+<span role="status" aria-live="polite">
+</span>
+</a>
+<a data-variant="secondary" data-size="md" data-elevation="none" data-astryx-pressable="" href="/submit/form?listing=p1">
+<span>
+<span>Edit</span>
+</span>
+<span role="status" aria-live="polite">
+</span>
+</a>
+</div>
+</span>
+</div>
+</ul>
+<span data-type="body" data-size="sm" data-color="secondary">Times are Pacific Time.</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>"
+`;
+
+exports[`markup baseline SCR-02 results, a corrected final day with an award 1`] = `
+"<div data-astryx-theme="voto" data-theme="light">
+<div data-variant="elevated">
+<a href="#astryx-app-shell-main" data-testid="skip-to-content">Skip to content</a>
+<div data-height="fill">
+<div>
+<div role="banner" data-variant="elevated">
+<div>
+<div>
+<nav role="navigation" aria-label="Main">
+<div>
+<div>
+<a href="/">
+<span>
+<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<rect x="3" y="7" width="10" height="6.5" rx="1.5">
+</rect>
+<path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2">
+</path>
+</svg>
+</span>
+<span>
+<span>
+<span>voto</span>
+</span>
+</span>
+</a>
+</div>
+<div>
+<a data-astryx-pressable="" href="/">Today</a>
+<a data-astryx-pressable="" href="/submit">Submit</a>
+</div>
+</div>
+<div>
+<div data-direction="horizontal" data-gap="2">
+<a data-variant="secondary" data-size="md" data-elevation="none" data-astryx-pressable="" href="/sign-in">
+<span>
+<span>Sign in</span>
+</span>
+<span role="status" aria-live="polite">
+</span>
+</a>
+<a data-variant="primary" data-size="md" data-elevation="none" data-astryx-pressable="" href="/submit">
+<span>
+<span>Launch a product</span>
+</span>
+<span role="status" aria-live="polite">
+</span>
+</a>
+</div>
+</div>
+</nav>
+</div>
+</div>
+</div>
+<div>
+<div>
+<div>
+<div role="main" id="astryx-app-shell-main" tabindex="-1">
+<main>
+<div data-height="fill">
+<div>
+<div>
+<div>
+<div data-direction="vertical" data-gap="4">
+<h1 data-level="1" data-color="primary">Results for Dec 8, 2026</h1>
+<ul role="list" data-density="balanced" data-list-style="none">
+<div data-density="balanced" data-align="center">
+<span data-type="body" data-color="primary">1</span>
+<span>
+<div>
+<div role="group" aria-label="Product 1">
+<div>
+<div>
+<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+<path d="M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2M8.5 13.5l2.5 3 3.5-4.5 4.5 6H5l3.5-5.5z">
+</path>
+</svg>
+</div>
+</div>
+</div>
+</div>
+<template>
+</template>
+</span>
+<span>
+<span>
+<a data-astryx-pressable="" data-color="accent" href="/listings/p1">
+<span data-type="body" data-color="inherit">Product 1</span>
+</a>
+</span>
+<span id="_R_dqlab_">
+<span data-type="body" data-color="primary">Tagline 1</span>
+<div data-direction="horizontal" data-gap="2" data-wrap="wrap">
+<span data-type="body" data-size="sm" data-color="secondary">Free</span>
+<span data-variant="neutral" title="tools">
+<span dir="ltr">tools</span>
+</span>
+<span data-variant="neutral" title="web">
+<span dir="ltr">web</span>
+</span>
+<span data-variant="neutral" title="ios">
+<span dir="ltr">ios</span>
+</span>
+</div>
+</span>
+</span>
+<span>
+<div data-direction="horizontal" data-gap="2" data-wrap="wrap">
+<span data-type="body" data-color="primary">Score 39</span>
+<span data-variant="success" title="day award 1">
+<span dir="ltr">day award 1</span>
+</span>
+</div>
+</span>
+</div>
+<div data-density="balanced" data-align="center">
+<span data-type="body" data-color="primary">2</span>
+<span>
+<div>
+<div role="group" aria-label="Product 2">
+<div>
+<div>
+<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+<path d="M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2M8.5 13.5l2.5 3 3.5-4.5 4.5 6H5l3.5-5.5z">
+</path>
+</svg>
+</div>
+</div>
+</div>
+</div>
+<template>
+</template>
+</span>
+<span>
+<span>
+<a data-astryx-pressable="" data-color="accent" href="/listings/p2">
+<span data-type="body" data-color="inherit">Product 2</span>
+</a>
+</span>
+<span id="_R_lqlab_">
+<span data-type="body" data-color="primary">Tagline 2</span>
+<div data-direction="horizontal" data-gap="2" data-wrap="wrap">
+<span data-type="body" data-size="sm" data-color="secondary">Free</span>
+<span data-variant="neutral" title="tools">
+<span dir="ltr">tools</span>
+</span>
+<span data-variant="neutral" title="web">
+<span dir="ltr">web</span>
+</span>
+<span data-variant="neutral" title="ios">
+<span dir="ltr">ios</span>
+</span>
+</div>
+</span>
+</span>
+<span>
+<div data-direction="horizontal" data-gap="2" data-wrap="wrap">
+<span data-type="body" data-color="primary">Score 38</span>
+</div>
+</span>
+</div>
+</ul>
+<div data-direction="horizontal" data-gap="2" data-wrap="wrap">
+<a data-variant="secondary" data-size="md" data-elevation="none" data-astryx-pressable="" href="/days/2026-12-07">
+<span>
+<span>Previous day</span>
+</span>
+<span role="status" aria-live="polite">
+</span>
+</a>
+<a data-variant="secondary" data-size="md" data-elevation="none" data-astryx-pressable="" href="/">
+<span>
+<span>Today</span>
+</span>
+<span role="status" aria-live="polite">
+</span>
+</a>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>"
+`;
+
+exports[`markup baseline the badge image, sealed and revealed with an award 1`] = `"<svg xmlns="http://www.w3.org/2000/svg" width="220" height="48" viewBox="0 0 220 48" role="img" aria-label="Launching on Voto Results after the day ends"><rect width="220" height="48" rx="8" fill="#0F1B2D"/><rect x="10" y="12" width="24" height="24" rx="5" fill="#C93A12"/><text x="22" y="29" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">V</text><text x="44" y="21" font-family="system-ui,sans-serif" font-size="11" fill="#cfd6df">Launching on Voto</text><text x="44" y="37" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="#fff">Results after the day ends</text></svg>"`;
+
+exports[`markup baseline the badge image, sealed and revealed with an award 2`] = `"<svg xmlns="http://www.w3.org/2000/svg" width="220" height="48" viewBox="0 0 220 48" role="img" aria-label="#1 on Voto, Dec 8, 2026 Day award 1"><rect width="220" height="48" rx="8" fill="#0F1B2D"/><rect x="10" y="12" width="24" height="24" rx="5" fill="#C93A12"/><text x="22" y="29" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">V</text><text x="44" y="21" font-family="system-ui,sans-serif" font-size="11" fill="#cfd6df">#1 on Voto, Dec 8, 2026</text><text x="44" y="37" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="#fff">Day award 1</text></svg>"`;

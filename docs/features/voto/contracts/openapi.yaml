@@ -1,0 +1,2862 @@
+# Derived from docs/features/voto/data-model.md (fields, constraints), sad.md §6 (error branches),
+# spec.md §4/§5 (operations). Field origins: contracts/api-sync-report.md.
+# Deviation by ADR-0007: auth is a signed session cookie (SessionCookie), not BearerAuth.
+openapi: 3.1.0
+info:
+  title: Voto API
+  version: 0.1.0
+  description: 'Voto is a launch board for any product, with or without a source repo. Votes are sealed:
+
+    nobody, Makers and staff included, sees counts or ranks until the day ends. Then each vote
+
+    counts by how much it can be trusted, and automated or organized votes add nothing. This API
+
+    serves the server-rendered site at voto.flisk.si (React Router actions and loaders call it)
+
+    and the launch badge Makers place on their own sites. No operation returns a vote count or a
+
+    rank for a sealed day.
+
+    '
+  contact:
+    name: Voto
+    url: https://voto.flisk.si
+servers:
+- url: https://voto.flisk.si
+  description: Production
+- url: http://localhost:5173
+  description: Local
+security:
+- SessionCookie: []
+tags:
+- name: session
+  description: Sign-in through Flisk Login and the signed-in account
+- name: board
+  description: 'US-01, US-04: boards and results'
+- name: votes
+  description: 'US-02: cast and take back'
+- name: listings
+  description: 'US-03, US-07, US-08, US-10: listings, launches, import, mentions'
+- name: results
+  description: 'US-05: one launch''s results'
+- name: badge
+  description: 'US-09: launch badge'
+- name: claims
+  description: 'US-11: claim an unclaimed listing'
+- name: reports
+  description: 'US-12: reports'
+- name: moderation
+  description: 'US-06: Moderator queue, cases, bans, corrections, appeals'
+paths:
+  /api/v1/session:
+    post:
+      tags:
+      - session
+      summary: Exchange a Flisk Login token for a Voto session cookie
+      operationId: createSession
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SessionCreate'
+            example:
+              login_token: <signed token from login.flisk.si>
+      responses:
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '403':
+          description: The account is banned. It still gets a limited session so it can read its notice and appeal.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: account.banned
+                message: This account is banned. See your notices to appeal.
+        '200':
+          description: Signed in. Sets the session cookie. A banned account gets a session limited to notices and appeals.
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+              description: voto_session, HttpOnly, Secure, SameSite=Lax
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+              example:
+                account:
+                  id: 0193a7c0-0000-7000-8000-000000000001
+                  provider: github
+                  display_name: Test User
+                  avatar_url: null
+                  state: active
+                unread_notices: 0
+                is_moderator: false
+        '401':
+          description: Token invalid, expired, or missing the provider account age
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: auth.invalid_token
+                message: Sign-in did not complete. Please try again.
+      description: Exchange a Flisk Login token for a Voto session cookie.
+    delete:
+      tags:
+      - session
+      summary: Sign out
+      operationId: deleteSession
+      responses:
+        '204':
+          description: Signed out, cookie cleared
+        '401':
+          $ref: '#/components/responses/AuthRequired'
+      description: Sign out.
+  /api/v1/me:
+    get:
+      tags:
+      - session
+      summary: The signed-in account
+      operationId: getMe
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+              example:
+                account:
+                  id: 0193a7c0-0000-7000-8000-000000000001
+                  provider: google
+                  display_name: Test User
+                  avatar_url: null
+                  state: active
+                unread_notices: 1
+                is_moderator: false
+        '401':
+          $ref: '#/components/responses/AuthRequired'
+      description: The signed-in account.
+  /api/v1/me/notices:
+    get:
+      tags:
+      - session
+      summary: My account notices, newest first (SCR-14)
+      operationId: listMyNotices
+      parameters:
+      - $ref: '#/components/parameters/After'
+      - $ref: '#/components/parameters/Before'
+      - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticePage'
+              example:
+                items:
+                - id: 0193a7c0-0000-7000-8000-0000000000a1
+                  kind: rejection
+                  subject_id: 0193a7c0-0000-7000-8000-000000000020
+                  body: 'Your launch was not approved: the website does not load.'
+                  read_at: null
+                  created_at: '2026-12-01T09:00:00Z'
+                has_next: false
+                has_prev: false
+                next_cursor: null
+        '401':
+          $ref: '#/components/responses/AuthRequired'
+      description: My account notices, newest first (SCR-14).
+  /api/v1/me/notices/{notice_id}/read:
+    post:
+      tags:
+      - session
+      summary: Mark a notice as read
+      operationId: markNoticeRead
+      parameters:
+      - $ref: '#/components/parameters/NoticeId'
+      responses:
+        '204':
+          description: Marked read
+        '401':
+          $ref: '#/components/responses/AuthRequired'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      description: Mark a notice as read.
+  /api/v1/me/launches:
+    get:
+      tags:
+      - listings
+      summary: My launches with their state (SCR-07)
+      operationId: listMyLaunches
+      parameters:
+      - $ref: '#/components/parameters/After'
+      - $ref: '#/components/parameters/Before'
+      - $ref: '#/components/parameters/Limit'
+      responses:
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyLaunchPage'
+              example:
+                items:
+                - launch:
+                    id: 0193a7c0-0000-7000-8000-000000000020
+                    listing_id: 0193a7c0-0000-7000-8000-000000000010
+                    day: '2026-12-10'
+                    state: scheduled
+                    is_relaunch: false
+                    reject_reason: null
+                    live_at: '2026-12-10T08:01:00Z'
+                    created_at: '2026-11-29T10:00:00Z'
+                  listing_name: Test Product
+                has_next: false
+                has_prev: false
+                next_cursor: null
+        '401':
+          $ref: '#/components/responses/AuthRequired'
+      description: My launches with their state (SCR-07).
+  /api/v1/me/appeals:
+    post:
+      tags:
+      - moderation
+      summary: Appeal a ban (allowed for a banned account's limited session)
+      operationId: createAppeal
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AppealCreate'
+            example:
+              note: I did not ask anyone to vote. The traffic came from a newsletter.
+      responses:
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '201':
+          description: Appeal opened as a Moderator case
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModCase'
+              example:
+                id: 0193a7c0-0000-7000-8000-0000000000d1
+                kind: report
+                state: open
+                listing_id: 0193a7c0-0000-7000-8000-000000000010
+                launch_id: null
+                report_reason: wrong
+                note: The price shown is from last year.
+                decision: null
+                decision_reason: null
+                decided_at: null
+                created_at: '2026-12-10T12:00:00Z'
+        '401':
+          $ref: '#/components/responses/AuthRequired'
+        '404':
+          description: No active ban on this account
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: ban.not_found
+                message: This account has no active ban to appeal.
+        '409':
+          description: Ban already lifted, or an appeal for it is open
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: ban.appeal_open
+                message: An appeal for this ban is already waiting for a Moderator.
+      description: Appeal a ban (allowed for a banned account's limited session).
+  /api/v1/days/{day}/board:
+    get:
+      tags:
+      - board
+      summary: A launch day's board (US-01). Same for everyone, cached per day and seal state, no counts or ranks.
+      description: '`day` is a Pacific Time date or `today`. The browser shuffles `launches` with a seed made
+
+        from the person (or browser) and the day, so the order is stable all day for that person.
+
+        '
+      operationId: getBoard
+      security: []
+      parameters:
+      - $ref: '#/components/parameters/DayOrToday'
+      responses:
+        '200':
+          description: OK
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+              description: public; dropped on reveal, correction and edit
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Board'
+              example:
+                day: '2026-12-10'
+                sealed: true
+                vote_lock_at: '2026-12-11T06:00:00Z'
+                next_day_starts_at: '2026-12-11T08:01:00Z'
+                launches:
+                - launch_id: 0193a7c0-0000-7000-8000-000000000020
+                  listing_id: 0193a7c0-0000-7000-8000-000000000010
+                  name: Test Product
+                  tagline: A small tool for testing
+                  logo_url: null
+                  category: developer-tools
+                  kind: software
+                  platforms:
+                  - web
+                  pricing_model: subscription
+                  price_summary: From 9 USD a month
+                  stars_frozen: null
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/v1/days/{day}/results:
+    get:
+      tags:
+      - board
+      summary: A revealed day's results in rank order (US-04)
+      operationId: getDayResults
+      security: []
+      parameters:
+      - $ref: '#/components/parameters/Day'
+      - $ref: '#/components/parameters/After'
+      - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: OK. Scores are whole numbers. No raw counts and no not-counted numbers.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DayResults'
+              example:
+                day: '2026-12-10'
+                state: revealed
+                revealed_at: '2026-12-11T08:05:00Z'
+                corrected_at: null
+                correction_note: null
+                final_at: null
+                items:
+                - rank: 1
+                  score: 212
+                  launch:
+                    launch_id: 0193a7c0-0000-7000-8000-000000000020
+                    listing_id: 0193a7c0-0000-7000-8000-000000000010
+                    name: Test Product
+                    tagline: A small tool for testing
+                    logo_url: null
+                    category: developer-tools
+                    kind: software
+                    platforms:
+                    - web
+                    pricing_model: subscription
+                    price_summary: From 9 USD a month
+                    stars_frozen: null
+                  awards: []
+                has_next: false
+                has_prev: false
+                next_cursor: null
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/DaySealed'
+      description: A revealed day's results in rank order (US-04).
+  /api/v1/days/{day}/my-votes:
+    get:
+      tags:
+      - votes
+      summary: Which of the day's launches I voted for (did-I-vote). Never a count.
+      operationId: listMyVotes
+      parameters:
+      - $ref: '#/components/parameters/DayOrToday'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyVotes'
+              example:
+                day: '2026-12-10'
+                launch_ids:
+                - 0193a7c0-0000-7000-8000-000000000020
+        '401':
+          $ref: '#/components/responses/AuthRequired'
+      description: Which of the day's launches I voted for (did-I-vote). Never a count.
+  /api/v1/launches/{launch_id}/vote:
+    put:
+      tags:
+      - votes
+      summary: Cast my vote for a live launch (US-02)
+      operationId: castVote
+      parameters:
+      - $ref: '#/components/parameters/LaunchId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VoteCast'
+            example:
+              turnstile_token: <browser check token>
+      responses:
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '200':
+          description: Recorded. A failed browser check is kept as a signal, never an error. A Maker's own vote is accepted and scores zero.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VoteReceipt'
+              example:
+                launch_id: 0193a7c0-0000-7000-8000-000000000020
+                sealed: true
+                opens_at: '2026-12-11T08:00:00Z'
+        '401':
+          $ref: '#/components/responses/AuthRequired'
+        '403':
+          $ref: '#/components/responses/Banned'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Already voted, votes locked at 22:00 PT, or the launch is not live today
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                already_voted:
+                  value:
+                    code: vote.already_voted
+                    message: You already voted for this launch. You can take it back until 22:00 PT.
+                locked:
+                  value:
+                    code: vote.locked
+                    message: Votes for today locked at 22:00 Pacific Time.
+                not_live:
+                  value:
+                    code: launch.not_live
+                    message: This launch is not live today.
+      description: Cast my vote for a live launch (US-02).
+    delete:
+      tags:
+      - votes
+      summary: Take my vote back before the vote lock (US-02)
+      operationId: takeBackVote
+      parameters:
+      - $ref: '#/components/parameters/LaunchId'
+      responses:
+        '204':
+          description: Vote removed fully
+        '401':
+          $ref: '#/components/responses/AuthRequired'
+        '404':
+          description: No vote of mine on this launch
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: vote.not_found
+                message: You have no vote on this launch.
+        '409':
+          description: Votes locked at 22:00 PT
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: vote.locked
+                message: Votes for today locked at 22:00 Pacific Time.
+      description: Take my vote back before the vote lock (US-02).
+  /api/v1/imports:
+    post:
+      tags:
+      - listings
+      summary: Fill a new listing from one pasted link (US-08). Saves nothing.
+      operationId: importFromLink
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ImportRequest'
+            example:
+              url: https://example.test
+      responses:
+        '200':
+          description: Fields found, each listed in `imported` so the form can mark it
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportResult'
+              example:
+                fields:
+                  name: Test Product
+                  tagline: A small tool for testing
+                  website_url: https://example.test
+                  logo_url: https://example.test/logo.png
+                  platforms:
+                  - web
+                  pricing_model: subscription
+                  pricing_url: https://example.test/pricing
+                  plans:
+                  - name: Pro
+                    amount_minor: 900
+                    currency: USD
+                    billing_period: month
+                imported:
+                - name
+                - tagline
+                - logo_url
+                - platforms
+                - pricing_model
+                - plans
+                price_source: structured
+        '401':
+          $ref: '#/components/responses/AuthRequired'
+        '429':
+          description: Too many imports in a short while (20 an hour per person, 300 a day for the whole site). Nothing was read.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: rate.limited
+                message: You have done this many times in a short while. Please wait a little and try again.
+        '422':
+          description: The page could not be read or is not a public address. The link is kept as the website.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: import.unreadable
+                message: We could not read that page. We kept the link as your website; please fill in the rest.
+                details:
+                  website_url: https://example.test
+      description: Fill a new listing from one pasted link (US-08). Saves nothing.
+  /api/v1/listings:
+    post:
+      tags:
+      - listings
+      summary: Submit a product and pick its launch day (US-03)
+      operationId: submitListing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ListingSubmit'
+            example:
+              listing:
+                name: Test Product
+                tagline: A small tool for testing
+                website_url: https://example.test
+                category: developer-tools
+                kind: software
+                platforms:
+                - web
+                pricing_model: subscription
+                free_trial_days: 14
+                pricing_url: https://example.test/pricing
+                plans:
+                - name: Pro
+                  amount_minor: 900
+                  currency: USD
+                  billing_period: month
+              day: '2026-12-10'
+      responses:
+        '201':
+          description: Listing and launch created. `launch.state` is `scheduled` (goes live at 00:01 PT) or `flagged` (waits for a Moderator).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubmitResult'
+              example:
+                listing:
+                  id: 0193a7c0-0000-7000-8000-000000000010
+                  maker_id: 0193a7c0-0000-7000-8000-000000000001
+                  origin: maker
+                  name: Test Product
+                  tagline: A small tool for testing
+                  website_url: https://example.test
+                  app_store_url: null
+                  logo_url: null
+                  category: developer-tools
+                  kind: software
+                  platforms:
+                  - web
+                  pricing_model: subscription
+                  plans:
+                  - name: Pro
+                    amount_minor: 900
+                    currency: USD
+                    billing_period: month
+                  free_trial_days: 14
+                  offer: null
+                  pricing_url: https://example.test/pricing
+                  refunds: 30 days
+                  source_repo: null
+                  stars_frozen: null
+                  badge_verified_at: null
+                  price_check:
+                    status: ok
+                    last_checked_at: '2026-12-08T03:00:00Z'
+                    changed_on: null
+                    found: null
+                  locked: false
+                  created_at: '2026-11-29T10:00:00Z'
+                  updated_at: '2026-11-29T10:00:00Z'
+                launch:
+                  id: 0193a7c0-0000-7000-8000-000000000020
+                  listing_id: 0193a7c0-0000-7000-8000-000000000010
+                  day: '2026-12-10'
+                  state: scheduled
+                  is_relaunch: false
+                  reject_reason: null
+                  live_at: '2026-12-10T08:01:00Z'
+                  created_at: '2026-11-29T10:00:00Z'
+        '401':
+          $ref: '#/components/responses/AuthRequired'
+        '403':
+          $ref: '#/components/responses/Banned'
+        '409':
+          description: The product already launched or is waiting, or Voto already has it as an unclaimed listing
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                already_launched:
+                  value:
+                    code: product.already_launched
+                    message: This product has already launched on Voto. After a material change you can ask a Moderator for a relaunch.
+                    details:
+                      listing_id: 0193a7c0-0000-7000-8000-000000000010
+                unclaimed:
+                  value:
+                    code: listing.unclaimed
+                    message: Voto already lists this product. Claim it to launch.
+                    details:
+                      listing_id: 0193a7c0-0000-7000-8000-000000000010
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+      description: Submit a product and pick its launch day (US-03).
+  /api/v1/listings/{listing_id}:
+    get:
+      tags:
+      - listings
+      summary: A listing with its listing facts and price check state (US-07)
+      operationId: getListing
+      security: []
+      parameters:
+      - $ref: '#/components/parameters/ListingId'
+      responses:
+        '200':
+          description: 'OK. An offer past its end day is returned as `offer: null`.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Listing'
+              example:
+                id: 0193a7c0-0000-7000-8000-000000000010
+                maker_id: 0193a7c0-0000-7000-8000-000000000001
+                origin: maker
+                name: Test Product
+                tagline: A small tool for testing
+                website_url: https://example.test
+                app_store_url: null
+                logo_url: null
+                category: developer-tools
+                kind: software
+                platforms:
+                - web
+                pricing_model: subscription
+                plans:
+                - name: Pro
+                  amount_minor: 900
+                  currency: USD
+                  billing_period: month
+                free_trial_days: 14
+                offer: null
+                pricing_url: https://example.test/pricing
+                refunds: 30 days
+                source_repo: null
+                stars_frozen: null
+                badge_verified_at: null
+                price_check:
+                  status: ok
+                  last_checked_at: '2026-12-08T03:00:00Z'
+                  changed_on: null
+                  found: null
+                locked: false
+                created_at: '2026-11-29T10:00:00Z'
+                updated_at: '2026-11-29T10:00:00Z'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      description: A listing with its listing facts and price check state (US-07).
+    patch:
+      tags:
+      - listings
+      summary: Change my listing. While its launch is live only listing facts can change.
+      operationId: updateListing
+      parameters:
+      - $ref: '#/components/parameters/ListingId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ListingUpdate'
+            example:
+              tagline: A smaller tool for testing
+      responses:
+        '200':
+          description: Saved; the listing's cached snapshot is dropped
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Listing'
+              example:
+                id: 0193a7c0-0000-7000-8000-000000000010
+                maker_id: 0193a7c0-0000-7000-8000-000000000001
+                origin: maker
+                name: Test Product
+                tagline: A small tool for testing
+                website_url: https://example.test
+                app_store_url: null
+                logo_url: null
+                category: developer-tools
+                kind: software
+                platforms:
+                - web
+                pricing_model: subscription
+                plans:
+                - name: Pro
+                  amount_minor: 900
+                  currency: USD
+                  billing_period: month
+                free_trial_days: 14
+                offer: null
+                pricing_url: https://example.test/pricing
+                refunds: 30 days
+                source_repo: null
+                stars_frozen: null
+                badge_verified_at: null
+                price_check:
+                  status: ok
+                  last_checked_at: '2026-12-08T03:00:00Z'
+                  changed_on: null
+                  found: null
+                locked: false
+                created_at: '2026-11-29T10:00:00Z'
+                updated_at: '2026-11-29T10:00:00Z'
+        '401':
+          $ref: '#/components/responses/AuthRequired'
+        '403':
+          description: Not the listing's Maker, or the listing is unclaimed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                not_owner:
+                  value:
+                    code: listing.not_owner
+                    message: Only this listing's Maker can change it.
+                unclaimed:
+                  value:
+                    code: listing.unclaimed
+                    message: Claim this listing by placing a claim code on its website, in a meta tag or in /.well-known/voto.txt.
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Listing locked because its launch is live
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: listing.locked
+                message: This listing locked when its launch went live. Only listing facts can change until the reveal.
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+      description: Change my listing. While its launch is live only listing facts can change.
+  /api/v1/launches/{launch_id}:
+    patch:
+      tags:
+      - listings
+      summary: Move my launch day (until 2 days before it)
+      operationId: moveLaunchDay
+      parameters:
+      - $ref: '#/components/parameters/LaunchId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LaunchMove'
+            example:
+              day: '2026-12-20'
+      responses:
+        '200':
+          description: Moved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Launch'
+              example:
+                id: 0193a7c0-0000-7000-8000-000000000020
+                listing_id: 0193a7c0-0000-7000-8000-000000000010
+                day: '2026-12-10'
+                state: scheduled
+                is_relaunch: false
+                reject_reason: null
+                live_at: '2026-12-10T08:01:00Z'
+                created_at: '2026-11-29T10:00:00Z'
+        '401':
+          $ref: '#/components/responses/AuthRequired'
+        '403':
+          description: Not this launch's Maker
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: launch.not_owner
+                message: Only this launch's Maker can move it.
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Less than 2 days before the launch day, or the launch is already live
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: launch.day_move_closed
+                message: The launch day can be moved until 2 days before it.
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+      description: Move my launch day (until 2 days before it).
+  /api/v1/launches/{launch_id}/review-requests:
+    post:
+      tags:
+      - listings
+      summary: Send a rejected launch for review once more, after fixing it (AC-11b)
+      operationId: requestReview
+      parameters:
+      - $ref: '#/components/parameters/LaunchId'
+      responses:
+        '201':
+          description: Launch is `flagged` again with a new Moderator case
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Launch'
+              example:
+                id: 0193a7c0-0000-7000-8000-000000000020
+                listing_id: 0193a7c0-0000-7000-8000-000000000010
+                day: '2026-12-10'
+                state: scheduled
+                is_relaunch: false
+                reject_reason: null
+                live_at: '2026-12-10T08:01:00Z'
+                created_at: '2026-11-29T10:00:00Z'
+        '401':
+          $ref: '#/components/responses/AuthRequired'
+        '403':
+          description: Not this launch's Maker
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: launch.not_owner
+                message: Only this launch's Maker can send it for review.
+        '409':
+          description: The launch is not rejected
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: launch.invalid_state
+                message: Only a rejected launch can be sent for review again.
+      description: Send a rejected launch for review once more, after fixing it (AC-11b).
+  /api/v1/listings/{listing_id}/relaunch-requests:
+    post:
+      tags:
+      - listings
+      summary: Ask a Moderator for a relaunch after a material change (AC-09)
+      operationId: requestRelaunch
+      parameters:
+      - $ref: '#/components/parameters/ListingId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RelaunchRequest'
+            example:
+              note: Version 2 adds offline sync and a desktop app.
+      responses:
+        '201':
+          description: Relaunch case opened
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModCase'
+              example:
+                id: 0193a7c0-0000-7000-8000-0000000000d1
+                kind: report
+                state: open
+                listing_id: 0193a7c0-0000-7000-8000-000000000010
+                launch_id: null
+                report_reason: wrong
+                note: The price shown is from last year.
+                decision: null
+                decision_reason: null
+                decided_at: null
+                created_at: '2026-12-10T12:00:00Z'
+        '409':
+          description: The product's last launch is not revealed yet, or a request already waits
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: relaunch.not_ready
+                message: A relaunch can be asked for once the product's last launch has been revealed.
+                # relaunch.already_requested: A relaunch request for this product is already waiting for a Moderator.
+        '401':
+          $ref: '#/components/responses/AuthRequired'
+        '403':
+          description: Not the listing's Maker
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: listing.not_owner
+                message: Only this listing's Maker can ask for a relaunch.
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+      description: Ask a Moderator for a relaunch after a material change (AC-09).
+  /api/v1/listings/{listing_id}/mentions:
+    get:
+      tags:
+      - listings
+      summary: Recent public mentions, newest first (US-10). No effect on score.
+      operationId: listMentions
+      security: []
+      parameters:
+      - $ref: '#/components/parameters/ListingId'
+      - $ref: '#/components/parameters/After'
+      - $ref: '#/components/parameters/Limit'
+      responses:
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MentionPage'
+              example:
+                items:
+                - id: 0193a7c0-0000-7000-8000-0000000000c1
+                  source: news.example.test
+                  author: testuser
+                  title: 'Show: Test Product'
+                  url: https://news.example.test/item/1
+                  posted_at: '2026-12-10T15:00:00Z'
+                has_next: false
+                has_prev: false
+                next_cursor: null
+        '404':
+          $ref: '#/components/responses/NotFound'
+      description: Recent public mentions, newest first (US-10). No effect on score.
+  /api/v1/launches/{launch_id}/results:
+    get:
+      tags:
+      - results
+      summary: One launch's results. Its Maker and Moderators also get not-counted totals (US-05).
+      operationId: getLaunchResults
+      security:
+      - {}
+      - SessionCookie: []
+      parameters:
+      - $ref: '#/components/parameters/LaunchId'
+      responses:
+        '200':
+          description: OK. `maker_view` is present only for the launch's Maker or a Moderator.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LaunchResults'
+              example:
+                launch_id: 0193a7c0-0000-7000-8000-000000000020
+                day: '2026-12-10'
+                rank: 3
+                score: 140
+                corrected_at: null
+                awards: []
+                maker_view:
+                  votes_received: 171
+                  not_counted:
+                    automated: 22
+                    coordinated_groups: 6
+                    low_trust_accounts: 3
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/DaySealed'
+      description: One launch's results. Its Maker and Moderators also get not-counted totals (US-05).
+  /badge/{listing_id}.svg:
+    get:
+      tags:
+      - badge
+      summary: The launch badge image for a Maker's site (US-09). Cached per day and seal state.
+      operationId: getBadge
+      security: []
+      parameters:
+      - $ref: '#/components/parameters/ListingId'
+      responses:
+        '200':
+          description: While sealed "Launching on Voto today"; after the reveal rank, date and any award. Never a count.
+          content:
+            image/svg+xml:
+              schema:
+                type: string
+              example: <svg xmlns="http://www.w3.org/2000/svg"><text>Launching on Voto today</text></svg>
+        '404':
+          $ref: '#/components/responses/NotFound'
+      description: The launch badge image for a Maker's site (US-09). Cached per day and seal state.
+  /api/v1/listings/{listing_id}/badge-verification:
+    post:
+      tags:
+      - badge
+      summary: Check the product's own site for the badge and mark the listing verified
+      operationId: verifyBadge
+      parameters:
+      - $ref: '#/components/parameters/ListingId'
+      responses:
+        '200':
+          description: Badge found, listing verified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadgeVerification'
+              example:
+                listing_id: 0193a7c0-0000-7000-8000-000000000010
+                badge_verified_at: '2026-12-10T10:00:00Z'
+        '401':
+          $ref: '#/components/responses/AuthRequired'
+        '403':
+          description: Not the listing's Maker
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: listing.not_owner
+                message: Only this listing's Maker can verify its badge.
+        '409':
+          description: Badge not found on the site yet
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: badge.not_found
+                message: We could not find the Voto badge on https://example.test yet. Try again after publishing it.
+      description: Check the product's own site for the badge and mark the listing verified.
+  /api/v1/listings/{listing_id}/claims:
+    post:
+      tags:
+      - claims
+      summary: Start a claim and get a claim code (US-11)
+      operationId: startClaim
+      parameters:
+      - $ref: '#/components/parameters/ListingId'
+      responses:
+        '201':
+          description: Pending claim with its code
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Claim'
+              example:
+                id: 0193a7c0-0000-7000-8000-0000000000e1
+                listing_id: 0193a7c0-0000-7000-8000-000000000010
+                code: voto-claim-7f3a9c
+                state: pending
+                claimed_at: null
+                created_at: '2026-12-01T10:00:00Z'
+        '401':
+          $ref: '#/components/responses/AuthRequired'
+        '403':
+          $ref: '#/components/responses/Banned'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: The listing already has a Maker
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: listing.already_claimed
+                message: This listing already has a Maker.
+      description: Start a claim and get a claim code (US-11).
+  /api/v1/claims/{claim_id}/check:
+    post:
+      tags:
+      - claims
+      summary: Check the product's site for the claim code (meta tag or well-known file)
+      operationId: checkClaim
+      parameters:
+      - $ref: '#/components/parameters/ClaimId'
+      responses:
+        '200':
+          description: Found. I am now the listing's Maker.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Claim'
+              example:
+                id: 0193a7c0-0000-7000-8000-0000000000e1
+                listing_id: 0193a7c0-0000-7000-8000-000000000010
+                code: voto-claim-7f3a9c
+                state: pending
+                claimed_at: null
+                created_at: '2026-12-01T10:00:00Z'
+        '401':
+          $ref: '#/components/responses/AuthRequired'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Neither the badge nor the code was found, or the claim expired
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: claim.proof_missing
+                message: We could not find the claim code on the site. Put it in a meta tag on your home page or in /.well-known/voto.txt and check again.
+      description: Check the product's site for the claim code (meta tag or well-known file).
+  /api/v1/reports:
+    post:
+      tags:
+      - reports
+      summary: Report a listing as spam or wrong, or a launch as getting organized votes (US-12)
+      operationId: createReport
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportCreate'
+            example:
+              listing_id: 0193a7c0-0000-7000-8000-000000000010
+              launch_id: null
+              reason: wrong
+              note: The price shown is from last year.
+      responses:
+        '201':
+          description: Report saved to the Moderator queue; the reporter is told the outcome later
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModCase'
+              example:
+                id: 0193a7c0-0000-7000-8000-0000000000d1
+                kind: report
+                state: open
+                listing_id: 0193a7c0-0000-7000-8000-000000000010
+                launch_id: null
+                report_reason: wrong
+                note: The price shown is from last year.
+                decision: null
+                decision_reason: null
+                decided_at: null
+                created_at: '2026-12-10T12:00:00Z'
+        '401':
+          $ref: '#/components/responses/AuthRequired'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+      description: Report a listing as spam or wrong, or a launch as getting organized votes (US-12).
+  /api/v1/mod/cases:
+    get:
+      tags:
+      - moderation
+      summary: The review queue, oldest first (SCR-12)
+      operationId: listCases
+      parameters:
+      - in: query
+        name: state
+        schema:
+          $ref: '#/components/schemas/CaseState'
+      - in: query
+        name: kind
+        schema:
+          $ref: '#/components/schemas/CaseKind'
+      - $ref: '#/components/parameters/After'
+      - $ref: '#/components/parameters/Before'
+      - $ref: '#/components/parameters/Limit'
+      responses:
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModCasePage'
+              example:
+                items:
+                - id: 0193a7c0-0000-7000-8000-0000000000d1
+                  kind: report
+                  state: open
+                  listing_id: 0193a7c0-0000-7000-8000-000000000010
+                  launch_id: null
+                  report_reason: wrong
+                  note: The price shown is from last year.
+                  decision: null
+                  decision_reason: null
+                  decided_at: null
+                  created_at: '2026-12-10T12:00:00Z'
+                has_next: false
+                has_prev: false
+                next_cursor: null
+        '401':
+          $ref: '#/components/responses/AuthRequired'
+        '403':
+          $ref: '#/components/responses/ModForbidden'
+      description: The review queue, oldest first (SCR-12).
+  /api/v1/mod/cases/{case_id}:
+    get:
+      tags:
+      - moderation
+      summary: One case (SCR-13)
+      operationId: getCase
+      parameters:
+      - $ref: '#/components/parameters/CaseId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModCase'
+              example:
+                id: 0193a7c0-0000-7000-8000-0000000000d1
+                kind: report
+                state: open
+                listing_id: 0193a7c0-0000-7000-8000-000000000010
+                launch_id: null
+                report_reason: wrong
+                note: The price shown is from last year.
+                decision: null
+                decision_reason: null
+                decided_at: null
+                created_at: '2026-12-10T12:00:00Z'
+        '401':
+          $ref: '#/components/responses/AuthRequired'
+        '403':
+          $ref: '#/components/responses/ModForbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      description: One case (SCR-13).
+  /api/v1/mod/cases/{case_id}/decision:
+    post:
+      tags:
+      - moderation
+      summary: Decide a flagged submission, report, appeal or relaunch request
+      description: '`approved` schedules a flagged launch; `rejected` keeps it visible to its Maker as
+
+        rejected; `upheld` on an appeal lifts the ban and restores the launch to its day''s
+
+        results. The Maker or reporter is told the outcome (notice, and email per ADR-0012).
+
+        Bans use `createBan`, not this operation.
+
+        '
+      operationId: decideCase
+      parameters:
+      - $ref: '#/components/parameters/CaseId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CaseDecision'
+            example:
+              decision: rejected
+              decision_reason: The website does not load.
+      responses:
+        '200':
+          description: Decided
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModCase'
+              example:
+                id: 0193a7c0-0000-7000-8000-0000000000d1
+                kind: report
+                state: open
+                listing_id: 0193a7c0-0000-7000-8000-000000000010
+                launch_id: null
+                report_reason: wrong
+                note: The price shown is from last year.
+                decision: null
+                decision_reason: null
+                decided_at: null
+                created_at: '2026-12-10T12:00:00Z'
+        '401':
+          $ref: '#/components/responses/AuthRequired'
+        '403':
+          $ref: '#/components/responses/ModForbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Already decided, or the decision does not fit the case kind
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: case.already_decided
+                message: This case was already decided.
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+  /api/v1/mod/launches/{launch_id}/votes:
+    get:
+      tags:
+      - moderation
+      summary: Per-vote detail for a launch, only after its day's reveal (AC-21)
+      operationId: listLaunchVotes
+      parameters:
+      - $ref: '#/components/parameters/LaunchId'
+      - $ref: '#/components/parameters/After'
+      - $ref: '#/components/parameters/Limit'
+      responses:
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '200':
+          description: OK. Available for 30 days after the day.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VoteDetailPage'
+              example:
+                items:
+                - voter_id: 0193a7c0-0000-7000-8000-000000000002
+                  cast_at: '2026-12-10T17:03:00Z'
+                  provider: github
+                  provider_age_days: 2400
+                  voto_active_days: 31
+                  turnstile_ok: true
+                  is_self: false
+                  trust: 1.0
+                  reason: counted
+                  cluster_id: null
+                has_next: false
+                has_prev: false
+                next_cursor: null
+        '401':
+          $ref: '#/components/responses/AuthRequired'
+        '403':
+          $ref: '#/components/responses/ModForbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/DaySealed'
+        '410':
+          description: Vote detail was deleted 30 days after the day
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: vote.detail_expired
+                message: Vote detail is kept for 30 days after the launch day.
+      description: Per-vote detail for a launch, only after its day's reveal (AC-21).
+  /api/v1/mod/bans:
+    post:
+      tags:
+      - moderation
+      summary: Ban a Maker with recorded evidence; pulls the launch from its day's results (AC-18)
+      operationId: createBan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BanCreate'
+            example:
+              case_id: 0193a7c0-0000-7000-8000-0000000000d1
+              launch_id: 0193a7c0-0000-7000-8000-000000000020
+              evidence: Post in a public chat asking members to vote, linked from the Maker's account.
+      responses:
+        '201':
+          description: Ban recorded; the Maker is told by email and on their next visit
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ban'
+              example:
+                id: 0193a7c0-0000-7000-8000-0000000000b1
+                account_id: 0193a7c0-0000-7000-8000-000000000001
+                case_id: 0193a7c0-0000-7000-8000-0000000000d1
+                launch_id: 0193a7c0-0000-7000-8000-000000000020
+                evidence: Post in a public chat asking members to vote.
+                state: active
+                lifted_at: null
+                created_at: '2026-12-11T12:00:00Z'
+        '401':
+          $ref: '#/components/responses/AuthRequired'
+        '403':
+          $ref: '#/components/responses/ModForbidden'
+        '409':
+          $ref: '#/components/responses/DaySealed'
+        '422':
+          description: Evidence missing or blank
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: ban.evidence_required
+                message: A ban needs recorded evidence that the Maker organized the votes.
+                details:
+                  fields:
+                    evidence: required
+      description: Ban a Maker with recorded evidence; pulls the launch from its day's results (AC-18).
+  /api/v1/mod/days/{day}/corrections:
+    post:
+      tags:
+      - moderation
+      summary: Re-score a revealed day with proven votes set to zero (AC-22)
+      operationId: correctDay
+      parameters:
+      - $ref: '#/components/parameters/Day'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DayCorrection'
+            example:
+              zeroed:
+              - launch_id: 0193a7c0-0000-7000-8000-000000000020
+                voter_ids:
+                - 0193a7c0-0000-7000-8000-000000000003
+              correction_note: Votes from one automated group were removed.
+      responses:
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '200':
+          description: Day re-scored; Visitors see the corrected date
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DayResults'
+              example:
+                day: '2026-12-10'
+                state: revealed
+                revealed_at: '2026-12-11T08:05:00Z'
+                corrected_at: '2026-12-12T10:00:00Z'
+                correction_note: Votes from one automated group were removed.
+                final_at: null
+                items: []
+                has_next: false
+                has_prev: false
+                next_cursor: null
+        '401':
+          $ref: '#/components/responses/AuthRequired'
+        '403':
+          $ref: '#/components/responses/ModForbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Day still sealed, or more than 3 days after the reveal
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                final:
+                  value:
+                    code: day.final
+                    message: This day is final and can no longer be re-scored.
+                sealed:
+                  value:
+                    code: day.sealed
+                    message: This day has not been revealed yet.
+      description: Re-score a revealed day with proven votes set to zero (AC-22).
+components:
+  securitySchemes:
+    SessionCookie:
+      type: apiKey
+      in: cookie
+      name: voto_session
+      description: Signed session cookie set by createSession from a Flisk Login token (ADR-0007)
+  parameters:
+    After:
+      in: query
+      name: after
+      description: 'cursor: the page starts after this id'
+      schema:
+        $ref: '#/components/schemas/Id'
+    Before:
+      in: query
+      name: before
+      schema:
+        $ref: '#/components/schemas/Id'
+    Limit:
+      in: query
+      name: limit
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    Day:
+      in: path
+      name: day
+      required: true
+      schema:
+        $ref: '#/components/schemas/PtDay'
+    DayOrToday:
+      in: path
+      name: day
+      required: true
+      schema:
+        oneOf:
+        - $ref: '#/components/schemas/PtDay'
+        - const: today
+    LaunchId:
+      in: path
+      name: launch_id
+      required: true
+      schema:
+        $ref: '#/components/schemas/Id'
+    ListingId:
+      in: path
+      name: listing_id
+      required: true
+      schema:
+        $ref: '#/components/schemas/Id'
+    ClaimId:
+      in: path
+      name: claim_id
+      required: true
+      schema:
+        $ref: '#/components/schemas/Id'
+    CaseId:
+      in: path
+      name: case_id
+      required: true
+      schema:
+        $ref: '#/components/schemas/Id'
+    NoticeId:
+      in: path
+      name: notice_id
+      required: true
+      schema:
+        $ref: '#/components/schemas/Id'
+  responses:
+    AuthRequired:
+      description: Not signed in
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: auth.required
+            message: Sign in with GitHub or Google to continue.
+    Banned:
+      description: The account is banned
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: account.banned
+            message: This account is banned. See your notices to appeal.
+    ModForbidden:
+      description: Not a Moderator. Nothing about the queue is revealed.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: mod.forbidden
+            message: You do not have access to this page.
+    NotFound:
+      description: Not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: resource.not_found
+            message: We could not find that.
+    DaySealed:
+      description: The day is still sealed
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: day.sealed
+            message: Results open after the day ends at 24:00 Pacific Time.
+            details:
+              board_url: /api/v1/days/today/board
+    ValidationFailed:
+      description: One or more fields need fixing; `details.fields` names each and why
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: validation.failed
+            message: Some fields need fixing.
+            details:
+              fields:
+                tagline: Keep it to 70 characters or fewer.
+                day: Pick a day from 2 to 60 days ahead.
+                plans: A paid pricing model needs a price.
+  schemas:
+    Error:
+      description: Every non-2xx body. Any operation can also answer 500 with code internal.error ("Something went wrong on our side.") when something unexpected fails; it never carries internals. Every state-changing call (anything but GET) must carry an Origin header equal to Voto's own origin; otherwise it answers 403 request.cross_site and does nothing. A body that does not say it is JSON (a plain-text, form or multipart content type) answers 422 validation.failed.
+      type: object
+      required:
+      - code
+      - message
+      additionalProperties: false
+      properties:
+        code:
+          type: string
+          pattern: ^[a-z_]+\.[a-z_]+$
+          example: vote.locked
+        message:
+          type: string
+        details:
+          type: object
+          description: 'optional context: `fields` (field → reason), `listing_id`, `website_url`, `board_url`'
+    Id:
+      type: string
+      format: uuid
+      description: UUID v7 made in the app
+    PtDay:
+      type: string
+      pattern: ^\d{4}-\d{2}-\d{2}$
+      description: Pacific Time calendar day
+    Timestamp:
+      type: string
+      format: date-time
+    Provider:
+      type: string
+      enum:
+      - github
+      - google
+    Kind:
+      type: string
+      enum:
+      - software
+      - app
+      - hardware
+      - service
+    PricingModel:
+      type: string
+      enum:
+      - free
+      - freemium
+      - subscription
+      - one_time
+      - quote
+    LaunchState:
+      type: string
+      enum:
+      - flagged
+      - scheduled
+      - rejected
+      - live
+      - revealed
+      - pulled
+    DayState:
+      type: string
+      enum:
+      - scheduled
+      - live
+      - revealed
+      - final
+    CaseKind:
+      type: string
+      enum:
+      - flagged_submission
+      - report
+      - appeal
+      - relaunch_request
+      - ban_review
+    CaseState:
+      type: string
+      enum:
+      - open
+      - decided
+    ReportReason:
+      type: string
+      enum:
+      - spam
+      - wrong
+      - organized_votes
+    Platforms:
+      type: array
+      items:
+        type: string
+        maxLength: 30
+      maxItems: 10
+    SessionCreate:
+      type: object
+      required:
+      - login_token
+      additionalProperties: false
+      properties:
+        login_token:
+          type: string
+    Account:
+      type: object
+      required:
+      - id
+      - provider
+      - display_name
+      - state
+      additionalProperties: false
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        provider:
+          $ref: '#/components/schemas/Provider'
+        display_name:
+          type: string
+        avatar_url:
+          type:
+          - string
+          - 'null'
+          format: uri
+        state:
+          type: string
+          enum:
+          - active
+          - banned
+    Me:
+      type: object
+      required:
+      - account
+      - unread_notices
+      - is_moderator
+      additionalProperties: false
+      properties:
+        account:
+          $ref: '#/components/schemas/Account'
+        unread_notices:
+          type: integer
+          minimum: 0
+        is_moderator:
+          type: boolean
+    Notice:
+      type: object
+      required:
+      - id
+      - kind
+      - body
+      - created_at
+      additionalProperties: false
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        kind:
+          type: string
+          enum:
+          - ban
+          - rejection
+          - price_changed
+          - appeal_outcome
+          - report_outcome
+          - claimed
+        subject_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        body:
+          type: string
+        read_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        created_at:
+          $ref: '#/components/schemas/Timestamp'
+    Plan:
+      type: object
+      required:
+      - name
+      - amount_minor
+      - currency
+      - billing_period
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 40
+        amount_minor:
+          type: integer
+          minimum: 0
+        currency:
+          type: string
+          pattern: ^[A-Z]{3}$
+        billing_period:
+          type: string
+          enum:
+          - once
+          - month
+          - year
+    Offer:
+      type: object
+      required:
+      - text
+      - ends_on
+      additionalProperties: false
+      properties:
+        text:
+          type: string
+          maxLength: 140
+        ends_on:
+          $ref: '#/components/schemas/PtDay'
+    PriceCheck:
+      type: object
+      required:
+      - status
+      additionalProperties: false
+      properties:
+        status:
+          type: string
+          enum:
+          - unchecked
+          - ok
+          - changed
+          - not_checked
+        last_checked_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        changed_on:
+          oneOf:
+          - $ref: '#/components/schemas/PtDay'
+          - type: 'null'
+        found:
+          description: Plans found on the pricing page, shown beside the Maker's price when `status` is `changed`
+          oneOf:
+          - type: array
+            items:
+              $ref: '#/components/schemas/Plan'
+          - type: 'null'
+    ListingFields:
+      description: Fields a Maker sets. `plans` is required for a paid pricing model (checked in the domain).
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+        tagline:
+          type: string
+          minLength: 1
+          maxLength: 70
+        website_url:
+          type:
+          - string
+          - 'null'
+          format: uri
+        app_store_url:
+          type:
+          - string
+          - 'null'
+          format: uri
+        logo_url:
+          type:
+          - string
+          - 'null'
+          format: uri
+        category:
+          type: string
+          maxLength: 40
+        kind:
+          $ref: '#/components/schemas/Kind'
+        platforms:
+          $ref: '#/components/schemas/Platforms'
+        pricing_model:
+          $ref: '#/components/schemas/PricingModel'
+        plans:
+          type: array
+          items:
+            $ref: '#/components/schemas/Plan'
+          maxItems: 10
+        free_trial_days:
+          type:
+          - integer
+          - 'null'
+          minimum: 1
+        offer:
+          oneOf:
+          - $ref: '#/components/schemas/Offer'
+          - type: 'null'
+        pricing_url:
+          type:
+          - string
+          - 'null'
+          format: uri
+        refunds:
+          type:
+          - string
+          - 'null'
+          maxLength: 200
+        source_repo:
+          type:
+          - string
+          - 'null'
+          format: uri
+    ListingSubmit:
+      type: object
+      required:
+      - listing
+      - day
+      additionalProperties: false
+      properties:
+        listing:
+          allOf:
+          - $ref: '#/components/schemas/ListingFields'
+          - required:
+            - name
+            - tagline
+            - category
+            - kind
+            - platforms
+            - pricing_model
+            anyOf:
+            - required:
+              - website_url
+            - required:
+              - app_store_url
+        day:
+          $ref: '#/components/schemas/PtDay'
+    ListingUpdate:
+      description: Any subset of the Maker's fields. While the launch is live only listing facts (pricing_model, plans, free_trial_days, offer, pricing_url, refunds, source_repo) are accepted.
+      allOf:
+      - $ref: '#/components/schemas/ListingFields'
+      minProperties: 1
+    Listing:
+      type: object
+      required:
+      - id
+      - origin
+      - name
+      - tagline
+      - category
+      - kind
+      - platforms
+      - pricing_model
+      - plans
+      - price_check
+      - locked
+      - created_at
+      - updated_at
+      additionalProperties: false
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        maker_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: null means unclaimed
+        origin:
+          type: string
+          enum:
+          - maker
+          - seed
+        name:
+          type: string
+          maxLength: 60
+        tagline:
+          type: string
+          maxLength: 70
+        website_url:
+          type:
+          - string
+          - 'null'
+          format: uri
+        app_store_url:
+          type:
+          - string
+          - 'null'
+          format: uri
+        logo_url:
+          type:
+          - string
+          - 'null'
+          format: uri
+        category:
+          type: string
+        kind:
+          $ref: '#/components/schemas/Kind'
+        platforms:
+          $ref: '#/components/schemas/Platforms'
+        pricing_model:
+          $ref: '#/components/schemas/PricingModel'
+        plans:
+          type: array
+          items:
+            $ref: '#/components/schemas/Plan'
+        free_trial_days:
+          type:
+          - integer
+          - 'null'
+        offer:
+          oneOf:
+          - $ref: '#/components/schemas/Offer'
+          - type: 'null'
+          description: null once the end day has passed (AC-20)
+        pricing_url:
+          type:
+          - string
+          - 'null'
+          format: uri
+        refunds:
+          type:
+          - string
+          - 'null'
+        source_repo:
+          type:
+          - string
+          - 'null'
+          format: uri
+        stars_frozen:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+          description: Ranker stars at 00:01 PT on the launch day; no effect on score
+        badge_verified_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        price_check:
+          $ref: '#/components/schemas/PriceCheck'
+        locked:
+          type: boolean
+          description: true while the launch is live
+        created_at:
+          $ref: '#/components/schemas/Timestamp'
+        updated_at:
+          $ref: '#/components/schemas/Timestamp'
+    Launch:
+      type: object
+      required:
+      - id
+      - listing_id
+      - day
+      - state
+      - is_relaunch
+      - live_at
+      - created_at
+      additionalProperties: false
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        listing_id:
+          $ref: '#/components/schemas/Id'
+        day:
+          $ref: '#/components/schemas/PtDay'
+        state:
+          $ref: '#/components/schemas/LaunchState'
+        is_relaunch:
+          type: boolean
+        reject_reason:
+          type:
+          - string
+          - 'null'
+        live_at:
+          $ref: '#/components/schemas/Timestamp'
+          description: 00:01 PT on the launch day
+        created_at:
+          $ref: '#/components/schemas/Timestamp'
+    LaunchMove:
+      type: object
+      required:
+      - day
+      additionalProperties: false
+      properties:
+        day:
+          $ref: '#/components/schemas/PtDay'
+    SubmitResult:
+      type: object
+      required:
+      - listing
+      - launch
+      additionalProperties: false
+      properties:
+        listing:
+          $ref: '#/components/schemas/Listing'
+        launch:
+          $ref: '#/components/schemas/Launch'
+    MyLaunch:
+      type: object
+      required:
+      - launch
+      - listing_name
+      additionalProperties: false
+      properties:
+        launch:
+          $ref: '#/components/schemas/Launch'
+        listing_name:
+          type: string
+    RelaunchRequest:
+      type: object
+      required:
+      - note
+      additionalProperties: false
+      properties:
+        note:
+          type: string
+          minLength: 1
+          maxLength: 1000
+          description: the material change
+      description: The Maker picks the new launch day after a Moderator approves, with the normal 2 to 60 day rule
+    LaunchCard:
+      description: One board row. Listing facts only. Never a count, a rank or a voted state.
+      type: object
+      required:
+      - launch_id
+      - listing_id
+      - name
+      - tagline
+      - category
+      - kind
+      - platforms
+      - pricing_model
+      - price_summary
+      additionalProperties: false
+      properties:
+        launch_id:
+          $ref: '#/components/schemas/Id'
+        listing_id:
+          $ref: '#/components/schemas/Id'
+        name:
+          type: string
+          maxLength: 60
+        tagline:
+          type: string
+          maxLength: 70
+        logo_url:
+          type:
+          - string
+          - 'null'
+          format: uri
+        category:
+          type: string
+        kind:
+          $ref: '#/components/schemas/Kind'
+        platforms:
+          $ref: '#/components/schemas/Platforms'
+        pricing_model:
+          $ref: '#/components/schemas/PricingModel'
+        price_summary:
+          type: string
+          description: rendered from the lowest plan
+        stars_frozen:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+    Board:
+      type: object
+      required:
+      - day
+      - sealed
+      - vote_lock_at
+      - next_day_starts_at
+      - launches
+      additionalProperties: false
+      properties:
+        day:
+          $ref: '#/components/schemas/PtDay'
+        sealed:
+          type: boolean
+        vote_lock_at:
+          $ref: '#/components/schemas/Timestamp'
+        next_day_starts_at:
+          $ref: '#/components/schemas/Timestamp'
+        launches:
+          type: array
+          items:
+            $ref: '#/components/schemas/LaunchCard'
+    Award:
+      type: object
+      required:
+      - period_kind
+      - period_key
+      - place
+      - issued_at
+      additionalProperties: false
+      properties:
+        period_kind:
+          type: string
+          enum:
+          - day
+          - week
+          - month
+        period_key:
+          type: string
+          pattern: ^\d{4}-(\d{2}-\d{2}|W\d{2}|\d{2})$
+        place:
+          type: integer
+          minimum: 1
+          maximum: 3
+        issued_at:
+          $ref: '#/components/schemas/Timestamp'
+    ResultRow:
+      type: object
+      required:
+      - rank
+      - score
+      - launch
+      - awards
+      additionalProperties: false
+      properties:
+        rank:
+          type: integer
+          minimum: 1
+        score:
+          type: integer
+          minimum: 0
+        launch:
+          $ref: '#/components/schemas/LaunchCard'
+        awards:
+          type: array
+          items:
+            $ref: '#/components/schemas/Award'
+    DayResults:
+      type: object
+      required:
+      - day
+      - state
+      - revealed_at
+      - items
+      - has_next
+      - has_prev
+      additionalProperties: false
+      properties:
+        day:
+          $ref: '#/components/schemas/PtDay'
+        state:
+          $ref: '#/components/schemas/DayState'
+          description: revealed or final; a sealed day returns 409 day.sealed
+        revealed_at:
+          $ref: '#/components/schemas/Timestamp'
+        corrected_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        correction_note:
+          type:
+          - string
+          - 'null'
+        final_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ResultRow'
+        has_next:
+          type: boolean
+        has_prev:
+          type: boolean
+        next_cursor:
+          type:
+          - string
+          - 'null'
+          format: uuid
+    NotCounted:
+      description: Votes' worth that did not count, rounded to whole votes, each vote under one main reason
+      type: object
+      required:
+      - automated
+      - coordinated_groups
+      - low_trust_accounts
+      additionalProperties: false
+      properties:
+        automated:
+          type: integer
+          minimum: 0
+        coordinated_groups:
+          type: integer
+          minimum: 0
+        low_trust_accounts:
+          type: integer
+          minimum: 0
+    LaunchResults:
+      type: object
+      required:
+      - launch_id
+      - day
+      - score
+      - awards
+      additionalProperties: false
+      properties:
+        launch_id:
+          $ref: '#/components/schemas/Id'
+        day:
+          $ref: '#/components/schemas/PtDay'
+        rank:
+          type:
+          - integer
+          - 'null'
+          minimum: 1
+          description: null when pulled by a ban
+        score:
+          type: integer
+          minimum: 0
+        corrected_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        awards:
+          type: array
+          items:
+            $ref: '#/components/schemas/Award'
+        maker_view:
+          description: Only for the launch's Maker or a Moderator (AC-15, AC-16)
+          type: object
+          required:
+          - votes_received
+          - not_counted
+          additionalProperties: false
+          properties:
+            votes_received:
+              type: integer
+              minimum: 0
+            not_counted:
+              $ref: '#/components/schemas/NotCounted'
+    MyVotes:
+      type: object
+      required:
+      - day
+      - launch_ids
+      additionalProperties: false
+      properties:
+        day:
+          $ref: '#/components/schemas/PtDay'
+        launch_ids:
+          type: array
+          items:
+            $ref: '#/components/schemas/Id'
+    VoteCast:
+      type: object
+      required:
+      - turnstile_token
+      additionalProperties: false
+      properties:
+        turnstile_token:
+          type: string
+          maxLength: 2048
+    VoteReceipt:
+      type: object
+      required:
+      - launch_id
+      - sealed
+      - opens_at
+      additionalProperties: false
+      properties:
+        launch_id:
+          $ref: '#/components/schemas/Id'
+        sealed:
+          const: true
+        opens_at:
+          $ref: '#/components/schemas/Timestamp'
+          description: the reveal, 24:00 PT
+    VoteDetail:
+      type: object
+      required:
+      - voter_id
+      - cast_at
+      - provider
+      - provider_age_days
+      - voto_active_days
+      - turnstile_ok
+      - is_self
+      - trust
+      - reason
+      additionalProperties: false
+      properties:
+        voter_id:
+          $ref: '#/components/schemas/Id'
+        cast_at:
+          $ref: '#/components/schemas/Timestamp'
+        provider:
+          $ref: '#/components/schemas/Provider'
+        provider_age_days:
+          type: integer
+          minimum: 0
+        voto_active_days:
+          type: integer
+          minimum: 0
+        turnstile_ok:
+          type: boolean
+        is_self:
+          type: boolean
+        trust:
+          type: number
+          minimum: 0
+          maximum: 1
+        reason:
+          type: string
+          enum:
+          - counted
+          - self
+          - automated
+          - coordinated
+          - low_trust
+        cluster_id:
+          type:
+          - string
+          - 'null'
+    ImportRequest:
+      type: object
+      required:
+      - url
+      additionalProperties: false
+      properties:
+        url:
+          type: string
+          format: uri
+          maxLength: 2048
+    ImportResult:
+      type: object
+      required:
+      - fields
+      - imported
+      additionalProperties: false
+      properties:
+        fields:
+          $ref: '#/components/schemas/ListingFields'
+        imported:
+          type: array
+          items:
+            type: string
+          description: names of the fields filled from the page
+        price_source:
+          type:
+          - string
+          - 'null'
+          enum:
+          - structured
+          - ai
+          - null
+    Mention:
+      type: object
+      required:
+      - id
+      - source
+      - url
+      - posted_at
+      additionalProperties: false
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        source:
+          type: string
+        author:
+          type:
+          - string
+          - 'null'
+        title:
+          type:
+          - string
+          - 'null'
+        url:
+          type: string
+          format: uri
+        posted_at:
+          $ref: '#/components/schemas/Timestamp'
+    BadgeVerification:
+      type: object
+      required:
+      - listing_id
+      - badge_verified_at
+      additionalProperties: false
+      properties:
+        listing_id:
+          $ref: '#/components/schemas/Id'
+        badge_verified_at:
+          $ref: '#/components/schemas/Timestamp'
+    Claim:
+      type: object
+      required:
+      - id
+      - listing_id
+      - code
+      - state
+      - created_at
+      additionalProperties: false
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        listing_id:
+          $ref: '#/components/schemas/Id'
+        code:
+          type: string
+          description: place in the product site's HTML
+        state:
+          type: string
+          enum:
+          - pending
+          - claimed
+          - expired
+        claimed_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        created_at:
+          $ref: '#/components/schemas/Timestamp'
+    ReportCreate:
+      type: object
+      required:
+      - reason
+      - note
+      additionalProperties: false
+      properties:
+        listing_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        launch_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        reason:
+          $ref: '#/components/schemas/ReportReason'
+        note:
+          type: string
+          minLength: 1
+          maxLength: 500
+    AppealCreate:
+      type: object
+      required:
+      - note
+      additionalProperties: false
+      properties:
+        note:
+          type: string
+          minLength: 1
+          maxLength: 2000
+        launch_id:
+          type: string
+          format: uuid
+          description: Appeals the removal of this launch after an approved spam report. Leave out to appeal the account's one active ban.
+      description: Appeals the account's one active ban (the case stores that ban's launch_id), or the removal of one of the caller's launches
+    ModCase:
+      type: object
+      required:
+      - id
+      - kind
+      - state
+      - created_at
+      additionalProperties: false
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        kind:
+          $ref: '#/components/schemas/CaseKind'
+        state:
+          $ref: '#/components/schemas/CaseState'
+        listing_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        launch_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        report_reason:
+          oneOf:
+          - $ref: '#/components/schemas/ReportReason'
+          - type: 'null'
+        note:
+          type:
+          - string
+          - 'null'
+        decision:
+          type:
+          - string
+          - 'null'
+          enum:
+          - approved
+          - rejected
+          - banned
+          - upheld
+          - dismissed
+          - null
+        decision_reason:
+          type:
+          - string
+          - 'null'
+        decided_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        created_at:
+          $ref: '#/components/schemas/Timestamp'
+    CaseDecision:
+      type: object
+      required:
+      - decision
+      - decision_reason
+      additionalProperties: false
+      properties:
+        decision:
+          type: string
+          enum:
+          - approved
+          - rejected
+          - upheld
+          - dismissed
+        decision_reason:
+          type: string
+          minLength: 1
+          maxLength: 1000
+    BanCreate:
+      type: object
+      required:
+      - case_id
+      - launch_id
+      - evidence
+      additionalProperties: false
+      properties:
+        case_id:
+          $ref: '#/components/schemas/Id'
+        launch_id:
+          $ref: '#/components/schemas/Id'
+        evidence:
+          type: string
+          minLength: 1
+          maxLength: 5000
+          pattern: \S
+    Ban:
+      type: object
+      required:
+      - id
+      - account_id
+      - case_id
+      - launch_id
+      - evidence
+      - state
+      - created_at
+      additionalProperties: false
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        account_id:
+          $ref: '#/components/schemas/Id'
+        case_id:
+          $ref: '#/components/schemas/Id'
+        launch_id:
+          $ref: '#/components/schemas/Id'
+        evidence:
+          type: string
+        state:
+          type: string
+          enum:
+          - active
+          - lifted
+        lifted_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        created_at:
+          $ref: '#/components/schemas/Timestamp'
+    DayCorrection:
+      type: object
+      required:
+      - zeroed
+      - correction_note
+      additionalProperties: false
+      properties:
+        zeroed:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required:
+            - launch_id
+            - voter_ids
+            additionalProperties: false
+            properties:
+              launch_id:
+                $ref: '#/components/schemas/Id'
+              voter_ids:
+                type: array
+                minItems: 1
+                items:
+                  $ref: '#/components/schemas/Id'
+              reason:
+                type: string
+                enum:
+                - automated
+                - coordinated
+                description: Why these votes are set to zero; the vote detail keeps it. Defaults to automated.
+        correction_note:
+          type: string
+          minLength: 1
+          maxLength: 500
+    NoticePage:
+      type: object
+      required:
+      - items
+      - has_next
+      - has_prev
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Notice'
+        has_next:
+          type: boolean
+        has_prev:
+          type: boolean
+        next_cursor:
+          type:
+          - string
+          - 'null'
+          format: uuid
+    MyLaunchPage:
+      type: object
+      required:
+      - items
+      - has_next
+      - has_prev
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/MyLaunch'
+        has_next:
+          type: boolean
+        has_prev:
+          type: boolean
+        next_cursor:
+          type:
+          - string
+          - 'null'
+          format: uuid
+    MentionPage:
+      type: object
+      required:
+      - items
+      - has_next
+      - has_prev
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Mention'
+        has_next:
+          type: boolean
+        has_prev:
+          type: boolean
+        next_cursor:
+          type:
+          - string
+          - 'null'
+          format: uuid
+    ModCasePage:
+      type: object
+      required:
+      - items
+      - has_next
+      - has_prev
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ModCase'
+        has_next:
+          type: boolean
+        has_prev:
+          type: boolean
+        next_cursor:
+          type:
+          - string
+          - 'null'
+          format: uuid
+    VoteDetailPage:
+      type: object
+      required:
+      - items
+      - has_next
+      - has_prev
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/VoteDetail'
+        has_next:
+          type: boolean
+        has_prev:
+          type: boolean
+        next_cursor:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: cursor over voter_id

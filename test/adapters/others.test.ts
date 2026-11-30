@@ -1,0 +1,133 @@
+import { describe, expect, test } from "bun:test";
+import { readPrices, structuredPlans } from "../../src/adapters/ai/price-reader";
+import { issueSession, verifyLoginToken, verifySession } from "../../src/adapters/login/token";
+import { sendMail } from "../../src/adapters/mail/send";
+import { verifyTurnstile } from "../../src/adapters/turnstile/verify";
+import { Outcome } from "../../src/domain/errors";
+
+const b64 = (o: unknown) => Buffer.from(typeof o === "string" ? o : JSON.stringify(o)).toString("base64url");
+// The real login.flisk.si token (its src/token.js): "<payload>.<signature>", base64url, Ed25519, payload { login, id, aud, iat, exp }.
+async function keys() {
+  const pair = (await crypto.subtle.generateKey("Ed25519", true, ["sign", "verify"])) as CryptoKeyPair;
+  return { pair, pub: Buffer.from(await crypto.subtle.exportKey("raw", pair.publicKey) as ArrayBuffer).toString("base64url") };
+}
+async function loginToken(claims: object, priv: CryptoKey) {
+  const body = b64(claims);
+  return `${body}.${Buffer.from(await crypto.subtle.sign("Ed25519", priv, new TextEncoder().encode(body))).toString("base64url")}`;
+}
+const NOW = 1_800_000_000_000;
+const AUD = "https://voto.flisk.si";
+const good = { login: "ada", id: 123, aud: AUD, iat: Math.floor(NOW / 1000) - 5, exp: Math.floor(NOW / 1000) + 55 };
+
+describe("login adapter (ADR-0007, the real login.flisk.si contract)", () => {
+  test("a good token gives the GitHub identity", async () => {
+    const k = await keys();
+    expect(await verifyLoginToken(await loginToken(good, k.pair.privateKey), k.pub, AUD, NOW)).toEqual({
+      provider: "github", provider_user_id: "123", display_name: "ada", avatar_url: "https://avatars.githubusercontent.com/u/123?v=4", email: null, provider_created_at: NOW,
+    });
+  });
+  test("the token carries no account creation date, so trust rests on Voto activity (age 0); a created_at claim is used when present", async () => {
+    const k = await keys();
+    const created = NOW - 1000 * 86_400_000;
+    expect((await verifyLoginToken(await loginToken({ ...good, created_at: new Date(created).toISOString() }, k.pair.privateKey), k.pub, AUD, NOW)).provider_created_at).toBe(created);
+    expect((await verifyLoginToken(await loginToken({ ...good, created_at: "not a date" }, k.pair.privateKey), k.pub, AUD, NOW)).provider_created_at).toBe(NOW);
+  });
+  test("expired, made for another site, signed by another key, malformed or without a numeric id: auth.invalid_token", async () => {
+    const k = await keys();
+    const other = await keys();
+    const bad = [
+      await loginToken({ ...good, exp: Math.floor(NOW / 1000) - 1 }, k.pair.privateKey),
+      await loginToken({ ...good, aud: "https://grow.flisk.si" }, k.pair.privateKey),
+      await loginToken(good, other.pair.privateKey),
+      await loginToken({ ...good, id: "123" }, k.pair.privateKey),
+      await loginToken({ ...good, login: 5 }, k.pair.privateKey),
+      "garbage", "a.b.c", "",
+    ];
+    for (const t of bad) {
+      const e = await verifyLoginToken(t, k.pub, AUD, NOW).catch((x) => x);
+      expect(e).toBeInstanceOf(Outcome);
+      expect(e.code).toBe("auth.invalid_token");
+    }
+    const noKey = await verifyLoginToken(await loginToken(good, k.pair.privateKey), "", AUD, NOW).catch((x) => x);
+    expect(noKey.code).toBe("auth.invalid_token");
+  });
+  test("session cookie: issue and verify, tampering and expiry rejected", async () => {
+    const c = await issueSession("acct-1", "dev-session-secret", NOW);
+    expect(c).toMatch(/^__Host-voto_session=/);
+    expect(c).toMatch(/HttpOnly/); expect(c).toMatch(/Secure/); expect(c).toMatch(/SameSite=Lax/);
+    const value = c.split(";")[0].split("=")[1];
+    expect(await verifySession(value, "dev-session-secret", NOW + 1000)).toBe("acct-1");
+    expect(await verifySession(value + "x", "dev-session-secret", NOW)).toBeNull();
+    expect(await verifySession(value, "wrong-secret", NOW)).toBeNull();
+    expect(await verifySession(value, "dev-session-secret", NOW + 31 * 86_400_000)).toBeNull();
+    expect(await verifySession("", "dev-session-secret", NOW)).toBeNull();
+  });
+});
+
+describe("turnstile adapter (ADR-0006)", () => {
+  const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status });
+  test("passed and failed are signals", async () => {
+    expect(await verifyTurnstile("tok", "secret", { fetch: async () => json({ success: true }) })).toEqual({ ok: true });
+    expect(await verifyTurnstile("tok", "secret", { fetch: async () => json({ success: false }) })).toEqual({ ok: false });
+  });
+  test("a missing token, an unreachable service or garbage is ok:false, never an error", async () => {
+    expect(await verifyTurnstile("", "s", { fetch: async () => json({ success: true }) })).toEqual({ ok: false });
+    expect(await verifyTurnstile("t", "s", { fetch: async () => { throw new Error("down"); } })).toEqual({ ok: false });
+    expect(await verifyTurnstile("t", "s", { fetch: async () => new Response("<html>", { status: 502 }) })).toEqual({ ok: false });
+  });
+  test("sends the secret and token to siteverify", async () => {
+    let body = "";
+    await verifyTurnstile("tok-1", "sec-1", { fetch: async (u, i) => { body = String(i!.body); expect(String(u)).toContain("challenges.cloudflare.com/turnstile/v0/siteverify"); return json({ success: true }); } });
+    expect(body).toContain("secret=sec-1"); expect(body).toContain("response=tok-1");
+  });
+});
+
+describe("mail adapter (ADR-0012)", () => {
+  test("sends and reports sent", async () => {
+    let seen: any;
+    const r = await sendMail({ to: "m@example.test", kind: "ban", subject: "Your account", body: "text" }, { key: "k", from: "voto@example.test", fetch: async (_u, i) => { seen = { h: new Headers(i!.headers), b: JSON.parse(String(i!.body)) }; return new Response("{}", { status: 200 }); } });
+    expect(r).toEqual({ sent: true });
+    expect(seen.h.get("authorization")).toBe("Bearer k");
+    expect(seen.b.to).toEqual(["m@example.test"]);
+  });
+  test("a down service or a missing key is not sent and never throws", async () => {
+    expect(await sendMail({ to: "m@example.test", kind: "ban", subject: "s", body: "b" }, { key: "k", from: "f", fetch: async () => new Response("no", { status: 500 }) })).toEqual({ sent: false });
+    expect(await sendMail({ to: "m@example.test", kind: "ban", subject: "s", body: "b" }, { key: "k", from: "f", fetch: async () => { throw new Error("x"); } })).toEqual({ sent: false });
+    expect(await sendMail({ to: "m@example.test", kind: "ban", subject: "s", body: "b" }, { key: "", from: "f", fetch: async () => new Response("{}") })).toEqual({ sent: false });
+  });
+  test("only the four Maker kinds and operational alerts are sent; others are refused", async () => {
+    const r = await sendMail({ to: "m@example.test", kind: "claimed" as any, subject: "s", body: "b" }, { key: "k", from: "f", fetch: async () => new Response("{}") });
+    expect(r).toEqual({ sent: false });
+  });
+});
+
+describe("price reader (ADR-0010)", () => {
+  const ld = (o: unknown) => `<html><script type="application/ld+json">${JSON.stringify(o)}</script></html>`;
+  test("structured data first: JSON-LD offers", () => {
+    const plans = structuredPlans(ld({ "@type": "Product", offers: [{ "@type": "Offer", name: "Pro", price: "9.00", priceCurrency: "USD" }, { "@type": "Offer", name: "Team", price: 29, priceCurrency: "eur" }] }));
+    expect(plans).toEqual([{ name: "Pro", amount_minor: 900, currency: "USD", billing_period: "month" }, { name: "Team", amount_minor: 2900, currency: "EUR", billing_period: "month" }]);
+  });
+  test("a single offer object and a graph", () => {
+    expect(structuredPlans(ld({ "@graph": [{ "@type": "SoftwareApplication", offers: { "@type": "Offer", price: "0", priceCurrency: "USD" } }] }))).toEqual([{ name: "Standard", amount_minor: 0, currency: "USD", billing_period: "month" }]);
+  });
+  test("no structured data gives nothing; broken JSON does not throw", () => {
+    expect(structuredPlans("<html>no</html>")).toEqual([]);
+    expect(structuredPlans('<script type="application/ld+json">{oops</script>')).toEqual([]);
+  });
+  test("falls back to the model and validates its answer", async () => {
+    const ai = { run: async () => ({ response: '{"plans":[{"name":"Pro","amount_minor":1200,"currency":"USD","billing_period":"month"}]}' }) };
+    const r = await readPrices("<p>Pro $12/mo</p>", ai);
+    expect(r).toEqual({ source: "ai", plans: [{ name: "Pro", amount_minor: 1200, currency: "USD", billing_period: "month" }] });
+  });
+  test("a bad model answer gives nothing and never throws", async () => {
+    for (const response of ["sorry I cannot", '{"plans":[{"name":"x","amount_minor":"free"}]}', '{"plans":"none"}', "", '{"plans":[]}'])
+      expect(await readPrices("<p>x</p>", { run: async () => ({ response }) })).toBeNull();
+    expect(await readPrices("<p>x</p>", { run: async () => { throw new Error("quota"); } })).toBeNull();
+  });
+  test("structured data wins and the model is not called", async () => {
+    let called = false;
+    const r = await readPrices(ld({ "@type": "Offer", price: "5", priceCurrency: "USD" }), { run: async () => { called = true; return { response: "{}" }; } });
+    expect(r?.source).toBe("structured");
+    expect(called).toBe(false);
+  });
+});

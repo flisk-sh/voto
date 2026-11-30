@@ -1,0 +1,7 @@
+# Placeholder values for local development only. Never put real secrets here.
+TRUST_RULES={"test":true}
+EMAIL_SERVICE_KEY=dev-email-key
+TURNSTILE_SECRET=1x0000000000000000000000000000000AA
+SESSION_SECRET=dev-session-secret-not-for-production
+LOGIN_VERIFY_KEY=dev-login-key
+MODERATORS=

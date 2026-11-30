@@ -1,0 +1,7 @@
+.claude/*.local.md
+.worktrees/
+node_modules/
+.dev.vars
+.wrangler/
+dist/
+public/assets/

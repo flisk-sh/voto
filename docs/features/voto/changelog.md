@@ -1,0 +1,28 @@
+# Changelog: voto
+
+## voto: a sealed daily launch board for any product, with trust-weighted votes
+
+**What:** Voto is a new service: a daily launch board where every launch day is sealed. Nobody sees vote counts or ranks while the day runs, and each person viewing the board gets their own shuffle. After the day ends the rank is revealed. Each vote counts by the trust of the account that cast it. A Maker privately sees how many of their votes did not count, grouped into broad reasons. Around the board: sign-in, listings, one-link import with price reading, claims, a launch badge, day, week and month awards, live mentions, seeded unclaimed listings, reports, a moderation queue with bans and appeals, and the timed jobs (seal, reveal, stars freeze, awards, seed) that run from one cron dispatcher. It runs as one Cloudflare Worker on the free plan, with D1 for the catalog and one Durable Object per launch day for sealed votes.
+
+**Why:** Live counts make early leaders snowball, top slots get bought, and removed votes go unexplained. See [spec](./spec.md) section 1 and 2. Load-bearing decisions: [ADR-0001](./adr/0001-run-voto-as-one-cloudflare-worker-on-the-free-plan.md) (one Worker, free plan), [ADR-0003](./adr/0003-keep-each-launch-days-votes-in-its-own-durable-object-until-the-reveal.md) (sealed votes in a Durable Object), [ADR-0004](./adr/0004-serve-one-cached-board-page-and-shuffle-it-in-the-browser.md) (one cached board, shuffled in the browser), [ADR-0005](./adr/0005-capture-vote-signals-at-cast-time-and-score-trust-once-at-reveal.md) (trust scored once at reveal), [ADR-0009](./adr/0009-run-all-timed-work-from-one-cron-dispatcher-in-small-batches.md) (one cron dispatcher), [ADR-0014](./adr/0014-fetch-every-outside-page-through-one-guarded-fetcher.md) (one guarded fetcher).
+
+**How to use:** the HTTP contract is [openapi.yaml](./contracts/openapi.yaml) (for example `GET /api/v1/days/{day}/board`, `PUT /api/v1/launches/{launch_id}/vote`, `POST /api/v1/session`). The operator guide is [docs/runbook.md](../../runbook.md). The hand-over to Flisk Ranker is [docs/ranker-handoff.md](../../ranker-handoff.md).
+
+**Operational notes:**
+- Migrations: 17 D1 migrations (`migrations/01` to `17`, each with a reverting `down`) plus the Durable Object day-vote schema. Apply them before the first deploy.
+- Config to fill before deploy (placeholders today in `wrangler.toml`): the D1 `database_id` is the all-zero placeholder; `TURNSTILE_SITE_KEY` is empty (while empty no vote challenge runs and every vote keeps half its trust); `OWNER_EMAIL` and `MODERATORS` are required. Secrets (names only): `TRUST_RULES`, `SESSION_SECRET`, `LOGIN_VERIFY_KEY`, `TURNSTILE_SECRET`, `EMAIL_SERVICE_KEY`, optional `CF_ANALYTICS_TOKEN`.
+- The `[ai]` binding stays in `wrangler.toml` because `src` reads `env.AI` (price reading, ADR-0010).
+- Usage alerts are off: no analytics token was created (owner decision). The owner gets a weekly "usage alerts are off" email and reads the numbers by hand from the Cloudflare dashboard (runbook, "Usage numbers").
+- Sign-in shows GitHub only until login.flisk.si supports Google (`LOGIN_PROVIDERS`, runbook "Google sign-in gap").
+- The deploy is the owner's to run, following [docs/runbook.md](../../runbook.md) (rollout order: Voto live and checked, seed imported, then the Ranker change).
+- Rollback: run the matching `down` migrations in reverse order and redeploy the previous Worker version.
+
+**Acceptance criteria delivered:** AC-01 to AC-30 including AC-03b and AC-11b, each with a named test (`test/e2e/ac-coverage.test.ts` checks that every AC id has one). AC-06 is delivered for GitHub only (accepted gap). AC-31 is not part of this change: it moved to a hand-over item in `docs/ranker-handoff.md` (owner decision).
+
+**Known limits and open items (not hidden):**
+- ASK 3 (open): the login.flisk.si token contract and the shapes of Ranker's stars and seed endpoints are assumed, not confirmed with their owners. `LOGIN_BASE` and `RANKER_BASE` and the code that reads them must be checked before launch.
+- ASK 7 (open): Ranker has no listing-lookup endpoint, so the Ranker-side hand-over cannot look a listing up. It is not built; `docs/ranker-handoff.md` says so.
+- User-delegated decisions (the owner said "do what need"): ASK 13 a claim is proven only by the `voto-claim` meta tag or a line in `/.well-known/voto.txt` (the badge image alone no longer counts; AC-30 reworded); ASK 14 a dev-only DOM test library (happy-dom) was allowed; ASK 15 the once-a-day usage-query-failed alert and 40 imports a day per person were accepted and recorded in the spec.
+- Fixed after the approved review: N10 (an empty-named seed item is now skipped, not the whole batch). Minors still open: N8 (the seal-probe alert text can be wrong or missing in two edge cases); N9 (two overlapping ticks can send one owner alert twice); N17 (the arrival signal is lost after a full page load, which costs vote-trust accuracy); N19 (sign-in click before the script loads, claim proof checks looser than ideal, appeal refiling after a dismissal, a read-then-insert in the relaunch check, and a refused-host list wider than the AC-25 clarification).
+- Cloudflare Workers CPU is unmeasured. The 10 ms CPU assertions run in Bun on the main thread, which is not the Workers number. Measure after the first deploy.
+- The header of `src/adapters/meter.ts` overstates what is known about the Durable Object and D1 batch limits (the counting rules are read from Cloudflare's pages only, nothing was measured on a deployed Worker). It was not changed in this ship. The runbook ("Limits to re-check") says to re-read the limits before launch.

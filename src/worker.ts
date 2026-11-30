@@ -1,8 +1,8 @@
 import { DayVotes } from "./adapters/dayvotes/DayVotes";
+import { clearSessionCookie } from "./adapters/login/token";
 import { matchRoute } from "./api/routes";
 import { buildDeps, type Deps } from "./app/deps";
 import { renderPage } from "./app/render";
-import { clearSessionCookie } from "./adapters/login/token";
 import { errorResponse } from "./domain/errors";
 import { runTick } from "./jobs/dispatcher";
 

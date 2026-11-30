@@ -1,10 +1,10 @@
 // Signing out: the session cookie is HttpOnly, so the page asks the server to clear it, then starts over on the board.
 import { afterEach, describe, expect, test } from "bun:test";
+import { clearSessionCookie } from "../../src/adapters/login/token";
 import { signOut } from "../../src/app/components/page";
+import worker from "../../src/worker";
 import { page } from "../support/render";
 import { createWorld } from "../support/world";
-import worker from "../../src/worker";
-import { clearSessionCookie } from "../../src/adapters/login/token";
 
 const realFetch = globalThis.fetch;
 afterEach(() => {

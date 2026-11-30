@@ -1,4 +1,4 @@
-import { AppShell, Avatar, Badge, Button, DropdownMenu, DropdownMenuDivider, DropdownMenuItem, HStack, Layout, Text, TopNav, TopNavHeading, TopNavItem, VStack } from "@astryxdesign/core";
+import { AppShell, Avatar, Badge, Button, DropdownMenu, DropdownMenuDivider, DropdownMenuItem, HStack, Layout, MobileNav, Text, TopNav, TopNavHeading, TopNavItem, VStack } from "@astryxdesign/core";
 import type { ReactNode } from "react";
 import { useContext } from "react";
 import type { Me } from "../context";
@@ -72,7 +72,9 @@ export function Page({ me, banner, current, children }: PageProps) {
       mobileNav={{
         breakpoint: "sm",
         defaultIsMobile: phone,
+        // Wrapped in MobileNav: loose content is drawn in the page flow, under main, instead of inside the drawer (dogfood ISSUE-002).
         content: (
+          <MobileNav header="Menu" label="Menu">
           <VStack gap={2}>
             {links.map((l) => (
               <TopNavItem key={l.href} href={l.href} label={l.label} isSelected={l.href === current} />
@@ -80,6 +82,7 @@ export function Page({ me, banner, current, children }: PageProps) {
             <Button label="Launch a product" href="/submit" variant="primary" />
             {me ? <Button label="Sign out" variant="secondary" onClick={() => void signOut()} /> : null}
           </VStack>
+          </MobileNav>
         ),
       }}
     >

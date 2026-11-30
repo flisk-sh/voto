@@ -103,7 +103,7 @@ describe("SCR-03 states", () => {
     expect(h).not.toContain("<img src=x");
     expect(h).not.toContain('href="javascript:');
     expect(hostOf("https://a.example/x")).toBe("a.example");
-    expect(text(html(<ListingView {...base} />))).toMatch(/\(\s*example\.test\s*\)/);
+    expect(text(html(<ListingView {...base} />))).toMatch(/Website example\.test Pricing page example\.test/); // the real host, once (dogfood ISSUE-007)
   });
   test("the voter's own vote trust is shown nowhere", () => {
     expect(text(html(<ListingView {...base} voted />))).not.toMatch(/trust/i);

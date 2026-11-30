@@ -52,11 +52,22 @@ export const hostOf = (url: string): string => {
 };
 const safeHref = (url: string | null): string | undefined => (url && /^https?:\/\//i.test(url) ? url : undefined);
 
+/** "owner/name" for a repo link on a code host, else the address as it is. */
+export function repoLabel(url: string): string {
+  try {
+    const u = new URL(url);
+    const path = u.pathname.replace(/^\/+|\/+$/g, "").replace(/\.git$/, "");
+    return path.split("/").length >= 2 ? path.split("/").slice(0, 2).join("/") : u.hostname;
+  } catch {
+    return url;
+  }
+}
+
 function RealLink({ url, label }: { url: string; label?: string }) {
   const href = safeHref(url);
   return href ? (
     <Link href={href} rel="noopener noreferrer nofollow ugc">
-      {label ?? hostOf(url)} ({hostOf(url)})
+      {label && label !== hostOf(url) ? `${label} (${hostOf(url)})` : hostOf(url)}
     </Link>
   ) : (
     <Text>{url}</Text>
@@ -209,7 +220,7 @@ export function ListingView(v: ListingViewProps) {
                   {l.website_url ? <MetadataListItem label="Website"><RealLink url={l.website_url} /></MetadataListItem> : null}
                   {l.app_store_url ? <MetadataListItem label="App Store"><RealLink url={l.app_store_url} /></MetadataListItem> : null}
                   {l.pricing_url ? <MetadataListItem label="Pricing page"><RealLink url={l.pricing_url} /></MetadataListItem> : null}
-                  {l.source_repo ? <MetadataListItem label="Source repo"><Text>{l.source_repo}</Text></MetadataListItem> : null}
+                  {l.source_repo ? <MetadataListItem label="Source repo"><RealLink url={l.source_repo} label={repoLabel(l.source_repo)} /></MetadataListItem> : null}
                   {l.source_repo && l.stars_frozen !== null ? <MetadataListItem label="Ranker stars"><Text>{l.stars_frozen} at 00:01 PT on the launch day</Text></MetadataListItem> : null}
                 </MetadataList>
               </Card>

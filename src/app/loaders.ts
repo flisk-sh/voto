@@ -30,11 +30,18 @@ export async function boardLoader({ context }: LoaderArgs): Promise<BoardLoaderD
   return { me: null, board: board.status === 200 ? board.body : null, voted: [], now: context.deps.now() };
 }
 
+/** Voto's first month: an earlier day never existed, so it stays a missing page rather than an empty one. */
+const FIRST_DAY = "2026-11-01";
+
 /** SCR-02. A day that is not revealed yet goes back to today's board (the API answers 409 day.sealed). */
 export async function resultsLoader({ context, params }: LoaderArgs): Promise<ResultsLoaderData> {
   const day = params.day ?? "";
   const [me, res] = await Promise.all([loadMe(context), api<DayResultsData>(context, "GET", `/api/v1/days/${day}/results`)]);
   if (res.status === 409) throw redirect("/");
+  const today = ptDay(context.deps.now());
+  // A real past day on which nothing launched has no results row: it is an empty day, not a missing page (the board links to yesterday).
+  if (res.status === 404 && /^\d{4}-\d{2}-\d{2}$/.test(day) && day >= FIRST_DAY && day < today && !Number.isNaN(Date.parse(`${day}T00:00:00Z`)))
+    return { me, results: { day, state: "final", revealed_at: "", corrected_at: null, correction_note: null, final_at: null, items: [], has_next: false }, today };
   if (res.status !== 200) throw new Response("Not found", { status: 404 });
   return { me, results: res.body, today: new Date(context.deps.now()).toISOString().slice(0, 10) };
 }
@@ -65,7 +72,7 @@ export async function listingLoader({ context, params }: LoaderArgs): Promise<Li
   const votes = me && cur ? await api<{ launch_ids: string[] }>(context, "GET", `/api/v1/days/${cur.day}/my-votes`) : null;
   const rs = cur ? await api<{ rank: number; score: number }>(context, "GET", `/api/v1/launches/${cur.id}/results`) : null;
   return {
-    me, listing: res.body, mentions: men.body?.items ?? [], launch: cur ? { id: cur.id, day: cur.day, state: cur.state } : null,
+    me, listing: res.body, mentions: (men.body?.items ?? []).filter((m) => namesProduct(m, res.body.name)), launch: cur ? { id: cur.id, day: cur.day, state: cur.state } : null,
     voted: !!cur && !!votes?.body?.launch_ids?.includes(cur.id), result: rs?.status === 200 ? { rank: rs.body.rank, score: rs.body.score } : null, now, lockAt: day?.body?.vote_lock_at ?? null,
   };
 }
@@ -163,7 +170,12 @@ export async function noticeLoader({ request, context }: LoaderArgs): Promise<No
   const ban = banned ? await context.deps.repos.moderation.activeBan(me.account.id) : null;
   const removed = banned ? [] : (await context.deps.repos.launches.listByMaker(me.account.id)).filter((l) => l.state === "pulled" && l.id !== ban?.launch_id);
   const names = removed.length ? new Map((await context.deps.repos.listings.getMany(removed.map((l) => l.listing_id))).map((l) => [l.id, l.name])) : new Map<string, string>();
-  return { me, notices: res.body?.items ?? [], banned, appealOpen: banned && appealOpen, removed: appealOpen ? [] : removed.map((l) => ({ launch_id: l.id, name: names.get(l.listing_id) ?? "Your launch" })) };
+  // Opening this page is reading the notices: mark them read, so the "N new" badge clears. This visit still shows which ones were new.
+  const notices = res.body?.items ?? [];
+  const unread = notices.filter((n) => !n.read_at);
+  if (unread.length) await Promise.all(unread.map((n) => context.deps.repos.notices.markRead(n.id, me.account.id, context.deps.now())));
+  const seen = { ...me, unread_notices: Math.max(0, me.unread_notices - unread.length) };
+  return { me: seen, notices, banned, appealOpen: banned && appealOpen, removed: appealOpen ? [] : removed.map((l) => ({ launch_id: l.id, name: names.get(l.listing_id) ?? "Your launch" })) };
 }
 
 /** SCR-09. The badge code and preview for the Maker's own launch. */
@@ -235,4 +247,13 @@ export async function modCaseLoader({ request, context, params }: LoaderArgs): P
     else votes = v.status === 410 ? { kind: "expired" } : { kind: "sealed" };
   }
   return { me, denied: false, c, listing: listing?.status === 200 ? listing.body : null, votes, day };
+}
+
+/** A mention counts only when its title or address names the product as a whole word: "Stop And Frisk" is not a mention of Flisk. */
+export function namesProduct(m: { title?: string | null; url: string }, name: string): boolean {
+  const n = name.trim().toLowerCase();
+  if (!n) return false;
+  const words = n.replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  const re = new RegExp(`(^|[^\\p{L}\\p{N}])${words.split(" ").map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("[^\\p{L}\\p{N}]*")}($|[^\\p{L}\\p{N}])`, "iu");
+  return re.test(m.title ?? "") || re.test(m.url);
 }

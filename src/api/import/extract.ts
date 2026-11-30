@@ -59,7 +59,7 @@ export function extractFacts(html: string, pageUrl: string, sharedHost = false):
   }
   return {
     ...(name ? { name: name.slice(0, 60) } : {}),
-    ...(tagline ? { tagline: tagline.slice(0, 70) } : {}),
+    ...(tagline ? { tagline: fitTagline(tagline) } : {}),
     ...(logo ? { logo_url: logo } : {}),
     ...(pricing ? { pricing_link: pricing } : {}),
   };
@@ -85,4 +85,13 @@ export function classifyLink(raw: string): Source {
   if (/^(npmjs\.com|pypi\.org|crates\.io|rubygems\.org|pkg\.go\.dev)$/.test(host)) return { kind: "package", platforms: ["library"], listingKind: "software" };
   if (/^(github\.com|gitlab\.com|bitbucket\.org|codeberg\.org)$/.test(host)) return { kind: "repo", platforms: ["library"], listingKind: "software" };
   return { kind: "website", platforms: ["web"], listingKind: "software" };
+}
+
+/** A page description fitted to the 70-character tagline: cut at the last whole word, with an ellipsis, never in the middle of one. */
+export function fitTagline(text: string, max = 70): string {
+  const t = text.replace(/\s+/g, " ").trim();
+  if (t.length <= max) return t;
+  const cut = t.slice(0, max - 1);
+  const space = cut.lastIndexOf(" ");
+  return `${(space > max / 2 ? cut.slice(0, space) : cut).replace(/[\s,;:.-]+$/, "")}…`;
 }

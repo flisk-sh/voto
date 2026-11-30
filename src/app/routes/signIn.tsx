@@ -39,8 +39,17 @@ function plainPath(text: string): boolean {
 }
 
 
-export function SignInView({ state, data, onChoose }: { state: SignInState; data: Pick<SignInData, "loginBase" | "returnTo" | "providers">; onChoose?: (provider: "github" | "google") => void }) {
+/** What the card asks for, from where the person was going: launching a product, their own pages, or (the default) voting. */
+export function signInWords(next: string | undefined): { title: string; text: string } {
+  const path = (next ?? "/").split(/[?#]/)[0] ?? "/";
+  if (path.startsWith("/submit")) return { title: "Sign in to launch your product", text: "Launching is free. No password to remember." };
+  if (path.startsWith("/me") || path.startsWith("/mod") || path.startsWith("/claim")) return { title: "Sign in to continue", text: "No password to remember." };
+  return { title: "Sign in to vote", text: "One account, one vote a day. No password to remember." };
+}
+
+export function SignInView({ state, data, onChoose }: { state: SignInState; data: Pick<SignInData, "loginBase" | "returnTo" | "providers"> & { next?: string }; onChoose?: (provider: "github" | "google") => void }) {
   const providers = data.providers ?? ["github", "google"];
+  const words = signInWords(data.next);
   const choose = (provider: "github" | "google") => (onChoose ? (e: { preventDefault?: () => void }) => { e.preventDefault?.(); onChoose(provider); } : undefined);
   return (
     <Page me={null}>
@@ -52,8 +61,8 @@ export function SignInView({ state, data, onChoose }: { state: SignInState; data
             <Card padding={8} width="100%">
               <VStack gap={4} hAlign="stretch">
                 <VStack gap={1} hAlign="center">
-                  <Heading level={1} justify="center">Sign in to vote</Heading>
-                  <Text color="secondary" size="sm" justify="center">One account, one vote a day. No password to remember.</Text>
+                  <Heading level={1} justify="center">{words.title}</Heading>
+                  <Text color="secondary" size="sm" justify="center">{words.text}</Text>
                 </VStack>
                 {state === "error" ? <Banner status="error" title="Sign-in did not finish." description="Try again with GitHub or Google." /> : null}
                 {state === "redirecting" ? (

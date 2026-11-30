@@ -158,13 +158,13 @@ exports[`markup baseline SCR-03 listing, a voter, the launch is live 1`] = `
 <dt>Website</dt>
 <dd>
 <a rel="noopener noreferrer nofollow ugc" data-astryx-pressable="" data-color="accent" href="https://example.test/path">
-<span data-type="body" data-color="inherit">example.test<!-- --> (<!-- -->example.test<!-- -->)</span>
+<span data-type="body" data-color="inherit">example.test</span>
 </a>
 </dd>
 <dt>Pricing page</dt>
 <dd>
 <a rel="noopener noreferrer nofollow ugc" data-astryx-pressable="" data-color="accent" href="https://example.test/pricing">
-<span data-type="body" data-color="inherit">example.test<!-- --> (<!-- -->example.test<!-- -->)</span>
+<span data-type="body" data-color="inherit">example.test</span>
 </a>
 </dd>
 </dl>
@@ -1176,8 +1176,6 @@ exports[`markup baseline SCR-02 results, a corrected final day with an award 1`]
 <div data-direction="vertical" data-gap="4">
 <div data-direction="vertical" data-gap="2">
 <div data-direction="horizontal" data-gap="2">
-<span role="img" aria-label="Final" data-variant="success">
-</span>
 <span data-variant="success" title="Final">
 <span dir="ltr">Final</span>
 </span>
@@ -1186,7 +1184,7 @@ exports[`markup baseline SCR-02 results, a corrected final day with an award 1`]
 </span>
 </span>
 </div>
-<h1 data-level="1" data-color="primary" data-type="display-2">Results for Dec 8, 2026</h1>
+<h1 data-level="1" data-color="primary">Results for Dec 8, 2026</h1>
 </div>
 <div data-direction="vertical" data-gap="3">
 <div data-variant="default" data-elevation="none">

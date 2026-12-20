@@ -6,7 +6,8 @@ import { createWorld, liveLaunch, type World } from "../support/world";
 
 let w: World;
 let dom: DomPage | null = null;
-beforeEach(() => { w = createWorld(); });
+// the page reads the browser's clock, so it must be the world's: with the real one the 2026-12-10 board is already locked
+beforeEach(() => { w = createWorld(); setSystemTime(new Date(w.clock.now)); });
 afterEach(() => { dom?.close(); dom = null; setSystemTime(); });
 /** A button by what it says; the vote button says its label twice in the text (one copy is hidden), so match the start. */
 const buttons = (d: DomPage, label: string) => [...d.doc.querySelectorAll("button")].filter((b) => (b.textContent ?? "").trim().startsWith(label) && (b.textContent ?? "").trim().length <= label.length * 2);

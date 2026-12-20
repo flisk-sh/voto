@@ -1,0 +1,41 @@
+name: Deploy
+
+# voto.flisk.si deploys itself on every push to main. The steps are shared: flisk-sh/.github deploy-worker.yml.
+# flisk-sh/secrets makes and replaces CLOUDFLARE_API_TOKEN, and starts this after it stores a new one.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  repository_dispatch:
+    types: [deploy-token-rotated]
+
+permissions:
+  contents: read
+
+jobs:
+  migrations:
+    name: No new migration waits for a person
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: docs/runbook.md says a person applies migrations
+        if: github.event_name == 'push'
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          added=$(git diff --name-only --diff-filter=A "$BEFORE" "$GITHUB_SHA" -- migrations)
+          [ -z "$added" ] || { echo "::error::New migration. Apply it as docs/runbook.md says, then run this workflow by hand."; exit 1; }
+
+  deploy:
+    needs: migrations
+    uses: flisk-sh/.github/.github/workflows/deploy-worker.yml@main
+    with:
+      url: https://voto.flisk.si
+      database: false
+    secrets:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

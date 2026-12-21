@@ -15,7 +15,7 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.4 # pinned: a newer Bun formats dates differently (ICU) and breaks the markup snapshots
-      - run: bun install --frozen-lockfile
+      - run: bun install --ignore-scripts --frozen-lockfile
       - run: bun test
       - run: bun run typecheck
       - run: bun run lint

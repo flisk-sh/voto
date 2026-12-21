@@ -32,6 +32,7 @@ export const revealLate = (day: string, now: number) => now >= dayEndsAt(day) + 
 export async function usageAlerts(ctx: JobCtx): Promise<void> {
   const usage = ctx.deps.usage;
   if (!usage) {
+    ctx.usage = "off";
     // Loud, not silent: say so once a week, and say what to do by hand (runbook, "Usage numbers").
     const week = weekOf(ptDay(ctx.now)).key;
     await ownerAlert(
@@ -48,10 +49,12 @@ export async function usageAlerts(ctx: JobCtx): Promise<void> {
   try {
     u = await usage();
   } catch (e) {
+    ctx.usage = `failed: ${e instanceof Error ? e.message : "unknown error"}`;
     // Loud, not silent: a broken query means nothing is being watched, so the owner is told once a day (review lap 2, R29).
     await ownerAlert(ctx, `usage-failed:${today}`, "Voto: the usage query failed", `Voto could not read its Cloudflare usage numbers (${e instanceof Error ? e.message : "unknown error"}). Nothing is watching the daily limits until this works again: read the numbers by hand from the Cloudflare dashboard and check CF_ANALYTICS_TOKEN and CF_ACCOUNT_ID.`);
     return;
   }
+  ctx.usage = "ok";
   if (u.requests !== null && u.requests > REQUEST_ALERT_AT && hour >= REQUEST_ALERT_PT_HOUR)
     await ownerAlert(ctx, `requests:${today}`, "Voto: requests near the daily limit", `Requests today: ${u.requests} (alert at ${REQUEST_ALERT_AT}). Shed non-essential requests first.`);
   if (u.d1_reads !== null && u.d1_reads > D1_READ_ALERT_AT)

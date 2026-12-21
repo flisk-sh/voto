@@ -18,11 +18,11 @@ export function makeDeps(env: unknown): Deps {
 }
 
 /** One tick: the same work whether Cloudflare's cron or the outside scheduler (POST /internal/tick) starts it. */
-async function tick(env: unknown): Promise<{ failed: number; deferred: number }> {
+async function tick(env: unknown): Promise<{ failed: number; deferred: number; usage?: string }> {
   const report = await runTick(makeDeps(env));
   for (const f of report.failed) console.error(`voto job failed: ${f.job}: ${f.error}`); // loud: visible in the Workers logs and the dashboard
   for (const d of report.deferred) console.warn(`voto job deferred to the next tick (subrequest quota): ${d}`);
-  return { failed: report.failed.length, deferred: report.deferred.length };
+  return { failed: report.failed.length, deferred: report.deferred.length, usage: report.usage };
 }
 
 /** Constant-time check of the bearer token: both sides are hashed first so the length cannot leak and the compare never short-circuits. */

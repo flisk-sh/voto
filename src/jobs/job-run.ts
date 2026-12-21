@@ -2,7 +2,13 @@ import type { GuardedFetcher } from "../adapters/fetcher/guarded-fetch";
 import type { Deps } from "../app/deps";
 
 /** What every job gets in one dispatcher tick: the deps, the one shared fetcher (and so one outside-call budget) and the tick's time. */
-export interface JobCtx { deps: Deps; fetcher: GuardedFetcher; now: number }
+export interface JobCtx {
+  deps: Deps;
+  fetcher: GuardedFetcher;
+  now: number;
+  /** What the usage check found this tick, shown in the tick answer so a broken Cloudflare query is visible without an inbox: "off", "ok" or "failed: <reason>". */
+  usage?: string;
+}
 /** Subrequests left in this invocation (free plan: 50 shared by D1, cache and outside fetches). Unlimited when nothing is metered. */
 export const budgetLeft = (ctx: JobCtx): number => ctx.deps.meter?.left() ?? Number.POSITIVE_INFINITY;
 /** One unit of work in a loop (a once() of 3 queries, a few writes, one or two outside fetches) needs about this many. */

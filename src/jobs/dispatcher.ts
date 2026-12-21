@@ -4,7 +4,7 @@ import { budgetLeft, type JobCtx } from "./job-run";
 import { jobRegistry } from "./registry";
 
 const MIN_TO_START = 5;
-export interface TickReport { ran: string[]; failed: { job: string; error: string }[]; deferred: string[]; outsideCalls: number }
+export interface TickReport { ran: string[]; failed: { job: string; error: string }[]; deferred: string[]; outsideCalls: number; usage?: string }
 
 /**
  * One cron tick every 5 minutes (ADR-0009). The due work comes from D1 state, never from the clock alone, so a missed tick is
@@ -29,5 +29,6 @@ export async function runTick(deps: Deps, jobs: Record<string, (ctx: JobCtx) => 
     }
   }
   report.outsideCalls = ctx.fetcher.used();
+  report.usage = ctx.usage;
   return report;
 }

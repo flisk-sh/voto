@@ -36,7 +36,7 @@ Set with `wrangler secret put <NAME>` by the owner, at deploy time. The reposito
 | `TURNSTILE_SECRET` | checks the browser challenge on each vote |
 | `EMAIL_SERVICE_KEY` | sends notice and alert email |
 | `OWNER_EMAIL` | where owner alerts go (**required**: without it every owner alert fails loudly instead of being sent). A secret only so the address stays out of the public repo. |
-| `CF_ANALYTICS_TOKEN` | **optional.** A read-only Cloudflare analytics token for the usage alerts. **None is created yet** (owner decision): see "Usage numbers". |
+| `CF_ANALYTICS_TOKEN` | A read-only Cloudflare analytics token for the usage alerts. Made and renewed by flisk-sh/secrets (target `voto-worker-usage`) and put on the Worker by the `usage-alerts` deploy job, with `CF_ACCOUNT_ID`; nobody runs `wrangler secret put`. The tick answer shows `usage`: `ok`, `off` or `failed: <reason>`. See "Usage numbers". |
 
 Plain settings (not secrets), all in `wrangler.toml`: `MODERATORS` (comma list of `provider:id`, **required**), `TURNSTILE_SITE_KEY` (**required**: the public key of the invisible browser check; while it is empty no check runs and every vote keeps only half its trust), `LOGIN_BASE`, `LOGIN_PROVIDERS` (which sign-in buttons show: `github`, or `github,google`), `RANKER_BASE`, `EMAIL_FROM`, and the optional `CF_ACCOUNT_ID`.
 

@@ -364,6 +364,14 @@ describe("owner alerts are loud when they cannot be sent (review 29)", () => {
     await runTick(w.deps);
     expect(w.mail.sent.filter((m) => /usage query failed/i.test(m.subject))).toHaveLength(1);
   });
+  test("the tick report says what the usage check found: ok, failed with the reason, or off", async () => {
+    w.deps.usage = async () => ({ requests: 1, d1_reads: 1 });
+    expect((await runTick(w.deps)).usage).toBe("ok");
+    w.deps.usage = async () => { throw new Error("Cloudflare answered 403"); };
+    expect((await runTick(w.deps)).usage).toBe("failed: Cloudflare answered 403");
+    w.deps.usage = undefined;
+    expect((await runTick(w.deps)).usage).toBe("off");
+  });
   test("no usage source: the owner is told once a week that usage alerts are off and to read the numbers by hand", async () => {
     w.deps.usage = undefined;
     await runTick(w.deps);

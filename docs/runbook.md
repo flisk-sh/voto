@@ -92,9 +92,9 @@ If `OWNER_EMAIL` is empty, an alert is **not** sent and **not** marked done: its
 
 ## Usage numbers
 
-**The usage alerts are off for now** (owner decision, 2026-11-29): no Cloudflare token exists, so Voto cannot watch its own limits. Read them by hand from the Cloudflare dashboard once a day: Workers & Pages, the `voto` Worker, requests today (limit 100,000 a day); D1, the `flisk-inference` database (shared with host and fleet), rows read today (limit 5 million a day). Voto emails "usage alerts are off" once a week to remind you.
+**The deploy turns the usage alerts on.** `flisk-sh/secrets` makes and renews a read-only Cloudflare token (`CLOUDFLARE_ANALYTICS_TOKEN`, Account Analytics: Read, target `voto-worker-usage`) as a GitHub Actions secret of this repository. The `usage-alerts` job in `.github/workflows/deploy.yml` puts it on the Worker as `CF_ANALYTICS_TOKEN`, with `CF_ACCOUNT_ID`, after each deploy. Until the token exists the job only warns and the weekly "usage alerts are off" email keeps coming; read the numbers by hand meanwhile: Workers & Pages, the `voto` Worker, requests today (limit 100,000 a day); D1, the `flisk-inference` database (shared with host and fleet), rows read today (limit 5 million a day).
 
-To turn them on later without a code change: create a read-only Cloudflare analytics token yourself, `wrangler secret put CF_ANALYTICS_TOKEN`, and set `CF_ACCOUNT_ID` in `wrangler.toml`. The query is taken from Cloudflare's GraphQL docs and has not been run against the live API; check the first alert by temporarily lowering the thresholds in `src/jobs/alerts.ts` on a test deploy.
+The query is taken from Cloudflare's GraphQL docs and has not been run against the live API; check the first alert by temporarily lowering the thresholds in `src/jobs/alerts.ts` on a test deploy.
 
 ## Request limit
 

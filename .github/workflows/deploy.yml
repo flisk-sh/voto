@@ -39,3 +39,26 @@ jobs:
     secrets:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+  # The shared workflow cannot set Worker secrets. After the deploy, CF_ACCOUNT_ID and CF_ANALYTICS_TOKEN turn the usage alerts on.
+  # CLOUDFLARE_ANALYTICS_TOKEN (Account Analytics: Read) is made and renewed by flisk-sh/secrets (target voto-worker-usage).
+  usage-alerts:
+    name: Turn the usage alerts on
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+      - name: Set CF_ACCOUNT_ID and CF_ANALYTICS_TOKEN on the Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_ANALYTICS_TOKEN: ${{ secrets.CLOUDFLARE_ANALYTICS_TOKEN }}
+        run: |
+          if [ -z "$CLOUDFLARE_ANALYTICS_TOKEN" ]; then
+            echo "::warning::No CLOUDFLARE_ANALYTICS_TOKEN yet (flisk-sh/secrets target voto-worker-usage): the usage alerts stay off"
+            exit 0
+          fi
+          # values go to wrangler on stdin, never as arguments or log lines
+          printf '%s' "$CLOUDFLARE_ACCOUNT_ID" | bunx wrangler@4 secret put CF_ACCOUNT_ID --name voto
+          printf '%s' "$CLOUDFLARE_ANALYTICS_TOKEN" | bunx wrangler@4 secret put CF_ANALYTICS_TOKEN --name voto

@@ -14,12 +14,7 @@ exports[`markup baseline SCR-03 listing, a voter, the launch is live 1`] = `
 <div>
 <a href="/">
 <span>
-<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-<rect x="3" y="7" width="10" height="6.5" rx="1.5">
-</rect>
-<path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2">
-</path>
-</svg>
+<img src="/icon.svg" width="24" height="24" alt="" loading="lazy"/>
 </span>
 <span>
 <span>
@@ -231,12 +226,7 @@ exports[`markup baseline SCR-01 board, a visitor 1`] = `
 <div>
 <a href="/">
 <span>
-<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-<rect x="3" y="7" width="10" height="6.5" rx="1.5">
-</rect>
-<path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2">
-</path>
-</svg>
+<img src="/icon.svg" width="24" height="24" alt="" loading="lazy"/>
 </span>
 <span>
 <span>
@@ -487,12 +477,7 @@ exports[`markup baseline SCR-01 board, a voter who voted, after the lock 1`] = `
 <div>
 <a href="/">
 <span>
-<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-<rect x="3" y="7" width="10" height="6.5" rx="1.5">
-</rect>
-<path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2">
-</path>
-</svg>
+<img src="/icon.svg" width="24" height="24" alt="" loading="lazy"/>
 </span>
 <span>
 <span>
@@ -802,12 +787,7 @@ exports[`markup baseline SCR-07 my launches 1`] = `
 <div>
 <a href="/">
 <span>
-<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-<rect x="3" y="7" width="10" height="6.5" rx="1.5">
-</rect>
-<path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2">
-</path>
-</svg>
+<img src="/icon.svg" width="24" height="24" alt="" loading="lazy"/>
 </span>
 <span>
 <span>
@@ -1122,12 +1102,7 @@ exports[`markup baseline SCR-02 results, a corrected final day with an award 1`]
 <div>
 <a href="/">
 <span>
-<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-<rect x="3" y="7" width="10" height="6.5" rx="1.5">
-</rect>
-<path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2">
-</path>
-</svg>
+<img src="/icon.svg" width="24" height="24" alt="" loading="lazy"/>
 </span>
 <span>
 <span>

@@ -1,6 +1,6 @@
 // Signing out: the session cookie is HttpOnly, so the page asks the server to clear it, then starts over on the board.
 import { afterEach, describe, expect, test } from "bun:test";
-import { clearSessionCookie } from "../../src/adapters/login/token";
+import { auth } from "../../src/adapters/login/session";
 import { signOut } from "../../src/app/components/page";
 import worker from "../../src/worker";
 import { page } from "../support/render";
@@ -42,7 +42,8 @@ describe("sign out", () => {
     const res = await worker.fetch(new Request("https://voto.flisk.si/sign-out", { method: "POST", headers: { origin: "https://voto.flisk.si" } }), {});
     expect(res.status).toBe(303);
     expect(res.headers.get("location")).toBe("/");
-    expect(res.headers.get("set-cookie")).toBe(clearSessionCookie());
+    expect(res.headers.get("set-cookie")).toBe(auth.signOut({ PUBLIC_ORIGIN: "https://voto.flisk.si" }));
+    expect(res.headers.get("set-cookie")).toMatch(/^__Host-flisk_voto=; .*Max-Age=0/);
   });
   test("a POST from another site cannot sign anybody out", async () => {
     const res = await worker.fetch(new Request("https://voto.flisk.si/sign-out", { method: "POST", headers: { origin: "https://evil.example" } }), {});

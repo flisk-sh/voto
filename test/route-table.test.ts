@@ -14,7 +14,7 @@ for (const [path, item] of Object.entries<any>(spec.paths))
 
 describe("route table", () => {
   test("has an entry and a handler for every operationId in openapi.yaml", () => {
-    expect(ops.length).toBe(32);
+    expect(ops.length).toBe(31);
     for (const op of ops) {
       const entry = routeTable.find((r) => r.operationId === op.id);
       expect(entry, op.id).toBeDefined();
@@ -55,8 +55,8 @@ describe("worker shell", () => {
 });
 
 describe("error outcomes", () => {
-  test("registers the 31 codes with plain-language messages", () => {
-    expect(ERROR_CODES.length).toBe(33);
+  test("registers the 32 codes with plain-language messages", () => {
+    expect(ERROR_CODES.length).toBe(32);
     for (const c of ERROR_CODES) expect(errorMessage(c).length).toBeGreaterThan(10);
   });
   test("every code used in openapi examples is registered", () => {

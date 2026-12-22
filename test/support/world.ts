@@ -7,7 +7,7 @@ import { createRepos } from "../../src/adapters/d1/repos";
 import { DayVotesClient } from "../../src/adapters/dayvotes/client";
 import { DayVotes } from "../../src/adapters/dayvotes/DayVotes";
 import type { FetchResult } from "../../src/adapters/fetcher/guarded-fetch";
-import { issueSession } from "../../src/adapters/login/token";
+import { auth, sessionEnv } from "../../src/adapters/login/session";
 import { counted, Meter, meteredCache, meteredD1, meteredNamespace } from "../../src/adapters/meter";
 import { matchRoute } from "../../src/api/routes";
 import type { Config, Deps } from "../../src/app/deps";
@@ -15,9 +15,10 @@ import { dayEndsAt, liveAt } from "../../src/domain/launch/calendar";
 import { sampleRules } from "../fixtures/trust-rules.sample";
 import { testD1 } from "./d1";
 import { fakeFetcher, fakeIdentity, fakeMail } from "./fakes";
+import { LOGIN_PUBLIC_KEY } from "./login-key";
 
 export const CONFIG: Config = {
-  moderators: ["github:mod-1"], sessionSecret: "test-session-secret", loginKey: "test-login-key", publicOrigin: "https://voto.test", turnstileSecret: "t", turnstileSiteKey: "1x00000000000000000000AA", emailKey: "k",
+  moderators: ["github:9001"], sessionSecret: "test-session-secret", loginKey: LOGIN_PUBLIC_KEY, publicOrigin: "https://voto.test", turnstileSecret: "t", turnstileSiteKey: "1x00000000000000000000AA", emailKey: "k",
   emailFrom: "voto@example.test", ownerEmail: "owner@example.test", rankerBase: "https://ranker.example.test", loginBase: "https://login.example.test",
 };
 
@@ -74,7 +75,6 @@ export function createWorld(start = liveAt("2026-12-10") + 3600_000) {
     usage: counted(meter, async () => ({ requests: 0, d1_reads: 0 })), // a source is present by default; tests of "no source" clear it
     fetcher: () => (w.fetcherFor = fakeFetcher(w.pages, meter)),
     get ai() { return w.ai as any; },
-    verifyLogin: async () => fakeIdentity(),
     verifyTurnstile: counted(meter, async () => ({ ok: w.turnstileOk })),
     sendMail: counted(meter, (m: Parameters<Deps["sendMail"]>[0]) => w.mail.send(m)),
     env: { ...dayEnv },
@@ -93,10 +93,10 @@ export function createWorld(start = liveAt("2026-12-10") + 3600_000) {
   }
   /** Creates (or finds) an account and returns its session cookie. */
   async function signIn(over: Parameters<typeof fakeIdentity>[0] = {}, activeDays = 0) {
-    const id = fakeIdentity({ provider_user_id: `u-${++w.seq}`, ...over });
+    const id = fakeIdentity({ provider_user_id: String(1000 + ++w.seq), ...over });
     const acct = await repos.accounts.upsertFromLogin({ ...id, provider_created_at: id.provider_created_at }, clock.now);
     if (activeDays) w.d1.raw.run("update account set active_days = ? where id = ?", [activeDays, acct.id]);
-    const set = await issueSession(acct.id, CONFIG.sessionSecret, clock.now);
+    const set = await auth.cookie(sessionEnv(CONFIG), { login: "test-user", id: Number(acct.provider_user_id) }, clock.now);
     return { account: (await repos.accounts.get(acct.id))!, cookie: set.split(";")[0] };
   }
   return Object.assign(w, { deps, call, signIn });
@@ -105,7 +105,7 @@ export type World = ReturnType<typeof createWorld>;
 
 /** A Maker with a live launch today (2026-12-10) and everything it needs. */
 export async function liveLaunch(w: World, o: { day?: string; state?: string; makerOverrides?: object } = {}) {
-  const maker = await w.signIn({ provider_user_id: "maker-" + ++w.seq, ...(o.makerOverrides ?? {}) });
+  const maker = await w.signIn({ provider_user_id: String(2000 + ++w.seq), ...(o.makerOverrides ?? {}) });
   const listingId = w.deps.newId();
   const listing = {
     id: listingId, product_key: `${listingId}.example.test`, maker_id: maker.account.id, origin: "maker" as const, name: "Maker Product", tagline: "A launch",
@@ -119,8 +119,8 @@ export async function liveLaunch(w: World, o: { day?: string; state?: string; ma
   return { maker, listingId, launchId, day: o.day ?? "2026-12-10" };
 }
 
-/** A moderator signed in (the allow-list in CONFIG names github:mod-1). */
-export const signInModerator = (w: World) => w.signIn({ provider_user_id: "mod-1" });
+/** A moderator signed in (the allow-list in CONFIG names github:9001). */
+export const signInModerator = (w: World) => w.signIn({ provider_user_id: "9001" });
 
 /** Votes by `n` voters for a launch, then the day ends and the alarm reveals it. Returns the voters. */
 export async function castAndReveal(w: World, launchId: string, day: string, n = 2) {

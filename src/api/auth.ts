@@ -1,24 +1,13 @@
 import type { AccountRow } from "../adapters/d1/types";
-import { SESSION_COOKIE, verifySession } from "../adapters/login/token";
+import { auth, GITHUB, sessionEnv } from "../adapters/login/session";
 import { Outcome } from "../domain/errors";
 import { assertNotBanned } from "../domain/moderation/ban";
 import type { Ctx } from "./types";
 
-export function cookieValue(request: Request, name: string): string | null {
-  const header = request.headers.get("cookie") ?? "";
-  for (const part of header.split(";")) {
-    const [k, ...v] = part.trim().split("=");
-    if (k === name) return v.join("=");
-  }
-  return null;
-}
-
 /** The signed-in account, or null. A banned account is still returned; callers decide. */
 export async function sessionAccount(ctx: Ctx): Promise<AccountRow | null> {
-  const raw = cookieValue(ctx.request, SESSION_COOKIE);
-  if (!raw) return null;
-  const id = await verifySession(raw, ctx.deps.config.sessionSecret, ctx.deps.now());
-  return id ? await ctx.deps.repos.accounts.get(id) : null;
+  const user = await auth.read(ctx.request, sessionEnv(ctx.deps.config), ctx.deps.now());
+  return user ? await ctx.deps.repos.accounts.getByProvider(GITHUB, String(user.id)) : null;
 }
 
 /** Sign-in required; a banned account is refused unless `allowBanned` (it must reach its notices and appeal). */

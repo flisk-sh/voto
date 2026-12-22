@@ -5,5 +5,5 @@
     "enabled": true,
     "rules": { "suspicious": { "noExplicitAny": "off" }, "style": { "useTemplate": "off", "noNonNullAssertion": "off" } }
   },
-  "files": { "includes": ["src/**", "test/**"] }
+  "files": { "includes": ["src/**", "test/**", "!src/flisk-session.js"] }
 }

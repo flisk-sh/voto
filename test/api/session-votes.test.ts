@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, test } from "bun:test";
-import { Outcome } from "../../src/domain/errors";
 import { dayEndsAt, voteLockAt } from "../../src/domain/launch/calendar";
 import { expectContract } from "../support/contract";
 import { createWorld, liveLaunch, type World } from "../support/world";
@@ -10,35 +9,6 @@ beforeEach(() => {
 });
 
 describe("session (ADR-0007)", () => {
-  test("createSession: a good token makes the account and sets the cookie", async () => {
-    const res = await w.call("POST", "/api/v1/session", { body: { login_token: "good" } });
-    const body = await expectContract("createSession", res, 200);
-    expect(body.account.provider).toBe("github");
-    expect(body.is_moderator).toBe(false);
-    const cookie = res.headers.get("set-cookie")!;
-    expect(cookie).toMatch(/^__Host-voto_session=/);
-    expect(cookie).toMatch(/HttpOnly/);
-    expect((await w.repos.accounts.get(body.account.id))!.provider_created_at).toBeGreaterThan(0);
-  });
-  test("createSession: a bad token is 401 auth.invalid_token and no cookie", async () => {
-    w.deps.verifyLogin = async () => { throw new Outcome("auth.invalid_token"); };
-    const res = await w.call("POST", "/api/v1/session", { body: { login_token: "bad" } });
-    const body = await expectContract("createSession", res, 401);
-    expect(body.code).toBe("auth.invalid_token");
-    expect(res.headers.get("set-cookie")).toBeNull();
-  });
-  test("createSession: no body is validation.failed", async () => {
-    expect((await w.call("POST", "/api/v1/session", { body: {} })).status).toBe(422);
-  });
-  test("createSession: a banned account gets account.banned and a limited session to reach its notice and appeal", async () => {
-    const { account } = await w.signIn({ provider_user_id: "u-banned" });
-    await w.repos.accounts.setState(account.id, "banned", w.clock.now);
-    w.deps.verifyLogin = async () => ({ provider: "github", provider_user_id: "u-banned", display_name: "B", avatar_url: null, email: null, provider_created_at: 1 });
-    const res = await w.call("POST", "/api/v1/session", { body: { login_token: "t" } });
-    expect(res.status).toBe(403);
-    expect(((await res.json()) as any).code).toBe("account.banned");
-    expect(res.headers.get("set-cookie")).toMatch(/^__Host-voto_session=/);
-  });
   test("deleteSession clears the cookie; without a session it is 401", async () => {
     const { cookie } = await w.signIn();
     const res = await w.call("DELETE", "/api/v1/session", { cookie });
@@ -47,7 +17,7 @@ describe("session (ADR-0007)", () => {
     await expectContract("deleteSession", await w.call("DELETE", "/api/v1/session"), 401);
   });
   test("getMe: the account, unread count and moderator flag", async () => {
-    const { account, cookie } = await w.signIn({ provider_user_id: "mod-1" });
+    const { account, cookie } = await w.signIn({ provider_user_id: "9001" });
     await w.repos.notices.add({ account_id: account.id, kind: "price_changed", body: "Your price changed" }, w.clock.now);
     const body = await expectContract("getMe", await w.call("GET", "/api/v1/me", { cookie }), 200);
     expect(body).toMatchObject({ unread_notices: 1, is_moderator: true });

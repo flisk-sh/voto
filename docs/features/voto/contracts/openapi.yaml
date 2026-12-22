@@ -49,62 +49,6 @@ tags:
   description: 'US-06: Moderator queue, cases, bans, corrections, appeals'
 paths:
   /api/v1/session:
-    post:
-      tags:
-      - session
-      summary: Exchange a Flisk Login token for a Voto session cookie
-      operationId: createSession
-      security: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/SessionCreate'
-            example:
-              login_token: <signed token from login.flisk.si>
-      responses:
-        '422':
-          $ref: '#/components/responses/ValidationFailed'
-        '403':
-          description: The account is banned. It still gets a limited session so it can read its notice and appeal.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                code: account.banned
-                message: This account is banned. See your notices to appeal.
-        '200':
-          description: Signed in. Sets the session cookie. A banned account gets a session limited to notices and appeals.
-          headers:
-            Set-Cookie:
-              schema:
-                type: string
-              description: voto_session, HttpOnly, Secure, SameSite=Lax
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Me'
-              example:
-                account:
-                  id: 0193a7c0-0000-7000-8000-000000000001
-                  provider: github
-                  display_name: Test User
-                  avatar_url: null
-                  state: active
-                unread_notices: 0
-                is_moderator: false
-        '401':
-          description: Token invalid, expired, or missing the provider account age
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                code: auth.invalid_token
-                message: Sign-in did not complete. Please try again.
-      description: Exchange a Flisk Login token for a Voto session cookie.
     delete:
       tags:
       - session
@@ -1520,8 +1464,8 @@ components:
     SessionCookie:
       type: apiKey
       in: cookie
-      name: voto_session
-      description: Signed session cookie set by createSession from a Flisk Login token (ADR-0007)
+      name: __Host-flisk_voto
+      description: Signed session cookie set by GET /auth/done (not part of this API) after login.flisk.si sent the person back with a token (ADR-0007, flisk-sh/connectors ADR 0142)
   parameters:
     After:
       in: query
@@ -1738,14 +1682,6 @@ components:
         type: string
         maxLength: 30
       maxItems: 10
-    SessionCreate:
-      type: object
-      required:
-      - login_token
-      additionalProperties: false
-      properties:
-        login_token:
-          type: string
     Account:
       type: object
       required:

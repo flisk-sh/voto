@@ -31,16 +31,16 @@ Set with `wrangler secret put <NAME>` by the owner, at deploy time. The reposito
 | Name | What for |
 |---|---|
 | `TRUST_RULES` | the anti-cheat thresholds (ADR-0011). Without it a reveal does not run: the board stays sealed, which is the safe failure. |
-| `SESSION_SECRET` | signs the session cookie |
+| `SESSION_SECRET` | signs the session cookie `__Host-flisk_voto` (a secret of this site only) |
 | `TICK_TOKEN` | the bearer token the GitHub Actions workflow sends to start a tick (see "The tick"). Without it nothing starts the tick. |
 | `TURNSTILE_SECRET` | checks the browser challenge on each vote |
 | `EMAIL_SERVICE_KEY` | sends notice and alert email |
 | `OWNER_EMAIL` | where owner alerts go (**required**: without it every owner alert fails loudly instead of being sent). A secret only so the address stays out of the public repo. |
 | `CF_ANALYTICS_TOKEN` | A read-only Cloudflare analytics token for the usage alerts. Made and renewed by flisk-sh/secrets (target `voto-worker-usage`) and put on the Worker by the `usage-alerts` deploy job, with `CF_ACCOUNT_ID`; nobody runs `wrangler secret put`. The tick answer shows `usage`: `ok`, `off` or `failed: <reason>`. See "Usage numbers". |
 
-Plain settings (not secrets), all in `wrangler.toml`: `MODERATORS` (comma list of `provider:id`, **required**), `TURNSTILE_SITE_KEY` (**required**: the public key of the invisible browser check; while it is empty no check runs and every vote keeps only half its trust), `LOGIN_BASE`, `LOGIN_PROVIDERS` (which sign-in buttons show: `github`, or `github,google`), `RANKER_BASE`, `EMAIL_FROM`, and the optional `CF_ACCOUNT_ID`.
+Plain settings (not secrets), all in `wrangler.toml`: `MODERATORS` (comma list of `provider:id`, **required**), `TURNSTILE_SITE_KEY` (**required**: the public key of the invisible browser check; while it is empty no check runs and every vote keeps only half its trust), `LOGIN_ORIGIN`, `LOGIN_PUBLIC_KEY`, `PUBLIC_ORIGIN`, `RANKER_BASE`, `EMAIL_FROM`, and the optional `CF_ACCOUNT_ID`.
 
-**Login (ASK 3 closed 2026-11-30):** Voto follows login.flisk.si's own code. A button goes to `https://login.flisk.si/start?return=<address>`; after GitHub the login sends a 302 back to that address with `flisk_token` in the query. The token is `<payload>.<signature>` signed with Ed25519, payload `{ login, id, aud, iat, exp }`, valid 60 seconds, and `aud` must equal `PUBLIC_ORIGIN`. Voto checks it with login's **public** key, `LOGIN_VERIFY_KEY` in `wrangler.toml` `[vars]` (also served at `https://login.flisk.si/key`); nothing about login is secret on Voto's side. GitHub is the only provider. The token carries no account creation date, so the account-age part of the trust weight is 0 for everyone until login adds a `created_at` claim (Voto already reads it). **Ranker (ASK 3 closed 2026-11-30):** `GET /api/v1/stars?repo=<GitHub URL>` answers `{stars}` (404 when Ranker does not track the repo) and `GET /api/v1/seed?limit&cursor` answers `{items, next_cursor}`; both live on ranker.flisk.si since flisk-sh/ranker#80 and checked against `src/adapters/ranker/client.ts`.
+**Login (flisk-sh/connectors ADR 0142):** the Worker does the whole sign-in with the shared file `src/flisk-session.js` (never edited here; the source is in flisk-sh/gel). The button on `/sign-in` goes to `/auth/start`, which sends the person to `https://login.flisk.si/start?return=<PUBLIC_ORIGIN>/auth/done?s=<state>` and sets the cookie `__Host-flisk_voto_state` (10 minutes, holds the state and the page to come back to). After GitHub, login sends a 302 to `/auth/done` with `flisk_token`: `<payload>.<signature>`, Ed25519, payload `{ login, id, aud, iat, exp }`, valid 60 seconds, `aud` must equal `PUBLIC_ORIGIN`, and the state must match the cookie. Voto checks it with login's **public** key `LOGIN_PUBLIC_KEY` (also at `https://login.flisk.si/key`), makes or finds the account, sets the session cookie `__Host-flisk_voto` (30 days) and goes back to the page. A banned account gets a session too and lands on `/me/notice`. GitHub is the only provider. The token carries a `created_at` claim only when login adds one; without it the account-age part of the trust weight is 0. **Ranker (ASK 3 closed 2026-11-30):** `GET /api/v1/stars?repo=<GitHub URL>` answers `{stars}` (404 when Ranker does not track the repo) and `GET /api/v1/seed?limit&cursor` answers `{items, next_cursor}`; both live on ranker.flisk.si since flisk-sh/ranker#80 and checked against `src/adapters/ranker/client.ts`.
 
 Changing `TRUST_RULES` needs no code change and no redeploy of code: set the secret again. Changes apply from the next reveal; a finished day keeps the `rules_version` it was scored with.
 
@@ -49,7 +49,7 @@ Changing `TRUST_RULES` needs no code change and no redeploy of code: set the sec
 A green test run is not a working site. Do these by hand on the deployed Worker, with a test account, before telling anyone:
 
 1. Open the board in a private window: the page loads, the list is shuffled and shows no count or rank.
-2. Sign in through login.flisk.si and come back to the page you were on. If this fails, the login shape does not match the login service (ASK 3). The shape lives in three files: the button address and the hand-back (`src/app/lib/login-handoff.ts`, which holds `providerHref`, the `login_token` parameter and the `state` check), and the signed token itself (`src/adapters/login/token.ts`).
+2. Sign in through login.flisk.si and come back to the page you were on. If this fails, the login shape does not match the login service (ASK 3). The code lives in `src/flisk-session.js` (shared), `src/adapters/login/session.ts` and the `/auth/start` and `/auth/done` routes in `src/worker.ts`.
 3. Vote, see "Sealed", reload (the vote is still there), take it back, vote again. Confirm in the browser's network tab that the Turnstile script loaded from challenges.cloudflare.com (needs `TURNSTILE_SITE_KEY`).
 4. Submit a test product for 2 days ahead and check it in My launches.
 5. Ranker's two endpoints were checked on 2026-11-30 (ASK 3 closed). Re-check only if Ranker changes them.
@@ -134,7 +134,7 @@ The seed job reads Ranker's website-only products 20 at a time. If it is `dead`:
 
 ## Google sign-in gap
 
-Google is added to login.flisk.si in the login repository. **Launching with GitHub sign-in only is allowed** (accepted deviation from AC-06, sad.md section 11). `LOGIN_PROVIDERS` in `wrangler.toml` is `github`, so the sign-in screen shows only the GitHub button. Follow-up when Google is ready: confirm the token carries `provider_created_at`, set `LOGIN_PROVIDERS = "github,google"`, and re-check one new Google account votes with the expected weight.
+login.flisk.si offers GitHub only, and the shared sign-in file has no other provider, so Voto has a GitHub button only (accepted deviation from AC-06, sad.md section 11). When Google is ready in the login repository, the shared file has to learn it first; then add the button back on `/sign-in`.
 
 ## Daily checks (first week)
 

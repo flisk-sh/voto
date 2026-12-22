@@ -3,7 +3,6 @@ import type { ReactNode } from "react";
 import { useContext } from "react";
 import type { Me } from "../context";
 import { DeviceHint } from "./device";
-import { LockIcon } from "./icons";
 
 export interface PageProps {
   me: Me | null;
@@ -57,7 +56,7 @@ export function Page({ me, banner, current, children }: PageProps) {
       topNav={
         <TopNav
           label="Main"
-          heading={<TopNavHeading logo={<LockIcon />} logoLabel="Voto" heading="voto" headingHref="/" />}
+          heading={<TopNavHeading logo={<img src="/icon.svg" width={24} height={24} alt="" loading="lazy" />} logoLabel="Voto" heading="voto" headingHref="/" />}
           startContent={links.map((l) => (
             <TopNavItem key={l.href} href={l.href} label={l.label} isSelected={l.href === current} />
           ))}

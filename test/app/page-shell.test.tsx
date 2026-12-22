@@ -36,6 +36,20 @@ describe("the HTML a browser receives", () => {
     expect(csp.match(/script-src[^;]*/)![0]).toContain("https://flisk.sh");
     expect(csp.match(/connect-src[^;]*/)![0]).toContain("https://analytics.flisk.si");
   });
+  test("the head links the icon files delivered from flisk-emoji, and they are in public/", async () => {
+    await liveLaunch(w);
+    const p = await page(w, "/");
+    const head = /<head>([\s\S]*?)<\/head>/.exec(p.html)?.[1] ?? "";
+    expect(head).toContain('<link rel="icon" href="/icon.svg" type="image/svg+xml">');
+    expect(head).toContain('<link rel="icon" href="/favicon.ico" sizes="48x48">');
+    expect(head).toContain('<link rel="apple-touch-icon" href="/apple-touch-icon.png">');
+    const file = (n: string) => readFileSync(join(import.meta.dir, "../../public", n));
+    expect(file("icon.svg").toString().startsWith("<svg")).toBe(true);
+    expect([...file("favicon.ico").subarray(0, 4)]).toEqual([0, 0, 1, 0]);
+    const png = file("apple-touch-icon.png");
+    expect([...png.subarray(1, 4)]).toEqual([0x50, 0x4e, 0x47]);
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([180, 180]);
+  });
   test("no inline script runs: every script is the bundle or inert JSON, and the policy forbids the rest", async () => {
     await liveLaunch(w);
     const p = await page(w, "/");

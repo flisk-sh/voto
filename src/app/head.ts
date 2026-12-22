@@ -33,6 +33,10 @@ export function headTags(h: Head, url: string): string {
   return [
     `<title>${esc(h.title)}</title>`,
     `<meta name="description" content="${esc(h.description)}">`,
+    // The icon files are the ones delivered from flisk-emoji into public/ (docs/adr/0003 there).
+    `<link rel="icon" href="/icon.svg" type="image/svg+xml">`,
+    `<link rel="icon" href="/favicon.ico" sizes="48x48">`,
+    `<link rel="apple-touch-icon" href="/apple-touch-icon.png">`,
     h.noindex ? `<meta name="robots" content="noindex">` : "",
     `<meta property="og:site_name" content="${SITE}">`,
     `<meta property="og:type" content="website">`,

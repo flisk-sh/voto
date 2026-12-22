@@ -1,12 +1,13 @@
-import { Banner, Button, Card, Divider, Heading, Layout, Spinner, Text, VStack } from "@astryxdesign/core";
-import { useEffect, useState } from "react";
+import { Banner, Button, Card, Divider, Heading, Layout, Text, VStack } from "@astryxdesign/core";
 import { useLoaderData } from "react-router";
 import { Page } from "../components/page";
 import type { Me } from "../context";
-import { clearLoginState, exchangeLoginToken, loginStateMatches, providerHref, readLoginToken, returnAddress, startLogin, withoutLoginToken } from "../lib/login-handoff";
 
-export type SignInState = "default" | "redirecting" | "error";
-export interface SignInData { me: Me | null; next: string; error: boolean; loginBase: string; returnTo: string; providers?: ("github" | "google")[] }
+export type SignInState = "default" | "error";
+export interface SignInData { me: Me | null; next: string; error: boolean }
+
+/** Where the sign-in button goes: this Worker's /auth/start, which sends the person to login.flisk.si and remembers where to come back to. */
+export const startHref = (next: string | undefined) => `/auth/start?next=${encodeURIComponent(safeNext(next ?? "/"))}`;
 
 /**
  * Only a path on this site is a safe place to come back to. Browsers read a backslash or a tab as part of a path separator, so
@@ -47,10 +48,8 @@ export function signInWords(next: string | undefined): { title: string; text: st
   return { title: "Sign in to vote", text: "One account, one vote a day. No password to remember." };
 }
 
-export function SignInView({ state, data, onChoose }: { state: SignInState; data: Pick<SignInData, "loginBase" | "returnTo" | "providers"> & { next?: string }; onChoose?: (provider: "github" | "google") => void }) {
-  const providers = data.providers ?? ["github", "google"];
+export function SignInView({ state, data }: { state: SignInState; data: { next?: string } }) {
   const words = signInWords(data.next);
-  const choose = (provider: "github" | "google") => (onChoose ? (e: { preventDefault?: () => void }) => { e.preventDefault?.(); onChoose(provider); } : undefined);
   return (
     <Page me={null}>
       <Layout
@@ -64,18 +63,10 @@ export function SignInView({ state, data, onChoose }: { state: SignInState; data
                   <Heading level={1} justify="center">{words.title}</Heading>
                   <Text color="secondary" size="sm" justify="center">{words.text}</Text>
                 </VStack>
-                {state === "error" ? <Banner status="error" title="Sign-in did not finish." description="Try again with GitHub or Google." /> : null}
-                {state === "redirecting" ? (
-                  <VStack gap={2} hAlign="stretch">
-                    <Spinner label="Sending you to the sign-in page" />
-                    <Button label="Taking you to sign in" isLoading isDisabled />
-                  </VStack>
-                ) : (
-                  <VStack gap={2} hAlign="stretch">
-                    {providers.includes("github") ? <Button label="Continue with GitHub" href={providerHref(data, "github")} onClick={choose("github")} variant="primary" /> : null}
-                    {providers.includes("google") ? <Button label="Continue with Google" href={providerHref(data, "google")} onClick={choose("google")} variant="secondary" /> : null}
-                  </VStack>
-                )}
+                {state === "error" ? <Banner status="error" title="Sign-in did not finish." description="Try again with GitHub." /> : null}
+                <VStack gap={2} hAlign="stretch">
+                  <Button label="Continue with GitHub" href={startHref(data.next)} variant="primary" />
+                </VStack>
                 <Divider />
                 <Text color="secondary" size="sm" justify="center">You come back to what you were doing.</Text>
               </VStack>
@@ -89,30 +80,5 @@ export function SignInView({ state, data, onChoose }: { state: SignInState; data
 
 export default function SignInRoute() {
   const d = useLoaderData() as SignInData;
-  const [state, setState] = useState<SignInState>(d.error ? "error" : "default");
-  useEffect(() => {
-    const token = readLoginToken(window.location);
-    if (!token) return;
-    const mine = loginStateMatches(window.location.search, document.cookie); // this browser pressed a provider button a moment ago (R11)
-    window.history.replaceState(null, "", withoutLoginToken(new URL(window.location.href))); // out of the address bar, history and any later Referer
-    clearLoginState(document);
-    if (!mine) return setState("error"); // a link somebody else made: never trade its token
-    setState("redirecting");
-    void exchangeLoginToken(token).then((out) => {
-      if (out.kind === "ok") window.location.replace(d.next);
-      else if (out.kind === "banned") window.location.replace("/me/notice");
-      else setState("error");
-    });
-  }, [d.next]);
-  return (
-    <SignInView
-      state={state}
-      data={d}
-      onChoose={(provider) => {
-        // the address of the button is fixed in the server page; this press adds the one-time state to `return_to` and goes on
-        const stateValue = startLogin(document);
-        window.location.assign(providerHref({ loginBase: d.loginBase, returnTo: returnAddress(window.location.origin, d.next, stateValue) }, provider));
-      }}
-    />
-  );
+  return <SignInView state={d.error ? "error" : "default"} data={d} />;
 }

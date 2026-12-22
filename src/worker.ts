@@ -1,8 +1,9 @@
 import { DayVotes } from "./adapters/dayvotes/DayVotes";
-import { clearSessionCookie } from "./adapters/login/token";
+import { auth, identityOf, sessionEnv } from "./adapters/login/session";
 import { matchRoute } from "./api/routes";
 import { buildDeps, type Deps } from "./app/deps";
 import { renderPage } from "./app/render";
+import { safeNext } from "./app/routes/signIn";
 import { errorResponse } from "./domain/errors";
 import { runTick } from "./jobs/dispatcher";
 
@@ -44,10 +45,30 @@ async function tickAllowed(request: Request, env: unknown): Promise<boolean> {
  * and goes back to the board. A POST from another site is refused, so no other page can sign a person out.
  */
 function signOutForm(request: Request, env: unknown): Response {
-  const origin = request.headers.get("origin");
-  const own = makeDeps(env).config.publicOrigin;
-  if (origin !== null && origin !== own && origin !== new URL(request.url).origin) return errorResponse("resource.not_found");
-  return new Response(null, { status: 303, headers: { location: "/", "set-cookie": clearSessionCookie(), "cache-control": "no-store" } });
+  const session = sessionEnv(makeDeps(env).config);
+  if (!auth.fromOurPages(request, session)) return errorResponse("resource.not_found");
+  return new Response(null, { status: 303, headers: { location: "/", "set-cookie": auth.signOut(session), "cache-control": "no-store" } });
+}
+
+/** /auth/start: the sign-in button. To login.flisk.si and back to /auth/done, remembering the page the person was on. */
+function signInStart(request: Request, env: unknown): Response {
+  const session = sessionEnv(makeDeps(env).config);
+  return auth.start(request, session, { next: safeNext(new URL(request.url).searchParams.get("next")) });
+}
+
+/**
+ * /auth/done: login.flisk.si sends the person back here with a short-lived signed token. Opening this address alone never signs
+ * anybody in: the state this browser stored when the button was pressed has to match. The account is made or found, and a banned
+ * account still gets a session so it can read its notice and appeal.
+ */
+async function signInDone(request: Request, env: unknown): Promise<Response> {
+  const deps = makeDeps(env);
+  const session = sessionEnv(deps.config);
+  const { user, next } = await auth.done(request, session, deps.now());
+  if (!user) return auth.failed(session, next === "/" ? "/sign-in?error=1" : `/sign-in?error=1&next=${encodeURIComponent(next)}`);
+  const account = await deps.repos.accounts.upsertFromLogin(identityOf(user, deps.now()), deps.now());
+  const banned = account.state === "banned" || !!(await deps.repos.moderation.activeBan(account.id));
+  return auth.finish(session, user, banned ? "/me/notice" : safeNext(next), deps.now());
 }
 
 export default {
@@ -60,6 +81,8 @@ export default {
       return Response.json(await tick(env), { headers: { "cache-control": "no-store" } });
     }
     if (url.pathname === "/sign-out" && request.method === "POST") return signOutForm(request, env);
+    if (url.pathname === "/auth/start" && request.method === "GET") return signInStart(request, env);
+    if (url.pathname === "/auth/done" && request.method === "GET") return signInDone(request, env);
     if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/badge/")) {
       const hit = matchRoute(request.method, url.pathname);
       if (!hit) return errorResponse("resource.not_found");

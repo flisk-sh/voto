@@ -2,7 +2,7 @@
 
 import type { AiLike } from "../../src/adapters/ai/price-reader";
 import type { FetchResult, GuardedFetcher } from "../../src/adapters/fetcher/guarded-fetch";
-import type { LoginIdentity } from "../../src/adapters/login/token";
+import type { LoginIdentity } from "../../src/adapters/login/session";
 
 /** A fetcher that serves canned pages by URL and counts calls. Unknown URLs are "http_404". */
 export function fakeFetcher(pages: Record<string, string | FetchResult>, meter?: { hit(): void; left(): number }): GuardedFetcher & { calls: string[] } {
@@ -31,5 +31,5 @@ export function fakeMail() {
 }
 export const fakeTurnstile = (ok = true) => async (_token: string) => ({ ok });
 export const fakeIdentity = (o: Partial<LoginIdentity> = {}): LoginIdentity => ({
-  provider: "github", provider_user_id: "gh-1", display_name: "Test User", avatar_url: null, email: "user@example.test", provider_created_at: 1_700_000_000_000, ...o,
+  provider: "github", provider_user_id: "1001", display_name: "Test User", avatar_url: null, email: "user@example.test", provider_created_at: 1_700_000_000_000, ...o,
 });

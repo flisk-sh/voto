@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, test } from "bun:test";
-import { exchangeLoginToken, providerHref, readLoginToken, withoutLoginToken } from "../../src/app/lib/login-handoff";
 import { type DayResultsData, ResultsView, resultsState } from "../../src/app/routes/dayResults";
-import { SignInView, safeNext } from "../../src/app/routes/signIn";
+import { SignInView, safeNext, startHref } from "../../src/app/routes/signIn";
 import { html, page, text } from "../support/render";
 import { castAndReveal, createWorld, liveLaunch, signInModerator, type World } from "../support/world";
 
@@ -71,70 +70,25 @@ describe("SCR-02 through the loader", () => {
 });
 
 describe("SCR-04 sign-in (AC-06)", () => {
-  const data = { loginBase: "https://login.example.test", returnTo: "https://voto.test/sign-in?next=%2F" };
-  test("default: GitHub and Google through the shared Flisk login, and a promise to come back", () => {
-    const h = html(<SignInView state="default" data={data} />);
+  test("default: GitHub through the shared Flisk login, and a promise to come back", () => {
+    const h = html(<SignInView state="default" data={{ next: "/days/2026-12-08" }} />);
     expect(text(h)).toContain("Continue with GitHub");
-    expect(text(h)).toContain("Continue with Google");
+    expect(text(h)).not.toContain("Continue with Google"); // login.flisk.si offers GitHub only
     expect(text(h)).toContain("You come back to what you were doing.");
-    expect(h).toContain(`href="${providerHref(data, "github").replace(/&/g, "&amp;")}"`);
+    expect(h).toContain(`href="/auth/start?next=%2Fdays%2F2026-12-08"`);
   });
-  test("redirecting: a spinner and a loading button, no provider buttons", () => {
-    const t = text(html(<SignInView state="redirecting" data={data} />));
-    expect(t).toContain("Taking you to sign in");
-    expect(t).not.toContain("Continue with GitHub");
-  });
-  test("error: a Banner and the buttons again", () => {
-    const t = text(html(<SignInView state="error" data={data} />));
+  test("error: a Banner and the button again", () => {
+    const t = text(html(<SignInView state="error" data={{}} />));
     expect(t).toContain("Sign-in did not finish.");
-    expect(t).toContain("Continue with Google");
+    expect(t).toContain("Continue with GitHub");
   });
   test("only a path on this site is a place to come back to", () => {
     expect(safeNext("/days/2026-12-08")).toBe("/days/2026-12-08");
     expect(safeNext("https://evil.example")).toBe("/");
     expect(safeNext("//evil.example")).toBe("/");
     expect(safeNext(null)).toBe("/");
-  });
-});
-
-describe("the login hand-off lives in one adapter (review 22, 46)", () => {
-  test("the token is read from `flisk_token` (login.flisk.si puts it in the query), and taken out of the address", () => {
-    expect(readLoginToken({ search: "?next=%2F&state=s&flisk_token=q1", hash: "" })).toBe("q1");
-    expect(readLoginToken({ search: "?next=%2F", hash: "#flisk_token=abc" })).toBe("abc");
-    expect(readLoginToken({ search: "?login_token=old", hash: "" })).toBeNull(); // the old assumed name is not read
-    expect(readLoginToken({ search: "", hash: "" })).toBeNull();
-    expect(withoutLoginToken(new URL("https://voto.test/sign-in?next=%2Fdays&flisk_token=q1#flisk_token=h1"))).toBe("/sign-in?next=%2Fdays");
-  });
-  test("the exchange is a POST with the token in the body, and maps the answers", async () => {
-    const seen: { url: string; method?: string; body?: unknown }[] = [];
-    const answer = (status: number, body: object = {}) => (async (url: string, init?: RequestInit) => {
-      seen.push({ url, method: init?.method, body: init?.body });
-      return new Response(JSON.stringify(body), { status });
-    }) as unknown as typeof fetch;
-    expect(await exchangeLoginToken("t1", answer(200))).toEqual({ kind: "ok" });
-    expect(seen[0]).toEqual({ url: "/api/v1/session", method: "POST", body: JSON.stringify({ login_token: "t1" }) });
-    expect(await exchangeLoginToken("t1", answer(403, { code: "account.banned" }))).toEqual({ kind: "banned" });
-    expect(await exchangeLoginToken("t1", answer(401, { code: "auth.invalid_token" }))).toEqual({ kind: "failed" });
-    expect(await exchangeLoginToken("t1", (async () => { throw new Error("offline"); }) as unknown as typeof fetch)).toEqual({ kind: "failed" });
-  });
-});
-
-describe("the sign-in page offers only the providers the login supports (review 31)", () => {
-  const data = { loginBase: "https://login.example.test", returnTo: "https://voto.test/sign-in?next=%2F" };
-  test("GitHub only: no Google button", () => {
-    const t = text(html(<SignInView state="default" data={{ ...data, providers: ["github"] }} />));
-    expect(t).toContain("Continue with GitHub");
-    expect(t).not.toContain("Continue with Google");
-  });
-  test("both", () => {
-    const t = text(html(<SignInView state="default" data={{ ...data, providers: ["github", "google"] }} />));
-    expect(t).toContain("Continue with Google");
-  });
-  test("the loader reads the list from the LOGIN_PROVIDERS setting, GitHub only by default", async () => {
-    const w2 = createWorld();
-    expect((await page(w2, "/sign-in")).text).not.toContain("Continue with Google");
-    (w2.deps as any).config = { ...w2.deps.config, loginProviders: ["github", "google"] };
-    expect((await page(w2, "/sign-in")).text).toContain("Continue with Google");
+    expect(startHref("//evil.example")).toBe("/auth/start?next=%2F");
+    expect(startHref(undefined)).toBe("/auth/start?next=%2F");
   });
 });
 
@@ -143,12 +97,11 @@ describe("SCR-04 through the loader", () => {
   beforeEach(() => {
     w = createWorld();
   });
-  test("the page offers both providers and carries the way back", async () => {
+  test("the page offers GitHub and carries the way back", async () => {
     const p = await page(w, "/sign-in?next=%2Fdays%2F2026-12-08");
     expect(p.status).toBe(200);
-    expect(p.html).toContain("login.example.test/start?return=");
-    const href = p.html.match(/href="(https:\/\/login\.example\.test\/start[^"]*)"/)![1].replace(/&amp;/g, "&");
-    expect(new URL(href).searchParams.get("return")).toBe("https://voto.test/sign-in?next=%2Fdays%2F2026-12-08"); // login.flisk.si sends the person back to exactly this address
+    expect(p.html).toContain('href="/auth/start?next=%2Fdays%2F2026-12-08"'); // /auth/start sends the person to login.flisk.si and back to the same page
+    expect(p.text).not.toContain("Continue with Google");
   });
   test("opening the sign-in address with a token changes nothing: no session, no account (review 46)", async () => {
     const p = await page(w, "/sign-in?next=%2F&flisk_token=good");
@@ -156,28 +109,13 @@ describe("SCR-04 through the loader", () => {
     expect(p.headers.get("set-cookie")).toBeNull();
     expect(p.html).not.toContain("flisk_token=good");
   });
+  test("a sign-in that did not finish comes back with the banner", async () => {
+    expect((await page(w, "/sign-in?error=1")).text).toContain("Sign-in did not finish.");
+    expect((await page(w, "/sign-in")).text).not.toContain("Sign-in did not finish.");
+  });
   test("someone already signed in is sent straight back", async () => {
     const v = await w.signIn();
     const p = await page(w, "/sign-in?next=%2F", v.cookie);
     expect(p.status).toBe(302);
-  });
-  test("R11: login CSRF: a token in a link is traded only with the state this browser stored; a link somebody else made carries none", async () => {
-    const { startLogin, loginStateMatches, clearLoginState, returnAddress, LOGIN_STATE_COOKIE } = await import("../../src/app/lib/login-handoff");
-    const jar = { cookie: "" };
-    const state = startLogin(jar, () => "nonce-1");
-    expect(state).toBe("nonce-1");
-    expect(jar.cookie).toContain(`${LOGIN_STATE_COOKIE}=nonce-1`);
-    expect(jar.cookie).toMatch(/Secure/);
-    expect(jar.cookie).not.toMatch(/Domain=/i); // a __Host- cookie has none
-    expect(returnAddress("https://voto.test", "/", state)).toBe("https://voto.test/sign-in?next=%2F&state=nonce-1");
-    const cookies = "a=b; __Host-voto-login=nonce-1";
-    expect(loginStateMatches("?next=%2F&state=nonce-1", cookies)).toBe(true);
-    expect(loginStateMatches("?next=%2F", cookies)).toBe(false); // the attacker's link: no state
-    expect(loginStateMatches("?state=guess", cookies)).toBe(false);
-    expect(loginStateMatches("?state=nonce-1", "a=b")).toBe(false); // no cookie: nobody pressed a button here
-    expect(loginStateMatches("?state=", "__Host-voto-login=")).toBe(false);
-    clearLoginState(jar);
-    expect(jar.cookie).toContain("Max-Age=0");
-    expect(withoutLoginToken(new URL("https://voto.test/sign-in?next=%2F&state=n&flisk_token=q#flisk_token=h"))).toBe("/sign-in?next=%2F");
   });
 });

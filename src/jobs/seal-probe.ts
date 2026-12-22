@@ -1,4 +1,5 @@
-import { issueSession } from "../adapters/login/token";
+import type { AccountRow } from "../adapters/d1/types";
+import { auth, GITHUB, sessionEnv } from "../adapters/login/session";
 import { dailyOrderKey } from "../api/results";
 import { matchRoute } from "../api/routes";
 import type { Deps } from "../app/deps";
@@ -71,14 +72,18 @@ export async function sealedSurfaces(deps: Deps, day: string, sample = PROBE_SAM
 /** A session cookie minted in-process for the viewer, so the probe sees what that person sees. Null when there is no such person. */
 async function cookieFor(deps: Deps, viewer: Viewer, day: string, now: number): Promise<string | null> {
   if (viewer === "visitor") return null;
-  let accountId: string | null = null;
+  let account: AccountRow | null = null;
   // the Maker of the launch the Maker surfaces point at (the first of the same sorted sample), or the badge page answers 404
-  if (viewer === "maker") accountId = (await sampleOf(deps, day))[0]?.maker_id ?? null;
-  else {
+  if (viewer === "maker") {
+    const makerId = (await sampleOf(deps, day))[0]?.maker_id;
+    account = makerId ? await deps.repos.accounts.get(makerId) : null;
+  } else {
     const [provider, pid] = (deps.config.moderators[0] ?? "").split(":");
-    accountId = provider && pid ? ((await deps.repos.accounts.getByProvider(provider, pid))?.id ?? null) : null;
+    account = provider && pid ? await deps.repos.accounts.getByProvider(provider, pid) : null;
   }
-  return accountId ? (await issueSession(accountId, deps.config.sessionSecret, now)).split(";")[0]! : null;
+  const id = Number(account?.provider_user_id);
+  if (!account || account.provider !== GITHUB || !Number.isSafeInteger(id)) return null;
+  return (await auth.cookie(sessionEnv(deps.config), { login: account.display_name, id }, now)).split(";")[0]!;
 }
 
 /** Fetch each given surface and return everything that looks like a count, a rank or a score. */

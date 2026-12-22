@@ -1,6 +1,5 @@
 // Review finding 25 (cross-site requests with the cookie), 26 (open redirect), 22 (token in a query string), 46 (GET that changes state).
 import { beforeEach, describe, expect, test } from "bun:test";
-import { SESSION_COOKIE } from "../../src/adapters/login/token";
 import { safeNext } from "../../src/app/routes/signIn";
 import { createWorld, liveLaunch, signInModerator, type World } from "../support/world";
 
@@ -57,12 +56,11 @@ describe("state-changing requests must come from Voto's own pages (review major 
     }
   });
   test("the session cookie is host-only: the __Host- prefix, Secure, no Domain", async () => {
-    expect(SESSION_COOKIE).toBe("__Host-voto_session");
     const v = await w.signIn();
-    expect(v.cookie.startsWith("__Host-voto_session=")).toBe(true);
-    const res = await w.call("POST", "/api/v1/session", { body: { login_token: "t" } });
+    expect(v.cookie.startsWith("__Host-flisk_voto=")).toBe(true);
+    const res = await w.call("DELETE", "/api/v1/session", { cookie: v.cookie });
     const set = res.headers.get("set-cookie") ?? "";
-    expect(set).toContain("__Host-voto_session=");
+    expect(set).toContain("__Host-flisk_voto=");
     expect(set).toMatch(/Secure/);
     expect(set).toMatch(/Path=\//);
     expect(set).not.toMatch(/Domain=/i);

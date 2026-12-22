@@ -2,7 +2,7 @@
 // subrequests, so one request can never spend another's budget, however many ran before it in the same isolate.
 import { afterEach, describe, expect, test } from "bun:test";
 import { createRepos } from "../src/adapters/d1/repos";
-import { issueSession } from "../src/adapters/login/token";
+import { auth } from "../src/adapters/login/session";
 import worker from "../src/worker";
 import { testD1 } from "./support/d1";
 import { fakeIdentity } from "./support/fakes";
@@ -12,9 +12,9 @@ afterEach(() => { globalThis.fetch = realFetch; });
 
 async function env() {
   const d1 = testD1();
-  const e = { DB: d1, DAY_VOTES: {}, SESSION_SECRET: "s", LOGIN_VERIFY_KEY: "k" };
+  const e = { DB: d1, DAY_VOTES: {}, SESSION_SECRET: "s", LOGIN_PUBLIC_KEY: "k", PUBLIC_ORIGIN: "https://voto.test" };
   const acct = await createRepos(d1).accounts.upsertFromLogin(fakeIdentity(), Date.now());
-  const cookie = (await issueSession(acct.id, "s", Date.now())).split(";")[0];
+  const cookie = (await auth.cookie({ PUBLIC_ORIGIN: "https://voto.test", SESSION_SECRET: "s" }, { login: "ada", id: Number(acct.provider_user_id) })).split(";")[0];
   return { e, cookie };
 }
 const req = (path: string, cookie: string, init: RequestInit = {}) =>

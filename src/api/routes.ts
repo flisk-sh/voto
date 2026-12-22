@@ -30,7 +30,6 @@ const groups: Record<string, Record<string, Handler>> = {
 };
 
 const spec: { method: string; path: string; operationId: string; group: string }[] = [
-  { method: "POST", path: "/api/v1/session", operationId: "createSession", group: "session" },
   { method: "DELETE", path: "/api/v1/session", operationId: "deleteSession", group: "session" },
   { method: "GET", path: "/api/v1/me", operationId: "getMe", group: "session" },
   { method: "GET", path: "/api/v1/me/notices", operationId: "listMyNotices", group: "session" },

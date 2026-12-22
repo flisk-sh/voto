@@ -1,8 +1,8 @@
 import type { AccountRow, NoticeRow } from "../adapters/d1/types";
-import { clearSessionCookie, issueSession } from "../adapters/login/token";
+import { auth, sessionEnv } from "../adapters/login/session";
 import { Outcome } from "../domain/errors";
 import { isModerator, requireAccount, sessionAccount } from "./auth";
-import { iso, isUuid, noContent, ok, readJson } from "./http";
+import { iso, isUuid, noContent, ok } from "./http";
 import type { Ctx, Handler } from "./types";
 
 export const accountBody = (a: AccountRow) => ({ id: a.id, provider: a.provider, display_name: a.display_name, avatar_url: a.avatar_url, state: a.state });
@@ -13,27 +13,10 @@ async function meBody(ctx: Ctx, a: AccountRow) {
 }
 
 export const handlers: Record<string, Handler> = {
-  createSession: async (ctx) => {
-    const { login_token } = await readJson<{ login_token?: unknown }>(ctx);
-    if (typeof login_token !== "string" || !login_token) throw new Outcome("validation.failed", { fields: { login_token: "Send the token from the sign-in page." } });
-    const id = await ctx.deps.verifyLogin(login_token); // auth.invalid_token on a bad token; no session is set
-    const account = await ctx.deps.repos.accounts.upsertFromLogin(id, ctx.deps.now());
-    const cookie = await issueSession(account.id, ctx.deps.config.sessionSecret, ctx.deps.now());
-    const banned = account.state === "banned" || (await ctx.deps.repos.moderation.activeBan(account.id));
-    if (banned) {
-      // A banned account cannot vote, submit or claim, but keeps a session to read its notice and appeal (AC-18, SCR-14).
-      const res = Response.json({ code: "account.banned", message: "This account is banned. See your notices to appeal.", details: { notice_url: "/me/notice" } }, { status: 403 });
-      res.headers.append("set-cookie", cookie);
-      return res;
-    }
-    const res = ok(await meBody(ctx, account));
-    res.headers.append("set-cookie", cookie);
-    return res;
-  },
   deleteSession: async (ctx) => {
     if (!(await sessionAccount(ctx))) throw new Outcome("auth.required");
     const res = noContent();
-    res.headers.append("set-cookie", clearSessionCookie());
+    res.headers.append("set-cookie", auth.signOut(sessionEnv(ctx.deps.config)));
     return res;
   },
   getMe: async (ctx) => ok(await meBody(ctx, await requireAccount(ctx, { allowBanned: true }))),

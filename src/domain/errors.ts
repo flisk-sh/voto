@@ -1,7 +1,6 @@
 // Named domain outcomes (sad.md section 8, Errors). Routes turn these into plain-language bodies.
 export const ERROR_MESSAGES = {
   "account.banned": "This account is banned. See your notices to appeal.",
-  "auth.invalid_token": "Sign-in did not complete. Please try again.",
   "auth.required": "Sign in with GitHub or Google to continue.",
   "badge.not_found": "We could not find the Voto badge on the site yet. Try again after publishing it.",
   "ban.appeal_open": "An appeal for this ban is already waiting for a Moderator.",
@@ -44,7 +43,6 @@ export function errorMessage(code: ErrorCode): string {
 
 export const ERROR_STATUS: Record<ErrorCode, number> = {
   "account.banned": 403,
-  "auth.invalid_token": 401,
   "auth.required": 401,
   "badge.not_found": 409,
   "ban.appeal_open": 409,

@@ -8,7 +8,6 @@ import { isSharedHost } from "../domain/launch/product-key";
 import { canMoveDay } from "../domain/launch/rules";
 import { api, type LoaderArgs, loadMe } from "./context";
 import { emptyForm, type FieldsIn, formFromFields, isPastedLink } from "./lib/listing-form";
-import { returnAddress } from "./lib/login-handoff";
 import { type BadgeLoaderData, embedCode } from "./routes/badge";
 import type { BoardData, BoardLoaderData } from "./routes/board";
 import type { ClaimLoaderData } from "./routes/claim";
@@ -47,16 +46,16 @@ export async function resultsLoader({ context, params }: LoaderArgs): Promise<Re
 }
 
 /**
- * SCR-04. Opening this address never signs anybody in: the shared Flisk login sends the person back with a short-lived signed token
- * (ADR-0007), and the page in the browser trades it for the session cookie with a POST, only when the address carries the `state`
- * this browser stored when it pressed a provider button (src/app/lib/login-handoff.ts, review lap 2, R11).
+ * SCR-04. Opening this address never signs anybody in: the button goes to /auth/start, login.flisk.si sends the person back to
+ * /auth/done with a short-lived signed token, and that Worker route checks the state this browser stored (src/worker.ts).
+ * `?error=1` is where a sign-in that did not finish comes back to.
  */
 export async function signInLoader({ request, context }: LoaderArgs): Promise<SignInData | Response> {
   const url = new URL(request.url);
   const next = safeNext(url.searchParams.get("next"));
   const me = await loadMe(context);
   if (me && me.account.state === "active") return redirect(next);
-  return { me, next, error: false, loginBase: context.deps.config.loginBase, providers: context.deps.config.loginProviders ?? ["github"], returnTo: returnAddress(url.origin, next) };
+  return { me, next, error: url.searchParams.get("error") === "1" };
 }
 
 /** SCR-03. Facts and mentions through the read endpoints; the launch and the person's own vote through the same repos the API uses. */

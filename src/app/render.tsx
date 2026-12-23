@@ -16,12 +16,21 @@ const themeCss = (() => {
   return o.prose + o.component;
 })();
 
+/**
+ * Headlines (h1 to h3 and the display titles) are weight 450 with letter-spacing -0.016em. It is plain CSS, not theme tokens: Stone
+ * resets its weight tokens in the phone block, and Astryx sets letter-spacing: normal on its text, so the rule repeats Astryx's
+ * id-selector trick (:not(#\#)) to win.
+ */
+const HEADLINE_CSS = ["h1", "h2", "h3", '[data-level="1"]', '[data-level="2"]', '[data-level="3"]', '[data-type^="display"]']
+  .map((s) => `[data-astryx-theme="voto"] ${s}:not(#\\#):not(#\\#):not(#\\#):not(#\\#)`)
+  .join(",") + "{font-weight:450;letter-spacing:-0.016em}";
+
 /** What a page may load: its own scripts, the Cloudflare browser check, images from anywhere. No inline script runs. */
 export const CONTENT_SECURITY_POLICY = [
-  // flisk.si serves the shared Flisk bar; it loads Flisk Analytics (flisk.sh, beacons to analytics.flisk.si) and its own font.
+  // flisk.si serves the shared Flisk bar; it loads Flisk Analytics (flisk.sh, beacons to analytics.flisk.si) and its own font. Flisk Sans: the stylesheet comes from flisk.si, its woff2 files from raw.githubusercontent.com.
   "default-src 'self'", "script-src 'self' https://challenges.cloudflare.com https://flisk.si https://flisk.sh", "frame-src https://challenges.cloudflare.com",
   "connect-src 'self' https://challenges.cloudflare.com https://analytics.flisk.si", "img-src 'self' data: https:",
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com", "font-src 'self' https://fonts.gstatic.com", "base-uri 'none'",
+  "style-src 'self' 'unsafe-inline' https://flisk.si", "font-src https://raw.githubusercontent.com", "base-uri 'none'",
   "form-action 'self'", "frame-ancestors 'self' https://analytics.flisk.si",
 ].join("; ");
 
@@ -73,7 +82,7 @@ export async function renderPage(request: Request, deps?: Deps): Promise<Respons
   const leaf = context.matches.at(-1)?.route.id;
   const url = new URL(request.url);
   const canonical = `${url.origin}${url.pathname}`; // no query: a sign-in token or a link must never be copied into a tag
-  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${headTags(headFor(leaf, failed ? undefined : context.loaderData[leaf ?? ""], status !== 404), canonical)}${siteKey ? `<meta name="voto-turnstile-key" content="${esc(siteKey)}">` : ""}<script defer data-domain="voto.flisk.si" src="https://flisk.sh/a.js"></script><link rel="stylesheet" href="/assets/reset.css"><link rel="stylesheet" href="/assets/theme-fonts.css"><link rel="stylesheet" href="/assets/astryx.css"><style>${themeCss}</style></head><body><script src="https://flisk.si/assets/bar.js" data-product="Voto" data-icon="voto" data-accent="#C93A12" data-text="Product launches with sealed votes, weighted by trust." defer></script><div id="root">${body}</div>${data}<script type="module" src="/assets/client.js"></script></body></html>`;
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${headTags(headFor(leaf, failed ? undefined : context.loaderData[leaf ?? ""], status !== 404), canonical)}${siteKey ? `<meta name="voto-turnstile-key" content="${esc(siteKey)}">` : ""}<script defer data-domain="voto.flisk.si" src="https://flisk.sh/a.js"></script><link rel="stylesheet" href="https://flisk.si/assets/fonts/flisk-sans.css?v=1"><link rel="stylesheet" href="/assets/reset.css"><link rel="stylesheet" href="/assets/astryx.css"><style>${themeCss}${HEADLINE_CSS}</style></head><body><script src="https://flisk.si/assets/bar.js" data-product="Voto" data-icon="voto" data-accent="#C93A12" data-text="Product launches with sealed votes, weighted by trust." defer></script><div id="root">${body}</div>${data}<script type="module" src="/assets/client.js"></script></body></html>`;
   const boardOk = status === 200 && !failed && !!(context.loaderData["SCR-01"] as { board?: unknown } | undefined)?.board;
   if (snap && deps && boardOk) await deps.snapshots.put("page", snap.id, snap.state, html, snap.version, LIVE_TTL_SECONDS).catch(() => {});
   return htmlResponse(html, status);

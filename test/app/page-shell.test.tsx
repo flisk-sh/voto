@@ -36,6 +36,23 @@ describe("the HTML a browser receives", () => {
     expect(csp.match(/script-src[^;]*/)![0]).toContain("https://flisk.sh");
     expect(csp.match(/connect-src[^;]*/)![0]).toContain("https://analytics.flisk.si");
   });
+  test("the typeface is Flisk Sans: its stylesheet comes first in the head, the policy allows it, and no old font is left", async () => {
+    await liveLaunch(w);
+    for (const path of ["/", "/no-such-page"]) {
+      const p = await page(w, path);
+      const head = /<head>([\s\S]*?)<\/head>/.exec(p.html)?.[1] ?? "";
+      const link = '<link rel="stylesheet" href="https://flisk.si/assets/fonts/flisk-sans.css?v=1">';
+      expect(head, path).toContain(link);
+      expect(head.indexOf(link), path).toBeLessThan(head.indexOf("/assets/astryx.css"));
+      expect(head, path).not.toContain("theme-fonts.css");
+      expect(p.html, path).toContain('"Flisk Sans"');
+      expect(p.html, path).not.toMatch(/Montserrat|Figtree|fonts\.googleapis|fonts\.gstatic/);
+      const csp = p.headers.get("content-security-policy") ?? "";
+      expect(csp.match(/style-src[^;]*/)![0]).toContain("https://flisk.si");
+      expect(csp.match(/font-src[^;]*/)![0]).toContain("https://raw.githubusercontent.com");
+      expect(csp).not.toMatch(/fonts\.googleapis|fonts\.gstatic/);
+    }
+  });
   test("the head links the icon files delivered from flisk-emoji, and they are in public/", async () => {
     await liveLaunch(w);
     const p = await page(w, "/");

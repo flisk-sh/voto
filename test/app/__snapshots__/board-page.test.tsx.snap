@@ -19,8 +19,8 @@ exports[`SCR-01 as the server sends it: the light page a markup baseline of the 
 <meta name="voto-turnstile-key" content="1x00000000000000000000AA">
 <script defer data-domain="voto.flisk.si" src="https://flisk.sh/a.js">
 </script>
+<link rel="stylesheet" href="https://flisk.si/assets/fonts/flisk-sans.css?v=1">
 <link rel="stylesheet" href="/assets/reset.css">
-<link rel="stylesheet" href="/assets/theme-fonts.css">
 <link rel="stylesheet" href="/assets/astryx.css">
 <style/>
 </head>

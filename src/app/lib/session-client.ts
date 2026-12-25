@@ -4,11 +4,12 @@ import type { Me } from "../context";
 
 export interface Overlay { me: Me | null; voted: string[] }
 
+/** `day` is empty when the board could not be read: then there is no day to ask votes for, only who is signed in. */
 export async function loadOverlay(day: string, f: typeof fetch = fetch): Promise<Overlay> {
   try {
-    const [me, votes] = await Promise.all([f("/api/v1/me", { credentials: "same-origin" }), f(`/api/v1/days/${day}/my-votes`, { credentials: "same-origin" })]);
+    const [me, votes] = await Promise.all([f("/api/v1/me", { credentials: "same-origin" }), day ? f(`/api/v1/days/${day}/my-votes`, { credentials: "same-origin" }) : null]);
     if (!me.ok) return { me: null, voted: [] };
-    return { me: (await me.json()) as Me, voted: votes.ok ? (((await votes.json()) as { launch_ids?: string[] }).launch_ids ?? []) : [] };
+    return { me: (await me.json()) as Me, voted: votes?.ok ? (((await votes.json()) as { launch_ids?: string[] }).launch_ids ?? []) : [] };
   } catch {
     return { me: null, voted: [] }; // the page still works for a visitor
   }

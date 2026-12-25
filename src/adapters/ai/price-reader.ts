@@ -1,8 +1,10 @@
 // Prices from structured data first, then Workers AI within its free allowance (ADR-0010).
 // The Maker always confirms, so a misread never becomes a fact on its own.
 export interface Plan { name: string; amount_minor: number; currency: string; billing_period: "once" | "month" | "year" }
-export interface AiLike { run(model: string, input: { prompt: string }): Promise<{ response?: string }> }
-export const MODEL = "@cf/meta/llama-3.1-8b-instruct";
+export interface AiLike { run(model: string, input: { prompt: string }): Promise<{ response?: string; choices?: { message?: { content?: string }; text?: string }[] }> }
+// Cloudflare retires models: llama-3.1-8b-instruct, used before, was withdrawn on 2026-05-30. The current list:
+// https://developers.cloudflare.com/workers-ai/models/
+export const MODEL = "@cf/ibm-granite/granite-4.0-h-micro";
 const PERIODS = ["once", "month", "year"];
 
 function minor(price: unknown): number | null {
@@ -65,11 +67,12 @@ export async function readPrices(html: string, ai: AiLike): Promise<{ source: "s
   try {
     const prompt = `Read the pricing text and answer with only JSON: {"plans":[{"name":string,"amount_minor":integer,"currency":"ISO 4217","billing_period":"once"|"month"|"year"}]}. Use {"plans":[]} when no price is stated.\n\n${stripTags(html).slice(0, 8000)}`;
     const res = await ai.run(MODEL, { prompt });
-    const text = res.response ?? "";
+    const text = res.response ?? res.choices?.[0]?.message?.content ?? res.choices?.[0]?.text ?? ""; // newer models answer in `choices`
     const json = text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1);
     const plans = validatePlans(JSON.parse(json));
     return plans ? { source: "ai", plans } : null;
-  } catch {
+  } catch (e) {
+    console.error("prices were not read by Workers AI:", e instanceof Error ? e.message.slice(0, 200) : "unknown error");
     return null;
   }
 }

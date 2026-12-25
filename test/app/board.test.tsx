@@ -153,6 +153,15 @@ describe("SCR-01 through the loader", () => {
     expect(o.voted).toEqual([a.launchId]);
     expect(await loadOverlay(a.day, ((url: string) => w.call("GET", url)) as unknown as typeof fetch)).toEqual({ me: null, voted: [] });
   });
+  test("when the board could not be read, no votes are asked for a day without a name", async () => {
+    const v = await w.signIn();
+    const asked: string[] = [];
+    const f = ((url: string) => { asked.push(url); return w.call("GET", url, { cookie: v.cookie }); }) as unknown as typeof fetch;
+    const o = await loadOverlay("", f);
+    expect(o.me?.account.id).toBe(v.account.id);
+    expect(o.voted).toEqual([]);
+    expect(asked).toEqual(["/api/v1/me"]);
+  });
   test("a day with no launches shows the empty state", async () => {
     expect((await page(w, "/")).text).toContain("No launches yet today");
   });

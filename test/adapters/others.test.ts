@@ -122,6 +122,10 @@ describe("price reader (ADR-0010)", () => {
     const r = await readPrices("<p>Pro $12/mo</p>", ai);
     expect(r).toEqual({ source: "ai", plans: [{ name: "Pro", amount_minor: 1200, currency: "USD", billing_period: "month" }] });
   });
+  test("a model that answers in choices is read too", async () => {
+    const content = '{"plans":[{"name":"Pro","amount_minor":1200,"currency":"USD","billing_period":"month"}]}';
+    expect((await readPrices("<p>Pro $12/mo</p>", { run: async () => ({ choices: [{ message: { content } }] }) }))?.plans[0]?.amount_minor).toBe(1200);
+  });
   test("a bad model answer gives nothing and never throws", async () => {
     for (const response of ["sorry I cannot", '{"plans":[{"name":"x","amount_minor":"free"}]}', '{"plans":"none"}', "", '{"plans":[]}'])
       expect(await readPrices("<p>x</p>", { run: async () => ({ response }) })).toBeNull();

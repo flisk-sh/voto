@@ -161,7 +161,17 @@ export const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
         <P>You can add an offer with an end date, for example “30% off the first year with code VOTO”. It shows on your listing until that date and then goes away by itself. Offer only what you will honor.</P>
         <H3>The website: use your own</H3>
         <P>Voto knows a product by its website, or by its app store page if it has no website. A GitHub or npm page can fill in the form, but it cannot be your website. A project page such as you.github.io/project is fine. Do not use a shortened link: it is held back for a Moderator to check.</P>
-        <P>Voto may already have a listing for your product that nobody owns. The form tells you if it does. Claim it by putting a small code on your website, and the listing becomes yours to edit.</P>
+        <H3>If Voto already lists your product</H3>
+        <P>Voto adds some products itself, so that visitors have something to discover. These listings have no owner and take no votes. If yours is one of them, the form tells you so. Claim it first, then launch it:</P>
+        <Points
+          numbered
+          items={[
+            { key: "start", body: <>Open the listing, press “Claim this listing”, then “Start the claim”. You get a code that works for 7 days.</> },
+            { key: "place", body: <>Put the code on your website: as a meta tag in the head of your home page, or as a line in the file /.well-known/voto.txt. The claim page shows you what to copy.</> },
+            { key: "check", body: <>Press “Check my website”. The listing is now yours.</> },
+            { key: "launch", body: <>Press “Edit and launch it”, check every field, choose the pricing and a launch day, and press “Submit for launch”.</> },
+          ]}
+        />
         <Banner status="warning" title="Your listing locks when it goes live." description="On launch day you can still change the price, plans, trial, offer, pricing page, refunds and source repo. The name, tagline, logo and links stay as they are until the results open. Proofread them the day before." />
       </>
     ),

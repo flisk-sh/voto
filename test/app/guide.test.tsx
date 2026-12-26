@@ -1,5 +1,6 @@
 // The launch guide (SCR-15): readable by anyone, and its numbers are the ones the code uses.
 import { beforeEach, describe, expect, test } from "bun:test";
+import { CLAIM_TTL_MS } from "../../src/api/claims";
 import { SECTIONS, TIMES } from "../../src/app/routes/guide";
 import { dayEndsAt, liveAt, voteLockAt } from "../../src/domain/launch/calendar";
 import { MAX_DAYS_AHEAD, MIN_DAYS_AHEAD } from "../../src/domain/launch/rules";
@@ -59,6 +60,7 @@ describe("SCR-15 launch guide", () => {
     expect(text).toContain(`the top ${AWARD_PLACES} of the day`);
     expect(text).toContain(`For ${CORRECTION_WINDOW_MS / DAY_MS} days, Moderators can still correct`);
     expect(PRICE_CHECK_EVERY_MS).toBe(7 * DAY_MS); // "about once a week"
+    expect(text).toContain(`a code that works for ${CLAIM_TTL_MS / DAY_MS} days`);
     const listing = { name: "A", category: "ai", kind: "app", platforms: ["web"], pricing_model: "free" as const, website_url: "https://a.example.test" };
     expect(text).toContain("The tagline: 70 characters");
     expect(validateListing({ ...listing, tagline: "x".repeat(70) })).toEqual({});

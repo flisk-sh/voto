@@ -27,7 +27,7 @@ export function Listed({ products, deferRows }: { products: ListedProduct[]; /**
                 <Item
                   density="spacious"
                   align="start"
-                  startContent={<Avatar src={p.logo_url ?? undefined} name={p.name} alt="" size={48} tooltip={false} />}
+                  startContent={<Avatar src={p.logo_url ?? undefined} name={p.name} alt="" size={48} shape="rounded" tooltip={false} />}
                   label={<Heading level={3} weight="semibold"><Link href={`/listings/${p.id}`}>{p.name}</Link></Heading>}
                   description={
                     <>

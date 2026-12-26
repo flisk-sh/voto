@@ -9,8 +9,8 @@ export const SEED_BATCH_SIZE = 20;
 export const SEED_MAX_FAILURES = 3;
 const clip = (s: string, n: number) => s.trim().slice(0, n);
 
-/** Subrequests one seed tick spends however many items it reads: the job rows, the Ranker read, one read of known keys, one write. */
-export const SEED_COST = 8;
+/** Subrequests one seed tick spends however many items it reads: the job rows, the Ranker read, one read of known keys, one write, one write of logos. */
+export const SEED_COST = 9;
 
 /** Saves the products nobody listed yet as unclaimed listings. A price that nobody checked is stored as "quote" and shown as not checked. */
 async function saveUnclaimed({ deps, now }: JobCtx, found: (SeedItem & Partial<Pick<CatalogItem, "pricing_model" | "platforms">>)[]): Promise<void> {
@@ -42,7 +42,9 @@ async function seedCatalog(ctx: JobCtx): Promise<void> {
   if (row && (row.state === "done" || row.state === "dead")) return;
   await once(ctx, "seed", CATALOG_KEY, async () => {
     const start = Number(row?.cursor ?? 0);
-    await saveUnclaimed(ctx, CATALOG.slice(start, start + SEED_BATCH_SIZE));
+    const batch = CATALOG.slice(start, start + SEED_BATCH_SIZE);
+    await saveUnclaimed(ctx, batch);
+    await ctx.deps.repos.listings.setUnclaimedLogos(batch.flatMap((c) => { const key = productKey(c.website_url, null); return key && c.logo_url ? [{ key, logo_url: c.logo_url }] : []; }), ctx.now);
     const next = start + SEED_BATCH_SIZE;
     if (next < CATALOG.length) {
       await jobs.batchDone("seed", CATALOG_KEY, String(next), ctx.now);

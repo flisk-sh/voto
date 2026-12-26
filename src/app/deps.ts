@@ -1,3 +1,4 @@
+import { type PartnerCards, readPartnerCards } from "../adapters/ads/client";
 import type { AiLike } from "../adapters/ai/price-reader";
 import { Snapshots } from "../adapters/cache/snapshots";
 import type { D1Like } from "../adapters/d1/db";
@@ -44,6 +45,8 @@ export interface Deps {
   sendMail(m: { to: string; kind: MailKind; subject: string; body: string }): Promise<{ sent: boolean }>;
   /** Re-scores a revealed day (T13). Wired to the Day votes object. */
   env: Record<string, unknown>;
+  /** The cards of the free exchange ads.flisk.si (ADR-0015). Missing: the board shows no card. */
+  partners?: () => Promise<PartnerCards>;
   /** Counts subrequests (D1, cache, outside fetches) in this invocation against the free plan's 50. Null in tests that do not measure. */
   meter?: Meter | null;
   /** Today's usage numbers for the owner alerts; none until a read-only Cloudflare analytics token exists (a secret, so not created here). */
@@ -65,6 +68,8 @@ interface Env {
   OWNER_EMAIL?: string;
   RANKER_BASE?: string;
   LOGIN_ORIGIN?: string;
+  /** Where the partner cards of the board come from (ADR-0015). Empty: no card. */
+  ADS_URL?: string;
   /** OPTIONAL secret: a read-only Cloudflare analytics token for the usage alerts. Without it the alerts are off and the owner is told (runbook). */
   CF_ANALYTICS_TOKEN?: string;
   CF_ACCOUNT_ID?: string;
@@ -86,6 +91,8 @@ export function buildDeps(env: Env, now: () => number = Date.now): Deps {
   };
   const cache = (globalThis as any).caches?.default;
   const meter = new Meter();
+  const snapshots = new Snapshots(meteredCache(cache ?? { match: async () => undefined, put: async () => {}, delete: async () => false }, meter));
+  const adsUrl = env.ADS_URL;
   return {
     now,
     newId: () => uuidv7(now()),
@@ -93,7 +100,8 @@ export function buildDeps(env: Env, now: () => number = Date.now): Deps {
     repos: createRepos(meteredD1(env.DB, meter)),
     meter,
     dayVotes: new DayVotesClient(meteredNamespace(env.DAY_VOTES as any, meter)),
-    snapshots: new Snapshots(meteredCache(cache ?? { match: async () => undefined, put: async () => {}, delete: async () => false }, meter)),
+    snapshots,
+    partners: adsUrl ? () => readPartnerCards(adsUrl, snapshots, counted(meter, (url: string, init: RequestInit) => fetch(url, init))) : undefined,
     fetcher: () => createGuardedFetcher({ meter }),
     ai: env.AI ?? null,
     verifyTurnstile: counted(meter, (token: string) => verifyTurnstile(token, config.turnstileSecret)),

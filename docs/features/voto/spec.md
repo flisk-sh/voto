@@ -35,7 +35,7 @@ Traceability:
 
 ## 3. Non-goals
 
-- Paid placement, paid launch days or sponsored slots in the first version; the board must first prove the fair rank is worth visiting.
+- Paid placement, paid launch days or sponsored slots in the first version; the board must first prove the fair rank is worth visiting. Not changed by the one free partner card under the board, which nobody can pay for (ADR-0015, 2026-12-26).
 - Live counts or live ranks during a launch day for anyone, including Voto staff in the product's interface; seeing them would bring back the snowball.
 - Publishing the exact anti-cheat rules or per-vote reasons; that disclosure is what lets cheaters adapt.
 - Ranking open source repos by stars; that stays in Flisk Ranker, which keeps only GitHub repos and points every other product to Voto. Voto only shows Ranker stars on listings.

@@ -2,6 +2,7 @@
 // kept out of the route modules so the browser bundle holds no server code.
 
 import { data, redirect } from "react-router";
+import { choosePartner, type PartnerCard } from "../adapters/ads/client";
 import { CLAIM_TTL_MS } from "../api/claims";
 import { addDays, ptDay } from "../domain/launch/calendar";
 import { isSharedHost } from "../domain/launch/product-key";
@@ -25,8 +26,20 @@ import type { SubmitLinkLoaderData } from "./routes/submitLink";
 
 /** SCR-01. The same page for everybody, signed in or not (ADR-0004): the person's own votes come from the browser. */
 export async function boardLoader({ context }: LoaderArgs): Promise<BoardLoaderData> {
-  const board = await api<BoardData>(context, "GET", "/api/v1/days/today/board");
-  return { me: null, board: board.status === 200 ? board.body : null, voted: [], now: context.deps.now() };
+  const [board, partner] = await Promise.all([api<BoardData>(context, "GET", "/api/v1/days/today/board"), boardPartner(context.deps)]);
+  return { me: null, board: board.status === 200 ? board.body : null, voted: [], now: context.deps.now(), partner };
+}
+
+/** The one partner card under the board (ADR-0015). The day's products are read only when there is a partner to compare them with. */
+async function boardPartner(deps: LoaderArgs["context"]["deps"]): Promise<PartnerCard | null> {
+  try {
+    const answer = await deps.partners?.();
+    if (!answer) return null;
+    const today = answer.cards.length ? await deps.repos.launches.cardsByDay(ptDay(deps.now()), ["live", "scheduled"]) : [];
+    return choosePartner(answer, today.map((x) => x.listing.product_key.split("/")[0] ?? ""));
+  } catch {
+    return null; // the board never waits for, or fails because of, a card
+  }
 }
 
 /** Voto's first month: an earlier day never existed, so it stays a missing page rather than an empty one. */

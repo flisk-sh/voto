@@ -41,6 +41,7 @@ LOGIN_ORIGIN = "https://login.flisk.si"   # where /auth/start sends the person (
 # The public half of login.flisk.si's signing key (https://login.flisk.si/key). Not a secret.
 LOGIN_PUBLIC_KEY = "g_3cGlqaMDf4mM4Bgfv8EO6js7yW_bcSW7cOUpSwLc0"
 PUBLIC_ORIGIN = "https://voto.flisk.si"  # the aud a login token must carry
+ADS_URL = "https://ads.flisk.si/api/place/voto-board" # the partner card under the board (ADR-0015); empty means no card
 RANKER_BASE = "https://ranker.flisk.si" # /api/v1/stars and /api/v1/seed, live since flisk-sh/ranker#80 (2026-11-30)
 # OWNER_EMAIL is a secret (wrangler secret put OWNER_EMAIL), kept out of this public file: owner alerts (reveal late, seal leak) go there; unset makes the jobs fail loudly
 MODERATORS = "github:24225497"                         # REQUIRED at deploy: comma list of provider:provider_user_id, for example github:12345

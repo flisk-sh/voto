@@ -1,9 +1,9 @@
 // theme-voto: Astryx Stone (warm stone and slate; Flisk Sans for headings and body, loaded from the shared flisk.si stylesheet) with Voto's orange accent.
-// docs/design-system.md, Token source. Only the accent is Voto's own; every other token is Stone's.
+// docs/design-system.md, Token source. Only the accent and the page ground are Voto's own; every other token is Stone's.
 import { defineTheme } from "@astryxdesign/core/theme";
 import { stoneTheme } from "@astryxdesign/theme-stone/built";
 
-export const SEEDS = { ink: "#0F1B2D", accent: "#C93A12", pageTint: "#EEF1F4" } as const;
+export const SEEDS = { ink: "#0F1B2D", accent: "#C93A12", pageTint: "#FFF7E3" } as const;
 
 const SYSTEM = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
 
@@ -20,6 +20,7 @@ export const votoTheme = defineTheme({
   tokens: {
     "--color-accent": [SEEDS.accent, "#F2704A"],
     "--color-text-accent": [SEEDS.accent, "#F2704A"],
+    "--color-background-body": [SEEDS.pageTint, "#101018"], // the warm ground of every page; cards stay white
     "--color-on-accent": ["#FFFFFF", "#1A0A04"],
   },
 });

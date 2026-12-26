@@ -14,7 +14,7 @@ export function tintOf(name: string): Tint {
 }
 
 /** Flat colours of the brand. `sun` is the box in the logo, `paper` a ballot. */
-export const BRAND = { sun: "#FFC53D", ink: "#1C1206", paper: "#FFFFFF", box: SEEDS.accent, boxDark: "#8E2408", cream: "#FFF1CF" } as const;
+export const BRAND = { sun: "#FFC53D", ray: "#FFD36B", ink: "#1C1206", paper: "#FFFFFF", box: SEEDS.accent, boxDark: "#8E2408" } as const;
 
 /** Covers are strong flat colours, not the pale tag colours: the logo stands on them in a white tile. */
 const COVER: Record<Tint, string> = { blue: "#8FB8FF", cyan: "#7FDCEB", green: "#93DB9C", orange: "#FFB07A", pink: "#FFA6C9", purple: "#C9B1FF", teal: "#7FDCC4", yellow: "#FFD766" };
@@ -27,10 +27,12 @@ export const BRAND_CSS = [
   ".voto-page{display:grid;gap:80px;grid-template-columns:minmax(0,1fr)}",
   ".voto-inner{max-width:1120px;margin-inline:auto}",
   // the yellow band is the same in light and dark mode, so everything on it takes its light value
-  `.voto-hero{color-scheme:light;background:${BRAND.sun};color:${BRAND.ink};padding-inline:24px;overflow:hidden}`,
+  `.voto-hero{color-scheme:light;background:${BRAND.sun};color:${BRAND.ink};padding-inline:24px;overflow:hidden;position:relative;isolation:isolate}`,
+  // sun rays from behind the ballot box, flat: one lighter yellow over the sun
+  `.voto-hero::before{content:"";position:absolute;z-index:-1;inset:0;background:repeating-conic-gradient(from 3deg at 74% 88%,${BRAND.ray} 0 9deg,transparent 9deg 18deg)}`,
   ".voto-hero-grid{display:grid;grid-template-columns:minmax(0,1fr) 480px;gap:32px;min-height:440px}",
   ".voto-hero-text{align-self:center;padding-block:48px;display:flex;flex-direction:column;align-items:flex-start;gap:20px}",
-  `${own(".voto-title")}{margin:0;font-size:72px;line-height:1;font-weight:600;letter-spacing:-.04em;text-wrap:balance}`,
+  `${own(".voto-title")}{margin:0;font-size:62px;line-height:1;font-weight:600;letter-spacing:-.04em;text-wrap:balance}`,
   ".voto-lead{margin:0;font-size:20px;line-height:1.45;max-width:30em;text-wrap:pretty}",
   ".voto-hero-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}",
   ".voto-clock{margin:0;font-size:16px;line-height:1.4}",
@@ -38,8 +40,7 @@ export const BRAND_CSS = [
   // the picture: product logos on ballots above a ballot box
   ".voto-box{pointer-events:none;position:relative;align-self:end;height:400px;width:480px}",
   ".voto-box svg{position:absolute;inset:auto 0 0;width:100%;display:block}",
-  `.voto-ballot{position:absolute;box-sizing:border-box;width:88px;height:88px;padding:16px;border-radius:20px;background:${BRAND.paper};box-shadow:0 10px 24px #6b3f0033}`,
-  ".voto-ballot img{display:block;width:100%;height:100%;object-fit:contain}",
+  `.voto-ballot{position:absolute;box-sizing:border-box;width:88px;height:88px;border-radius:20px;background:${BRAND.paper} center/56px 56px no-repeat;box-shadow:0 10px 24px #6b3f0033}`,
   // section heads
   `${own(".voto-h2")}{margin:0;font-size:32px;line-height:1.15;font-weight:600;letter-spacing:-.025em}`,
   ".voto-sub{margin:0;font-size:17px;line-height:1.5;color:var(--color-text-secondary);max-width:44em;text-wrap:pretty}",
@@ -61,7 +62,7 @@ export const BRAND_CSS = [
   // it never starts a line of its own on a wide screen
   "@media (min-width:1024px){.voto-open-place:nth-child(3n+1){display:none}}@media (min-width:768px) and (max-width:1023px){.voto-open-place:nth-child(2n+1){display:none}}",
   // the day nothing launches
-  `.voto-empty{display:flex;flex-wrap:wrap;gap:20px 32px;align-items:center;justify-content:space-between;padding:32px;border-radius:20px;color-scheme:light;background:${BRAND.cream};color:${BRAND.ink}}`,
+  `.voto-empty{display:flex;flex-wrap:wrap;gap:20px 32px;align-items:center;justify-content:space-between;padding:32px;border-radius:20px;color-scheme:light;background:${BRAND.paper};color:${BRAND.ink}}`,
   // products Voto lists: open rows, no boxes
   ".voto-rows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:40px}",
   ".voto-row{position:relative;display:grid;grid-template-columns:64px minmax(0,1fr);gap:16px;align-items:start;padding-block:20px;border-top:1px solid var(--color-border)}",
@@ -84,7 +85,7 @@ export const BRAND_CSS = [
   ".voto-cover .voto-tile[data-tint],.voto-product-logo .voto-tile[data-tint]{--color-neutral:transparent}",
   "@media (max-width:1023px){.voto-hero-grid{grid-template-columns:minmax(0,1fr) 380px}.voto-box{width:480px;transform:scale(.78);transform-origin:bottom right;justify-self:end}.voto-title:not(#\\#):not(#\\#):not(#\\#):not(#\\#):not(#\\#):not(#\\#){font-size:40px}.voto-grid,.voto-rows{grid-template-columns:repeat(2,minmax(0,1fr))}}",
   // on a phone a launch is a row, so ten of them stay quick to read
-  "@media (max-width:767px){.voto-wide{display:none!important}.voto-hero-grid{grid-template-columns:minmax(0,1fr);gap:0;min-height:0}.voto-hero-text{padding-block:32px 8px;gap:16px}.voto-title:not(#\\#):not(#\\#):not(#\\#):not(#\\#):not(#\\#):not(#\\#){font-size:44px}.voto-lead{font-size:18px}" +
+  "@media (max-width:767px){.voto-hero::before{background-image:repeating-conic-gradient(from 3deg at 50% 84%,#FFD36B 0 9deg,transparent 9deg 18deg)}.voto-wide{display:none!important}.voto-hero-grid{grid-template-columns:minmax(0,1fr);gap:0;min-height:0}.voto-hero-text{padding-block:32px 8px;gap:16px}.voto-title:not(#\\#):not(#\\#):not(#\\#):not(#\\#):not(#\\#):not(#\\#){font-size:38px}.voto-lead{font-size:18px}" +
     ".voto-page{gap:56px}.voto-box{height:400px;width:480px;margin:-140px 0 0;left:50%;transform:translateX(-50%) scale(.65);transform-origin:bottom center;justify-self:start}" +
     ".voto-h2:not(#\\#):not(#\\#):not(#\\#):not(#\\#):not(#\\#):not(#\\#){font-size:28px}.voto-grid,.voto-rows,.voto-facts{grid-template-columns:minmax(0,1fr)}.voto-grid{gap:24px}.voto-facts{gap:32px}" +
     ".voto-launch{grid-template-columns:72px minmax(0,1fr);grid-template-rows:auto}.voto-cover{height:72px;border-radius:18px}.voto-cover>span{width:52px;height:52px;border-radius:13px;box-shadow:none}.voto-cover>span>span{zoom:.5}.voto-open{height:72px;border-radius:18px}.voto-empty{padding:24px}" +

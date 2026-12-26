@@ -30,11 +30,11 @@ exports[`SCR-01 as the server sends it: the light page a markup baseline of the 
 </script>
 <div id="root">
 <div data-astryx-theme="voto" data-theme="light">
-<div data-variant="surface">
+<div data-variant="wash">
 <a href="#astryx-app-shell-main" data-testid="skip-to-content">Skip to content</a>
 <div data-height="fill">
 <div>
-<div role="banner" data-variant="surface">
+<div role="banner" data-variant="wash">
 <div>
 <div>
 <nav role="navigation" aria-label="Main">
@@ -86,8 +86,8 @@ exports[`SCR-01 as the server sends it: the light page a markup baseline of the 
 <div>
 <div>
 <div>
-<h1>Vote in secret.<br/>Count at midnight.</h1>
-<p>Every launch gets one day. Nobody sees how it is doing until the day ends, not even its maker.</p>
+<h1>Launch your product.<br/>Every vote matters.</h1>
+<p>Get a whole day on the front page. People vote for what they like, and the winners are shown when the day ends.</p>
 <div>
 <a data-variant="primary" data-size="lg" data-elevation="none" data-astryx-pressable="" href="/submit">
 <span>
@@ -104,7 +104,7 @@ exports[`SCR-01 as the server sends it: the light page a markup baseline of the 
 </span>
 </a>
 </div>
-<p>Votes open at <b>24:00 PT</b>
+<p>Results open at <b>24:00 PT</b>
 </p>
 </div>
 <div aria-hidden="true">
@@ -132,8 +132,8 @@ exports[`SCR-01 as the server sends it: the light page a markup baseline of the 
 <div data-direction="vertical" data-gap="2">
 <div data-direction="horizontal" data-gap="3" data-wrap="wrap">
 <h2>Today&#x27;s launches</h2>
-<span data-variant="neutral" title="Sealed">
-<span dir="ltr">Sealed</span>
+<span data-variant="success" title="Voting is open">
+<span dir="ltr">Voting is open</span>
 </span>
 </div>
 <p>Dec 10, 2026, Pacific Time.<!-- --> The order is shuffled for you and stays the same all day.</p>
@@ -179,7 +179,7 @@ exports[`SCR-01 as the server sends it: the light page a markup baseline of the 
 </div>
 </div>
 <div data-direction="vertical" data-gap="5">
-<h2>How ranking works</h2>
+<h2>Why your vote matters</h2>
 <div>
 <div>
 <svg viewBox="0 0 340 190" aria-hidden="true">
@@ -194,8 +194,8 @@ exports[`SCR-01 as the server sends it: the light page a markup baseline of the 
 <path d="M159.2 113l7 7.699999999999999 13.299999999999999-16.099999999999998" fill="none" stroke="#FFFFFF" stroke-width="4.8999999999999995" stroke-linecap="round" stroke-linejoin="round">
 </path>
 </svg>
-<h3>Sealed all day.</h3>
-<p>Nobody sees counts or ranks until the day ends, makers included.</p>
+<h3>Hidden while it runs.</h3>
+<p>Counts and ranks stay hidden until the day ends, makers included, so nobody wins by being ahead early.</p>
 </div>
 <div>
 <svg viewBox="0 0 340 190" aria-hidden="true">

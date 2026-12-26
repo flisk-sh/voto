@@ -56,7 +56,7 @@ export function Page({ me, banner, current, hero, children }: PageProps) {
   );
   return (
     <AppShell
-      variant="surface"
+      variant="wash"
       topNav={
         <TopNav
           label="Main"

@@ -3,6 +3,7 @@
 // Free plan: 50 subrequests per invocation (D1 queries, Cache API calls, outside fetches, Durable Object calls).
 import { beforeEach, describe, expect, test } from "bun:test";
 import { seedUrl, starsUrl } from "../../src/adapters/ranker/client";
+import { CATALOG } from "../../src/data/catalog";
 import { addDays, dayEndsAt, liveAt } from "../../src/domain/launch/calendar";
 import { runTick } from "../../src/jobs/dispatcher";
 import { createWorld, liveLaunch, type World } from "../support/world";
@@ -73,7 +74,7 @@ describe("the cron tick at realistic sizes stays inside the per-invocation quota
     expect((await w.repos.launches.getDay(DAY))!.state).toBe("live");
     expect((await w.repos.launches.getDay(DAY))!.stars_frozen_at).not.toBeNull();
     expect(w.d1.raw.query("select count(*) n from launch where day = ? and stars_frozen is not null").get(DAY)).toEqual({ n: 10 } as any);
-    expect(w.d1.raw.query("select count(*) n from listing where origin = 'seed'").get()).toEqual({ n: 20 } as any);
+    expect(w.d1.raw.query("select count(*) n from listing where origin = 'seed'").get()).toEqual({ n: 20 + CATALOG.length } as any); // Ranker's batch and Voto's own list (ADR-0016)
     expect((await w.repos.jobs.get("seed", "seed"))!.state).toBe("done");
     // 70 days of weeks and months got their awards
     expect((w.d1.raw.query("select count(*) n from award where period_kind = 'week'").get() as any).n).toBeGreaterThanOrEqual(30);

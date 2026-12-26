@@ -14,6 +14,8 @@ People sign in through [login.flisk.si](https://login.flisk.si), which uses GitH
 
 ## The partner card
 
+Under the day's launches, "Products to discover" shows real products that Voto listed itself ([ADR 0016](docs/features/voto/adr/0016-list-real-products-under-the-board.md)). They have not launched here and take no votes until their owner claims them.
+
 Under today's board there is one card from the free exchange [ads.flisk.si](https://ads.flisk.si): a partner's, or ours when there is none ([ADR 0015](docs/features/voto/adr/0015-show-one-partner-card-under-the-board.md)). It is not a launch, nobody pays for it, and it has no part in votes or ranks.
 
 ## Privacy

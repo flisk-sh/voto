@@ -4,9 +4,11 @@
 import { data, redirect } from "react-router";
 import { choosePartner, type PartnerCard } from "../adapters/ads/client";
 import { CLAIM_TTL_MS } from "../api/claims";
+import { dailyOrderKey } from "../api/results";
 import { addDays, ptDay } from "../domain/launch/calendar";
 import { isSharedHost } from "../domain/launch/product-key";
 import { canMoveDay } from "../domain/launch/rules";
+import type { ListedProduct } from "./components/listed";
 import { api, type LoaderArgs, loadMe } from "./context";
 import { emptyForm, type FieldsIn, formFromFields, isPastedLink } from "./lib/listing-form";
 import { type BadgeLoaderData, embedCode } from "./routes/badge";
@@ -27,8 +29,24 @@ import type { SubmitLinkLoaderData } from "./routes/submitLink";
 
 /** SCR-01. The same page for everybody, signed in or not (ADR-0004): the person's own votes come from the browser. */
 export async function boardLoader({ context }: LoaderArgs): Promise<BoardLoaderData> {
-  const [board, partner] = await Promise.all([api<BoardData>(context, "GET", "/api/v1/days/today/board"), boardPartner(context.deps)]);
-  return { me: null, board: board.status === 200 ? board.body : null, voted: [], now: context.deps.now(), partner };
+  const [board, partner, listed] = await Promise.all([api<BoardData>(context, "GET", "/api/v1/days/today/board"), boardPartner(context.deps), listedProducts(context.deps)]);
+  return { me: null, board: board.status === 200 ? board.body : null, voted: [], now: context.deps.now(), partner, listed };
+}
+
+/** How many listed products the board shows, and how many of the newest take turns. */
+const LISTED_SHOWN = 12;
+const LISTED_POOL = 200;
+
+/** Products Voto listed itself (ADR-0016): another set each day, the same for everybody. */
+async function listedProducts(deps: LoaderArgs["context"]["deps"]): Promise<ListedProduct[]> {
+  try {
+    const day = ptDay(deps.now());
+    const all = await deps.repos.listings.listUnclaimed(LISTED_POOL);
+    return all.sort((a, b) => dailyOrderKey(day, a.id) - dailyOrderKey(day, b.id)).slice(0, LISTED_SHOWN)
+      .map((l) => ({ id: l.id, name: l.name, tagline: l.tagline, category: l.category, logo_url: l.logo_url, from_flisk: l.product_key.endsWith(".flisk.si") }));
+  } catch {
+    return []; // the board never fails because of this list
+  }
 }
 
 /** The one partner card under the board (ADR-0015). The day's products are read only when there is a partner to compare them with. */
@@ -129,11 +147,16 @@ export async function submitFormLoader({ request, context }: LoaderArgs): Promis
   if (listingId) {
     const res = await api<ListingData>(context, "GET", `/api/v1/listings/${listingId}`);
     if (res.status !== 200 || res.body.maker_id !== me.account.id) throw new Response("Not found", { status: 404 });
-    const launch = (await context.deps.repos.launches.getByListing(listingId)).find((l) => l.state !== "rejected" && l.state !== "pulled") ?? null;
+    const launches = await context.deps.repos.launches.getByListing(listingId);
+    const launch = launches.find((l) => l.state !== "rejected" && l.state !== "pulled") ?? null;
+    const priceOnly = q.get("price") === "1";
+    const canLaunch = !launches.length && !priceOnly; // claimed and never launched: this form gives it its first launch day
+    const values = formFromFields(res.body as unknown as FieldsIn, launch?.day ?? "");
+    if (canLaunch && values.pricing_model === "quote") values.pricing_model = ""; // nobody checked the price: the Maker picks it
     const live = launch?.state === "live";
     return {
-      ...base, values: formFromFields(res.body as unknown as FieldsIn, launch?.day ?? ""),
-      edit: { listingId, launchId: launch?.id ?? null, live, dayLocked: !launch || !canMoveDay(now, { day: launch.day, state: launch.state as any }, (await context.deps.repos.launches.getDay(launch.day))?.state), priceOnly: q.get("price") === "1" },
+      ...base, values,
+      edit: { listingId, launchId: launch?.id ?? null, live, canLaunch, dayLocked: launch ? !canMoveDay(now, { day: launch.day, state: launch.state as any }, (await context.deps.repos.launches.getDay(launch.day))?.state) : !canLaunch, priceOnly },
     };
   }
   const link = q.get("link");

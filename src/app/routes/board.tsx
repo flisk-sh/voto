@@ -4,6 +4,7 @@ import { useLoaderData } from "react-router";
 import type { PartnerCard } from "../../adapters/ads/client";
 import { addDays } from "../../domain/launch/calendar";
 import { type LaunchCardData, LaunchRow } from "../components/launch-row";
+import { Listed, type ListedProduct } from "../components/listed";
 import { Page } from "../components/page";
 import { Partner } from "../components/partner";
 import { VoteButton, type VoteState } from "../components/vote-button";
@@ -15,7 +16,7 @@ import { castVote, takeBackVote, type VoteOutcome } from "../lib/vote-client";
 import { applyVoteAnswer } from "../lib/vote-state";
 
 export interface BoardData { day: string; sealed: boolean; vote_lock_at: string; next_day_starts_at: string; launches: LaunchCardData[] }
-export interface BoardLoaderData { me: Me | null; board: BoardData | null; voted: string[]; now: number; partner?: PartnerCard | null }
+export interface BoardLoaderData { me: Me | null; board: BoardData | null; voted: string[]; now: number; partner?: PartnerCard | null; listed?: ListedProduct[] }
 
 export type BoardState = "default" | "loading" | "empty" | "error";
 
@@ -40,6 +41,8 @@ export interface BoardViewProps {
   deferRows?: boolean;
   /** One card from the exchange, under the board and never in it (ADR-0015). */
   partner?: PartnerCard | null;
+  /** Products Voto listed itself, under the launches and never among them (ADR-0016). */
+  listed?: ListedProduct[];
 }
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -105,6 +108,7 @@ export function BoardView(v: BoardViewProps) {
                 {yesterday ? <Link href={yesterday}>See yesterday's results</Link> : null}
               </VStack>
             </Grid>
+            {v.listed?.length ? <Listed products={v.listed} deferRows={v.deferRows} /> : null}
             {v.partner ? <Partner card={v.partner} /> : null}
           </VStack>
         }
@@ -255,6 +259,7 @@ export default function BoardRoute() {
       launches={launches}
       deferRows={!ready}
       partner={data.partner}
+      listed={data.listed}
       voteError={error}
       onVote={async (id) => apply(id, await castVote(id), true)}
       onTakeBack={async (id) => apply(id, await takeBackVote(id), false)}

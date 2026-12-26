@@ -1,0 +1,79 @@
+// The products Voto lists itself, under the launches (ADR-0016), on the page a visitor gets.
+import { afterEach, beforeEach, describe, expect, setSystemTime, test } from "bun:test";
+import { CATEGORIES, PLATFORMS } from "../../src/app/lib/listing-form";
+import { CATALOG } from "../../src/data/catalog";
+import { productKey } from "../../src/domain/launch/product-key";
+import { runTick } from "../../src/jobs/dispatcher";
+import { type DomPage, openPage } from "../support/dom";
+import { page } from "../support/render";
+import { createWorld, liveLaunch, type World } from "../support/world";
+
+let w: World;
+let dom: DomPage | null = null;
+beforeEach(() => { w = createWorld(); setSystemTime(new Date(w.clock.now)); });
+afterEach(() => { dom?.close(); dom = null; setSystemTime(); });
+const section = (h: string) => /<section aria-labelledby="listed-products"[\s\S]*?<\/section>/.exec(h)?.[0] ?? "";
+const linked = (h: string) => [...section(h).matchAll(/\/listings\/([0-9a-f-]{36})/g)].map((m) => m[1]!);
+const fill = async () => { for (let i = 0; i < 4; i++) { await runTick(w.deps); w.clock.now += 300_000; } };
+
+describe("the catalog", () => {
+  test("every product has its own website, a name and a tagline that fit, and appears once", () => {
+    const keys = CATALOG.map((c) => productKey(c.website_url, null));
+    expect(new Set(keys).size).toBe(CATALOG.length);
+    for (const c of CATALOG) {
+      expect(c.website_url).toStartWith("https://");
+      expect(CATEGORIES).toContain(c.category); // the form of a Maker who claims it offers these
+      for (const p of c.platforms) expect(PLATFORMS).toContain(p);
+      expect(c.name.length).toBeLessThanOrEqual(60);
+      expect(c.tagline.length).toBeLessThanOrEqual(70);
+    }
+  });
+  test("ticks save all of it as unclaimed listings, once, and make no launch", async () => {
+    await fill();
+    const n = () => (w.d1.raw.query("select count(*) n from listing where origin = 'seed' and maker_id is null").get() as { n: number }).n;
+    expect(n()).toBe(CATALOG.length);
+    await fill();
+    expect(n()).toBe(CATALOG.length);
+    expect(w.d1.raw.query("select count(*) n from launch").get()).toEqual({ n: 0 } as never);
+  });
+});
+
+describe("listed products on the board", () => {
+  test("12 of them show on a day without launches, the same for everybody and others the next day", async () => {
+    await fill();
+    const today = linked((await page(w, "/")).html);
+    expect(new Set(today).size).toBe(12);
+    expect(linked((await page(w, "/")).html)).toEqual(today);
+    w.clock.now += 86_400_000;
+    expect(linked((await page(w, "/")).html)).not.toEqual(today);
+  });
+  test("after the takeover the rows are cards that say they did not launch, with no vote button, count or rank", async () => {
+    await liveLaunch(w);
+    await fill();
+    dom = await openPage(w, "/");
+    await dom.settle();
+    expect(dom.errors).toEqual([]);
+    const box = dom.doc.querySelector('section[aria-labelledby="listed-products"]')!;
+    expect(box.querySelectorAll("h3")).toHaveLength(12);
+    expect(box.querySelectorAll("button")).toHaveLength(0);
+    expect(box.textContent).toContain("have not launched here");
+    expect(box.textContent).toContain("From Flisk");
+    expect(box.textContent).not.toMatch(/\brank\b|#\d|\d+ votes?\b/i);
+  });
+  test("a claimed product leaves the list; with none left, or when it cannot be read, the board is whole without it", async () => {
+    await fill();
+    const m = await w.signIn();
+    w.d1.raw.run("update listing set maker_id = ?", [m.account.id]);
+    expect(section((await page(w, "/")).html)).toBe("");
+    w.deps.repos.listings.listUnclaimed = async () => { throw new Error("D1 is down"); };
+    w.clock.now += 86_400_000;
+    const p = await page(w, "/");
+    expect(p.status).toBe(200);
+    expect(p.text).toContain("Today's launches");
+  });
+  test("a price nobody checked is not shown as a price on request", async () => {
+    await fill();
+    const l = (await w.repos.listings.getByProductKey("zed.dev"))!;
+    expect((await page(w, `/listings/${l.id}`)).text).toContain("Not checked yet");
+  });
+});

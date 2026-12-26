@@ -54,3 +54,7 @@ Voto needs weekly price checks, a Ranker stars freeze, award issuing, hourly men
 ## Amendment 2026-11-29 (the cron slot)
 
 The free plan allows 5 cron triggers per account and the account has used them all (Cloudflare error 10072 at the first deploy). The dispatcher is unchanged; what starts it changed. `POST /internal/tick`, guarded by the `TICK_TOKEN` bearer secret and called every 5 minutes by a scheduled GitHub Actions workflow, runs the same function as `scheduled`. The cron trigger comes back whenever a slot is free. Late or skipped GitHub runs only delay jobs, because the tick resumes across runs. See docs/runbook.md, "The tick".
+
+## Amendment 2026-12-26 (the clock)
+
+GitHub skipped most scheduled runs, so the tick now runs from a Durable Object alarm, and the workflow only starts it. See ADR-0017.

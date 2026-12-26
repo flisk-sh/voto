@@ -63,6 +63,20 @@ describe("POST /internal/tick starts the same tick from an outside scheduler", (
     expect((await worker.fetch(new Request("https://voto.test/internal/tick", { headers: { authorization: `Bearer ${TOKEN}` } }), withToken)).status).toBe(404);
     expect((await worker.fetch(tickReq({ headers: { authorization: "Bearer short" } }), { ...e, TICK_TOKEN: "short" })).status).toBe(404);
   });
+  test("when Cloudflare refuses the clock, the tick still runs here and the answer says why", async () => {
+    const { e } = await env();
+    const realError = console.error;
+    console.error = () => {};
+    try {
+      const TICKER = { idFromName: (n: string) => n, get: () => ({ fetch: async () => { throw new Error("Exceeded allowed rows"); } }) };
+      const res = await worker.fetch(tickReq({ headers: { authorization: `Bearer ${TOKEN}` } }), { ...e, TICK_TOKEN: TOKEN, TICKER });
+      const body = (await res.json()) as { failed: number; clock_error: string };
+      expect(typeof body.failed).toBe("number"); // the tick's own report
+      expect(body.clock_error).toBe("Exceeded allowed rows");
+    } finally {
+      console.error = realError;
+    }
+  });
   test("the right token runs the tick and reports the counts", async () => {
     const { e } = await env();
     const realError = console.error;

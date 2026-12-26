@@ -1,6 +1,6 @@
 # Starts Voto's 5-minute tick. Cloudflare's free plan allows 5 cron triggers per account and they are used up, so this scheduled
-# workflow calls POST /internal/tick instead (docs/runbook.md, "The tick"). GitHub can delay a scheduled run by several minutes or skip one;
-# the tick is built to resume, so a late or missed run only delays reveal and housekeeping by that much.
+# workflow calls POST /internal/tick, which runs a tick and starts Voto's own 5-minute clock (ADR-0017; docs/runbook.md, "The tick").
+# GitHub skips most scheduled runs; one a day is enough to keep the clock going.
 # Needs the repository secret VOTO_TICK_TOKEN (the same value as the Worker secret TICK_TOKEN).
 name: tick
 on:

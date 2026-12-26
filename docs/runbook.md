@@ -1,6 +1,6 @@
 # Voto runbook (operator)
 
-Voto runs on the **Cloudflare free plan only**: one Worker, one D1 database, one Durable Object class with SQLite storage, and a 5-minute tick that a scheduled GitHub Actions workflow starts (see "The tick"). Nothing here needs, and nothing may add, a paid service. Never put a real secret in this repository.
+Voto runs on the **Cloudflare free plan only**: one Worker, one D1 database, two Durable Object classes with SQLite storage (the votes and the clock), and a 5-minute tick (see "The tick"). Nothing here needs, and nothing may add, a paid service. Never put a real secret in this repository.
 
 ## What runs where
 
@@ -9,14 +9,15 @@ Voto runs on the **Cloudflare free plan only**: one Worker, one D1 database, one
 | Worker `voto` | pages, the JSON API and the badge image |
 | D1 `flisk-inference` (shared) | listings, launches, results, notices, cases, job rows |
 | Durable Object `DayVotes` | one per Pacific Time day; holds that day's votes and scores them at the end of the day |
-| Tick every 5 minutes (`POST /internal/tick`, started by `.github/workflows/tick.yml`) | one dispatcher; every 5 minutes it runs the day jobs, reveal hand-off, awards, the seed, the seal probe, badge re-checks, price checks and mentions, then housekeeping |
+| Durable Object `Ticker`: the tick every 5 minutes (started by `POST /internal/tick` from `.github/workflows/tick.yml`) | one dispatcher; every 5 minutes it runs the day jobs, reveal hand-off, awards, the seed, the seal probe, badge re-checks, price checks and mentions, then housekeeping |
 
 ## The tick
 
-The free plan allows 5 cron triggers per account and this account has used them all (Cloudflare error 10072 on 2026-11-29), so Voto has **no cron trigger**. `.github/workflows/tick.yml` calls `POST https://voto.flisk.si/internal/tick` every 5 minutes with `Authorization: Bearer <TICK_TOKEN>`. The endpoint runs exactly the work the cron would (`scheduled` and the endpoint share one function). A wrong or missing token, or any method but POST, gets a plain 404; with no `TICK_TOKEN` set the path does not exist.
+The free plan allows 5 cron triggers per account and this account has used them all (Cloudflare error 10072 on 2026-11-29), so Voto has **no cron trigger**. The Durable Object `Ticker` is the clock: its alarm runs the tick every 5 minutes (ADR-0017). `.github/workflows/tick.yml` calls `POST https://voto.flisk.si/internal/tick` to start it, with `Authorization: Bearer <TICK_TOKEN>`. The endpoint runs exactly the work the cron would (`scheduled` and the endpoint share one function). A wrong or missing token, or any method but POST, gets a plain 404; with no `TICK_TOKEN` set the path does not exist.
 
 - Setup: choose a random token of at least 32 characters, set it as the Worker secret `TICK_TOKEN` (`wrangler secret put TICK_TOKEN`) and as the GitHub repository secret `VOTO_TICK_TOKEN` (repository Settings, Secrets and variables, Actions). Both must be the same value.
-- GitHub may start a scheduled run several minutes late or skip one (more often at the top of the hour). The tick resumes where it stopped, so a late run only delays the reveal and housekeeping by that much. The reveal alert ("reveal for DAY not finished", 15 minutes after midnight PT) is the signal that ticks are not arriving.
+- GitHub skips most of the workflow's scheduled runs. That is fine while the clock runs: one run in a day is enough to start it again. After a deploy that adds or repairs the clock, start the workflow once by hand.
+- The answer of a tick is in the workflow's log. `clock_error` means Cloudflare refused the clock and the tick ran without it. "Exceeded allowed rows read or written in Durable Objects free tier" means the whole account used up its daily allowance: votes are refused too, until 00:00 UTC. Look in Cloudflare, Workers & Pages, Durable Objects, for the app that uses it up.
 - GitHub turns off scheduled workflows in a repository after 60 days with no commits. Push a commit, or run the workflow by hand (`workflow_dispatch`), to wake it.
 - If a Cloudflare cron slot is ever free, put `[triggers] crons = ["*/5 * * * *"]` back in `wrangler.toml`; the Worker handles both.
 

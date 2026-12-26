@@ -197,7 +197,7 @@ export const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
       <>
         <P>You cannot see how you are doing, and neither can anyone else. So do not wait for numbers. Follow a plan.</P>
         <H3>When you wake up</H3>
-        <P>You do not have to be awake at 00:01 Pacific. Voto puts your launch live without you. Open your listing, check that the vote button is there, and click every link once.</P>
+        <P>You do not have to be awake at 00:01 Pacific. Voto puts your launch live without you. Sometimes it starts late, so open your listing before you share it. When the vote button is there, you are live. Then click every link once.</P>
         <H3>Your first message</H3>
         <P>Post where people know you: your social account, your community, your mailing list. Say what you made and why. Link to your listing, not to the front page, because each person sees the front page in a different order.</P>
         <Message title="A message for the day" text={"[Product] is live on Voto today.\n\nI made it because [the problem you had].\nIt [what it does]. It costs [price].\n\nI would love to know what is missing. I am here all day:\n[your listing link]"} />
@@ -248,7 +248,7 @@ export const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
     title: "The reveal, and how to read it",
     body: (
       <>
-        <P>Soon after midnight Pacific, the day opens. Everyone can see each product's rank and score. Vote counts stay private.</P>
+        <P>After midnight Pacific, the day opens. This can take a while, so look again later if the results are not there yet. Then everyone can see each product's rank and score. Vote counts stay private.</P>
         <P>You see more. Open <A href="/me/launches">My launches</A> and press Results: it shows how many votes you received and how many votes' worth did not count, in three groups.</P>
         <Facts label="Votes that did not count" heads={{ id: "Group", what: "What it means", todo: "What to do" }} rows={RESULT_LINES} />
         <P>A score lower than your number of votes is normal. It does not mean that you did something wrong. It means that some of your voters are new here.</P>

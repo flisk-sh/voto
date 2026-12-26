@@ -32,7 +32,7 @@ export const BRAND_CSS = [
   `.voto-hero::before{content:"";position:absolute;z-index:-1;inset:0;background:repeating-conic-gradient(from 3deg at 74% 88%,${BRAND.ray} 0 9deg,transparent 9deg 18deg)}`,
   ".voto-hero-grid{display:grid;grid-template-columns:minmax(0,1fr) 480px;gap:32px;min-height:440px}",
   ".voto-hero-text{align-self:center;padding-block:48px;display:flex;flex-direction:column;align-items:flex-start;gap:20px}",
-  `${own(".voto-title")}{margin:0;font-size:62px;line-height:1;font-weight:600;letter-spacing:-.04em;text-wrap:balance}`,
+  `${own(".voto-title")}{margin:0;font-size:min(62px,4.7vw);line-height:1;font-weight:600;letter-spacing:-.04em;text-wrap:balance}`,
   ".voto-lead{margin:0;font-size:20px;line-height:1.45;max-width:30em;text-wrap:pretty}",
   ".voto-hero-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}",
   ".voto-clock{margin:0;font-size:16px;line-height:1.4}",
@@ -83,9 +83,9 @@ export const BRAND_CSS = [
   ...TINTS.map(tile),
   // on a white tile the letters need no second box
   ".voto-cover .voto-tile[data-tint],.voto-product-logo .voto-tile[data-tint]{--color-neutral:transparent}",
-  "@media (max-width:1023px){.voto-hero-grid{grid-template-columns:minmax(0,1fr) 380px}.voto-box{width:480px;transform:scale(.78);transform-origin:bottom right;justify-self:end}.voto-title:not(#\\#):not(#\\#):not(#\\#):not(#\\#):not(#\\#):not(#\\#){font-size:40px}.voto-grid,.voto-rows{grid-template-columns:repeat(2,minmax(0,1fr))}}",
+  "@media (max-width:1023px){.voto-hero-grid{grid-template-columns:minmax(0,1fr) 380px}.voto-box{width:480px;transform:scale(.78);transform-origin:bottom right;justify-self:end}.voto-title:not(#\\#):not(#\\#):not(#\\#):not(#\\#):not(#\\#):not(#\\#){font-size:min(40px,4.2vw)}.voto-grid,.voto-rows{grid-template-columns:repeat(2,minmax(0,1fr))}}",
   // on a phone a launch is a row, so ten of them stay quick to read
-  "@media (max-width:767px){.voto-hero::before{background-image:repeating-conic-gradient(from 3deg at 50% 84%,#FFD36B 0 9deg,transparent 9deg 18deg)}.voto-wide{display:none!important}.voto-hero-grid{grid-template-columns:minmax(0,1fr);gap:0;min-height:0}.voto-hero-text{padding-block:32px 8px;gap:16px}.voto-title:not(#\\#):not(#\\#):not(#\\#):not(#\\#):not(#\\#):not(#\\#){font-size:38px}.voto-lead{font-size:18px}" +
+  "@media (max-width:767px){.voto-hero::before{background-image:repeating-conic-gradient(from 3deg at 50% 84%,#FFD36B 0 9deg,transparent 9deg 18deg)}.voto-wide{display:none!important}.voto-hero-grid{grid-template-columns:minmax(0,1fr);gap:0;min-height:0}.voto-hero-text{padding-block:32px 8px;gap:16px}.voto-title:not(#\\#):not(#\\#):not(#\\#):not(#\\#):not(#\\#):not(#\\#){font-size:min(44px,9.1vw)}.voto-lead{font-size:18px}" +
     ".voto-page{gap:56px}.voto-box{height:400px;width:480px;margin:-140px 0 0;left:50%;transform:translateX(-50%) scale(.65);transform-origin:bottom center;justify-self:start}" +
     ".voto-h2:not(#\\#):not(#\\#):not(#\\#):not(#\\#):not(#\\#):not(#\\#){font-size:28px}.voto-grid,.voto-rows,.voto-facts{grid-template-columns:minmax(0,1fr)}.voto-grid{gap:24px}.voto-facts{gap:32px}" +
     ".voto-launch{grid-template-columns:72px minmax(0,1fr);grid-template-rows:auto}.voto-cover{height:72px;border-radius:18px}.voto-cover>span{width:52px;height:52px;border-radius:13px;box-shadow:none}.voto-cover>span>span{zoom:.5}.voto-open{height:72px;border-radius:18px}.voto-empty{padding:24px}" +

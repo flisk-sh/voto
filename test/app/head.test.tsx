@@ -29,6 +29,14 @@ describe("per-route head tags", () => {
     expect(title(missing.html)).toBe("Page not found | Voto");
     expect(new Set([title(board), title(listing), title(missing.html)]).size).toBe(3);
   });
+  test("a page names its own address for search engines, without the query, and a page kept out of search names none", async () => {
+    const l = await liveLaunch(w);
+    const canonical = async (path: string) => tag((await page(w, path)).html, /<link rel="canonical" href="([^"]*)">/);
+    expect(await canonical("/?ref=x")).toBe("https://voto.test/");
+    expect(await canonical(`/listings/${l.listingId}`)).toBe(`https://voto.test/listings/${l.listingId}`);
+    expect(await canonical("/sign-in")).toBeUndefined();
+    expect(await canonical("/nope")).toBeUndefined();
+  });
   test("a page never copies the query string into a tag, and pages of one person are kept out of search", async () => {
     const m = await w.signIn();
     const p = await page(w, "/me/launches?token=tok9f3a", m.cookie);

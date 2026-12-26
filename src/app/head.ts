@@ -37,7 +37,7 @@ export function headTags(h: Head, url: string): string {
     `<link rel="icon" href="/icon.svg" type="image/svg+xml">`,
     `<link rel="icon" href="/favicon.ico" sizes="48x48">`,
     `<link rel="apple-touch-icon" href="/apple-touch-icon.png">`,
-    h.noindex ? `<meta name="robots" content="noindex">` : "",
+    h.noindex ? `<meta name="robots" content="noindex">` : `<link rel="canonical" href="${esc(url)}">`,
     `<meta property="og:site_name" content="${SITE}">`,
     `<meta property="og:type" content="website">`,
     `<meta property="og:title" content="${esc(h.title)}">`,

@@ -10,6 +10,8 @@ export interface PageProps {
   banner?: ReactNode;
   /** The link of the page being shown, marked as selected in the top navigation. */
   current?: string;
+  /** A band across the full width of the page, above the page column (the board, a product's page). */
+  hero?: ReactNode;
   children?: ReactNode;
 }
 
@@ -30,7 +32,7 @@ export async function signOut(go: (to: string) => void = (to) => window.location
 }
 
 /** The page frame of every screen, Astryx only: TopNav on desktop, the mobile menu below 640 px (design-system, Platform posture). */
-export function Page({ me, banner, current, children }: PageProps) {
+export function Page({ me, banner, current, hero, children }: PageProps) {
   const phone = useContext(DeviceHint);
   const links = navLinks(me);
   const who = me ? (
@@ -54,7 +56,7 @@ export function Page({ me, banner, current, children }: PageProps) {
   );
   return (
     <AppShell
-      variant="wash"
+      variant="surface"
       topNav={
         <TopNav
           label="Main"
@@ -88,6 +90,7 @@ export function Page({ me, banner, current, children }: PageProps) {
       }}
     >
       <main>
+        {hero}
         {/* The page inset: Layout's own padding does not apply to a plain content node, so the space around every page lives here. */}
         <VStack gap={5} paddingBlockStart={8} paddingBlockEnd={10} paddingInline={6}>
           {banner ? <Layout contentWidth={1120} content={banner} /> : null}

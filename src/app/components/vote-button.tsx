@@ -11,6 +11,8 @@ export interface VoteButtonProps {
   /** Casts the vote. Resolves when the server has answered. */
   onVote?: () => void | Promise<void>;
   onTakeBack?: () => void | Promise<void>;
+  /** Large beside the large buttons of a product's page. */
+  size?: "md" | "lg";
   /** Start with the take-back confirmation open (tests). */
   confirmOpen?: boolean;
 }
@@ -19,15 +21,16 @@ export interface VoteButtonProps {
  * The only vote state a person ever sees: Vote or Sealed (never a count). Off = Vote, on = Sealed with a padlock,
  * disabled = locked after 22:00 PT. A signed-out visitor goes to sign-in. Taking a vote back asks first.
  */
-export function VoteButton({ state, signInHref, onVote, onTakeBack, confirmOpen = false }: VoteButtonProps) {
+export function VoteButton({ state, signInHref, onVote, onTakeBack, size = "md", confirmOpen = false }: VoteButtonProps) {
   const [confirming, setConfirming] = useState(confirmOpen);
   const announce = useAnnounce();
-  if (state === "signed_out") return <Button label="Vote" href={signInHref} variant="primary" />;
+  if (state === "signed_out") return <Button label="Vote" href={signInHref} variant="primary" size={size} />;
   const voted = state === "voted";
   const toggle = (
     <ToggleButton
       label={voted ? "Sealed" : "Vote"}
       icon={voted ? <LockIcon /> : undefined}
+      size={size}
       isPressed={voted}
       isDisabled={state === "locked"}
       onPressedChange={(next) => {

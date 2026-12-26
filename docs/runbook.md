@@ -78,8 +78,8 @@ All alerts go to `OWNER_EMAIL`, once per alert (a second tick does not repeat it
 
 | Alert | Meaning | First response |
 |---|---|---|
-| "reveal for DAY not finished" | 15 minutes after 24:00 PT the day is still unscored. The board stays sealed. | Check `TRUST_RULES` is set. The next ticks re-arm the reveal on their own after 30 minutes. If it keeps failing, read the Worker logs for the alarm. |
-| "reveal for DAY gave up" | 12 ticks failed. The board stays sealed. | Fix the cause (usually `TRUST_RULES` or D1), then re-arm: see "Re-arm a reveal". |
+| "reveal for DAY not finished" | 15 minutes after 24:00 PT the day is still unscored. The board stays sealed. | Read the reason in the mail. The answer of each tick (the log of the `tick` workflow) lists it too, under `sealed_late`. From 5 minutes after the end each tick asks the day to score itself again. |
+| "reveal for DAY keeps failing" | 12 tries failed. The board stays sealed. | Fix the cause named in the mail (`TRUST_RULES`, D1). Nothing else to do: the day is tried again every hour and opens by itself. |
 | "the seal probe did not finish for DAY" | The probe did not look at every surface before the vote lock (a slow tick, failed fetches or a missed cron). | Run `bun scripts/seal-probe.ts https://voto.flisk.si` by hand. If it exits 0 nothing leaks; then look at why the ticks did not finish (`job_run` rows `seal_probe`, the cron log). |
 | "the sealed day DAY leaks a tally" | The daily seal probe found a count, a rank or a score on a public surface. | Stop. Treat as an incident: find the surface named in the mail; if it is a stored page, drop it (see "Drop a stored page"); if it is code, roll back to the previous version. Do not wait for the day to end. |
 | "Voto: seeding stopped" | Ranker's seed endpoint failed 3 times. | See "Seed import stuck". |
@@ -110,7 +110,7 @@ CPU: the board is one stored page for everybody, kept 60 seconds per data center
 
 ## Re-arm a reveal
 
-A reveal that did not run is re-armed by the tick itself 30 minutes after 24:00 PT. To force it by hand after fixing the cause, delete the day's `reveal_handoff` job row (`job_run`, job `reveal_handoff`, key = the day) in D1; the next tick starts the hand-off again and re-arms the Durable Object alarm. A day that was already scored is not scored twice.
+The tick does this itself: from 5 minutes after 24:00 PT it asks the day to score itself, on every tick for 12 tries and then every hour, and it never gives a day up. To force a try after fixing the cause, delete the day's `reveal_handoff` job row (`job_run`, job `reveal_handoff`, key = the day) in D1 and start a tick. A day that was already scored is not scored twice.
 
 ## Correct a day (a Moderator, within 3 days)
 

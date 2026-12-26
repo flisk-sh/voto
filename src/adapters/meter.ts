@@ -29,18 +29,19 @@ export function counted<A extends unknown[], R>(meter: Meter, fn: (...a: A) => R
   return (...a) => { meter.hit(); return fn(...a); };
 }
 
-/** A Durable Object namespace whose every stub call counts as a subrequest of the invocation that makes it. */
-export function meteredNamespace<T extends { get(id: never): { fetch(r: Request): Promise<Response> } }>(ns: T, meter: Meter): T {
-  if (!ns) return ns; // a test environment without the binding
-  return new Proxy(ns, {
-    get: (target, prop, recv) => {
-      if (prop !== "get") return Reflect.get(target, prop, recv);
-      return (id: never) => {
-        const stub = target.get(id);
-        return { ...stub, fetch: (r: Request) => { meter.hit(); return stub.fetch(r); } };
-      };
+/**
+ * A Durable Object namespace whose every stub call counts as a subrequest of the invocation that makes it. A plain object that calls the
+ * real namespace, never a Proxy of it: Workers refuses its own methods on any other `this` ("Illegal invocation"), which broke every
+ * vote and every reveal until 2026-12-26. test/support/native.ts makes the tests refuse it too.
+ */
+export function meteredNamespace<I>(ns: { idFromName(name: string): I; get(id: I): { fetch(r: Request): Promise<Response> } }, meter: Meter) {
+  return {
+    idFromName: (name: string) => ns.idFromName(name),
+    get: (id: I) => {
+      const stub = ns.get(id);
+      return { fetch: (r: Request) => { meter.hit(); return stub.fetch(r); } };
     },
-  });
+  };
 }
 
 export function meteredD1(db: D1Like, meter: Meter): D1Like {

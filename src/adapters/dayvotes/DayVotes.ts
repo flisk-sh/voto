@@ -26,6 +26,9 @@ type Op =
 /** What a correction answers: done, or the reason it was refused (a revealed day only, inside the window). */
 export type RescoreResult = { kind: "corrected" } | { kind: "refused"; code: "day.sealed" | "day.final" };
 
+/** What a late reveal answers: null when it was scored or goes on in the alarm, else the reason it failed. */
+export interface RearmResult { error: string | null }
+
 /** What the object needs from the Worker env to reveal its day: D1 and the trust-rules secret. */
 export interface RevealEnv { DB?: D1Like; TRUST_RULES?: string }
 
@@ -52,7 +55,7 @@ export class DayVotes {
   async fetch(request: Request): Promise<Response> {
     const body = (await request.json()) as Op;
     const store = this.#open(body.day);
-    let out: CastResult | TakeBackResult | string[] | Guarded<unknown> | RescoreResult;
+    let out: CastResult | TakeBackResult | string[] | Guarded<unknown> | RescoreResult | RearmResult;
     switch (body.op) {
       case "cast":
         out = store.cast(body.input);
@@ -75,9 +78,13 @@ export class DayVotes {
         out = [];
         break;
       case "rearm":
-        // The dispatcher found the day unscored after its end: ask the platform to run the alarm again now.
-        await this.state.storage.setAlarm(this.now() + 1000);
-        out = [];
+        // The dispatcher found the day unscored after its end: score it now, and say why when that fails (an alarm can only fail unseen).
+        try {
+          await this.#revealAndRearm(store, body.day);
+          out = { error: null } satisfies RearmResult;
+        } catch (e) {
+          out = { error: e instanceof Error ? e.message || e.name : String(e) } satisfies RearmResult;
+        }
         break;
       case "rescore": {
         const env = (this.env ?? {}) as RevealEnv;
@@ -101,7 +108,10 @@ export class DayVotes {
   async alarm(): Promise<void> {
     const day = this.#day ?? this.state.storage.sql.exec("select day from day_state where id = 1").toArray()[0]?.day;
     if (!day) return;
-    const store = this.#open(day);
+    await this.#revealAndRearm(this.#open(day), day);
+  }
+
+  async #revealAndRearm(store: DayVotesStore, day: string): Promise<void> {
     store.runLockAlarm();
     const env = (this.env ?? {}) as RevealEnv;
     if (env.DB) {

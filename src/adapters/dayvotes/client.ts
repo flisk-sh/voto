@@ -1,4 +1,4 @@
-import type { RescoreResult } from "./DayVotes";
+import type { RearmResult, RescoreResult } from "./DayVotes";
 import type { CastInput, CastResult, Guarded, ScoreRow, TakeBackResult } from "./day-votes";
 
 export interface DOStubLike { fetch(req: Request): Promise<Response> }
@@ -20,6 +20,6 @@ export class DayVotesClient {
   rescore(day: string, zeroed: { launch_id: string; voter_ids: string[]; reason?: "automated" | "coordinated" }[], note: string) { return this.#call<RescoreResult>(day, { op: "rescore", zeroed, note }); }
   /** Arms the day's alarm (lock, then end, then wipe) at day start, whether or not anyone has voted yet. */
   arm(day: string) { return this.#call<unknown>(day, { op: "arm" }); }
-  rearm(day: string) { return this.#call<unknown>(day, { op: "rearm" }); }
+  rearm(day: string) { return this.#call<RearmResult>(day, { op: "rearm" }); }
   scores(day: string, launchId: string) { return this.#call<Guarded<ScoreRow>>(day, { op: "scores", launch_id: launchId }); }
 }

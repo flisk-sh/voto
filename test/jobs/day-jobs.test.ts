@@ -32,13 +32,13 @@ describe("day start (AC-07, AC-10)", () => {
     expect((await jobRow("day_start", DAY))!.state).toBe("done");
   });
   test("a missed tick is repaired by the next one, and a rerun does nothing", async () => {
-    const { launchId } = await liveLaunch(w, { state: "scheduled", day: "2026-12-08" });
+    const { launchId } = await liveLaunch(w, { state: "scheduled", day: "2026-12-10" });
     await runTick(w.deps);
     expect((await w.repos.launches.get(launchId))!.state).toBe("live");
-    const before = (await jobRow("day_start", "2026-12-08"))!;
+    const before = (await jobRow("day_start", "2026-12-10"))!;
     w.clock.now += 300_000;
     await runTick(w.deps);
-    expect(await jobRow("day_start", "2026-12-08")).toEqual(before);
+    expect(await jobRow("day_start", "2026-12-10")).toEqual(before);
   });
   test("a future day is left alone", async () => {
     const { launchId } = await liveLaunch(w, { state: "scheduled", day: "2026-12-20" });
@@ -134,40 +134,48 @@ describe("reveal hand-off", () => {
     await w.objs.get(l.day)!.alarm();
     expect((await w.repos.launches.getDay(l.day))!.state).toBe("revealed"); // on the alarm, not 30 minutes later by the re-arm
   });
-  test("a day not scored 15 minutes after 24:00 PT: one owner email, the alarm re-armed from 30 minutes, dead after 12 ticks with an email", async () => {
+  test("a day that cannot be scored: one late email with the reason, one more after 12 tries, then hourly tries that never stop", async () => {
     const l = await liveLaunch(w);
-    const rearmed: string[] = [];
-    (w.deps.dayVotes as any).rearm = async (d: string) => void rearmed.push(d);
+    const tried: number[] = [];
+    (w.deps.dayVotes as any).rearm = async () => { tried.push(w.clock.now); return { error: "trust rules unavailable: not set" }; };
     w.clock.now = dayEndsAt(l.day) + 60_000;
     await runTick(w.deps);
-    expect(w.mail.sent).toHaveLength(0);
-    expect(rearmed).toEqual([]);
+    expect(tried).toHaveLength(0); // the day's own alarm goes first
     w.clock.now = dayEndsAt(l.day) + 16 * 60_000;
-    await runTick(w.deps);
+    const report = await runTick(w.deps);
+    expect(tried).toHaveLength(1);
+    expect(report.sealedLate).toEqual([`${l.day}: trust rules unavailable: not set`]);
     expect(w.mail.sent.map((m) => m.kind)).toEqual(["ops_alert"]);
-    w.clock.now = dayEndsAt(l.day) + 31 * 60_000;
-    await runTick(w.deps);
-    expect(rearmed).toEqual([l.day]);
-    expect(w.mail.sent).toHaveLength(1); // the late alert is sent once
-    for (let i = 0; i < 12; i++) {
-      w.clock.now += 300_000;
-      await runTick(w.deps);
-    }
-    expect((await jobRow("reveal_handoff", l.day))!.state).toBe("dead");
+    expect(w.mail.sent[0]!.body).toContain("trust rules unavailable: not set");
+    for (let i = 0; i < 12; i++) { w.clock.now += 300_000; await runTick(w.deps); }
+    expect((await jobRow("reveal_handoff", l.day))!.state).toBe("failed");
+    expect(w.mail.sent).toHaveLength(2);
+    const before = tried.length;
+    for (let i = 0; i < 12; i++) { w.clock.now += 300_000; await runTick(w.deps); }
+    expect(tried.length - before).toBe(1); // slower now
     expect(w.mail.sent).toHaveLength(2);
     expect((await w.repos.launches.getDay(l.day))!.state).toBe("live"); // the board stays sealed: the safe failure
   });
-  test("when the alarm scores the day after a re-arm, the next tick completes the hand-off", async () => {
+  test("a day whose alarm failed is scored by the hand-off, also when no email can be sent", async () => {
     const l = await liveLaunch(w);
-    const voter = await w.signIn({}, 30);
-    await w.call("PUT", `/api/v1/launches/${l.launchId}/vote`, { cookie: voter.cookie, body: { turnstile_token: "ok" } });
+    (w.deps as any).config = { ...w.deps.config, ownerEmail: null };
     w.clock.now = dayEndsAt(l.day) + 20 * 60_000;
     await runTick(w.deps);
-    expect((await jobRow("reveal_handoff", l.day))!.state).toBe("failed");
-    await w.objs.get(l.day)!.alarm();
-    w.clock.now += 300_000;
-    await runTick(w.deps);
+    expect((await w.repos.launches.getDay(l.day))!.state).toBe("revealed");
     expect((await jobRow("reveal_handoff", l.day))!.state).toBe("done");
+  });
+  test("a day given up weeks ago opens by itself once its cause is fixed", async () => {
+    const l = await liveLaunch(w);
+    const rules = w.dayEnv.TRUST_RULES;
+    w.dayEnv.TRUST_RULES = "";
+    w.clock.now = dayEndsAt(l.day) + 22 * 86_400_000;
+    w.d1.raw.run("insert into job_run (id, job, run_key, state, attempts, last_error, created_at, updated_at) values ('old', 'reveal_handoff', ?, 'dead', 12, 'x', 1, ?)", [l.day, w.clock.now]);
+    expect((await runTick(w.deps)).sealedLate).toEqual([`${l.day}: trust rules unavailable: not set`]);
+    w.dayEnv.TRUST_RULES = rules;
+    w.clock.now += 300_000;
+    expect((await runTick(w.deps)).sealedLate).toBeUndefined();
+    expect((await w.repos.launches.getDay(l.day))!.state).not.toBe("live");
+    expect((await w.repos.launches.get(l.launchId))!.state).toBe("revealed");
   });
 });
 
@@ -343,6 +351,7 @@ describe("events", () => {
 describe("owner alerts are loud when they cannot be sent (review 29)", () => {
   test("no OWNER_EMAIL: the late-reveal alert fails the job, is not marked sent, and goes out once the address is set", async () => {
     const l = await liveLaunch(w);
+    (w.deps.dayVotes as any).rearm = async () => ({ error: "not scored" });
     (w.deps as any).config = { ...w.deps.config, ownerEmail: null };
     w.clock.now = dayEndsAt(l.day) + 16 * 60_000;
     await runTick(w.deps);

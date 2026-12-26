@@ -16,6 +16,7 @@ import { sampleRules } from "../fixtures/trust-rules.sample";
 import { testD1 } from "./d1";
 import { fakeFetcher, fakeIdentity, fakeMail } from "./fakes";
 import { LOGIN_PUBLIC_KEY } from "./login-key";
+import { native } from "./native";
 
 export const CONFIG: Config = {
   moderators: ["github:9001"], sessionSecret: "test-session-secret", loginKey: LOGIN_PUBLIC_KEY, publicOrigin: "https://voto.test", turnstileSecret: "t", turnstileSiteKey: "1x00000000000000000000AA", emailKey: "k",
@@ -42,7 +43,7 @@ export function createWorld(start = liveAt("2026-12-10") + 3600_000) {
   const alarms = new Map<string, number[]>(); // every alarm a day object was asked to set
   const dayMeter = new Meter(Number.POSITIVE_INFINITY); // what the Durable Objects spend on D1 in their own invocations (alarms, re-scores)
   const dayEnv = { DB: meteredD1(d1, dayMeter), TRUST_RULES: JSON.stringify(sampleRules) };
-  const ns = {
+  const ns = native({
     idFromName: (n: string) => n,
     get: (id: any) => {
       if (!objs.has(id)) {
@@ -51,11 +52,11 @@ export function createWorld(start = liveAt("2026-12-10") + 3600_000) {
         dayDbs.set(id, db);
         objs.set(id, new DayVotes({ storage: { sql, setAlarm: async (a) => void (alarms.get(id) ?? alarms.set(id, []).get(id)!).push(a) } }, dayEnv, () => clock.now));
       }
-      return { fetch: (req: Request) => objs.get(id)!.fetch(req) };
+      return native({ fetch: (req: Request) => objs.get(id)!.fetch(req) });
     },
-  };
+  });
   const w = {
-    clock, d1, repos, meter, dayMeter, objs, dayDbs, alarms,
+    clock, d1, repos, dayEnv, meter, dayMeter, objs, dayDbs, alarms,
     pages: {} as Record<string, string | FetchResult>,
     turnstileOk: true,
     mail: fakeMail(),

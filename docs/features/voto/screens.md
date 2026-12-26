@@ -301,6 +301,16 @@ Sources of the states: spec §5 ACs, `sad.md` §6 branches, and the error codes 
 |                                     [Send appeal]      |
 ```
 
+### SCR-15 — Launch guide
+
+`/guide`, added 2026-12-26. One long page of text for makers, from picking a day to reading the results. Open to everyone, linked
+from the top navigation and the submit page, and listed in the sitemap. It has one state and needs no script to read; only the
+"Copy" buttons of the example messages do.
+
+The running text is plain HTML styled by the theme, not one Astryx component per sentence: rendering it with `Text` and `ListItem`
+took about twice the CPU, over the 10 ms a page gets on the free plan. The rules it states are checked against the code in
+`test/app/guide.test.tsx`, so a changed rule fails a test until the guide says the same.
+
 ### EXT-01 — Maker's own website (launch badge)
 
 | State | Trigger / condition | Components | Source-ref |

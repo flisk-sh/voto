@@ -4,7 +4,7 @@ export interface CacheLike {
   put(req: Request, res: Response): Promise<void>;
   delete(req: Request): Promise<boolean>;
 }
-export type SnapshotKind = "board" | "results" | "listing" | "badge" | "page";
+export type SnapshotKind = "board" | "results" | "listing" | "badge" | "page" | "ad";
 export type SealState = "sealed" | "revealed";
 
 /**

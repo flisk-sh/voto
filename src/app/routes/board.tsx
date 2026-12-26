@@ -1,9 +1,11 @@
 import { Badge, Banner, Button, Card, Divider, EmptyState, Grid, Heading, HStack, Layout, Link, SegmentedControl, SegmentedControlItem, Skeleton, Text, Token, useToast, VStack } from "@astryxdesign/core";
 import { useEffect, useMemo, useState } from "react";
 import { useLoaderData } from "react-router";
+import type { PartnerCard } from "../../adapters/ads/client";
 import { addDays } from "../../domain/launch/calendar";
 import { type LaunchCardData, LaunchRow } from "../components/launch-row";
 import { Page } from "../components/page";
+import { Partner } from "../components/partner";
 import { VoteButton, type VoteState } from "../components/vote-button";
 import type { Me } from "../context";
 import { loadOverlay } from "../lib/session-client";
@@ -13,7 +15,7 @@ import { castVote, takeBackVote, type VoteOutcome } from "../lib/vote-client";
 import { applyVoteAnswer } from "../lib/vote-state";
 
 export interface BoardData { day: string; sealed: boolean; vote_lock_at: string; next_day_starts_at: string; launches: LaunchCardData[] }
-export interface BoardLoaderData { me: Me | null; board: BoardData | null; voted: string[]; now: number }
+export interface BoardLoaderData { me: Me | null; board: BoardData | null; voted: string[]; now: number; partner?: PartnerCard | null }
 
 export type BoardState = "default" | "loading" | "empty" | "error";
 
@@ -36,6 +38,8 @@ export interface BoardViewProps {
    * ordinary request on a 10 ms budget. Without script the page carries a plain list of the same launches.
    */
   deferRows?: boolean;
+  /** One card from the exchange, under the board and never in it (ADR-0015). */
+  partner?: PartnerCard | null;
 }
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -101,6 +105,7 @@ export function BoardView(v: BoardViewProps) {
                 {yesterday ? <Link href={yesterday}>See yesterday's results</Link> : null}
               </VStack>
             </Grid>
+            {v.partner ? <Partner card={v.partner} /> : null}
           </VStack>
         }
       />
@@ -249,6 +254,7 @@ export default function BoardRoute() {
       locked={locked}
       launches={launches}
       deferRows={!ready}
+      partner={data.partner}
       voteError={error}
       onVote={async (id) => apply(id, await castVote(id), true)}
       onTakeBack={async (id) => apply(id, await takeBackVote(id), false)}

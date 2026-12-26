@@ -18,7 +18,7 @@ describe("SCR-03 states", () => {
   test("default: facts, a Vote button, a Report link, no count or rank (AC-03)", () => {
     const h = html(<ListingView {...base} />);
     const t = text(h);
-    for (const s of ["Test Product", "A small tool", "tools", "Pro", "9 USD a month", "14 days", "30 days", "Report"]) expect(t).toContain(s);
+    for (const s of ["Test Product", "A small tool", "Tools", "Pro", "9 USD a month", "14 days", "30 days", "Report"]) expect(t).toContain(s);
     expect(pressed(h).length).toBe(1);
     expect(t).not.toMatch(/\brank\b|\bscore\b|\d+ votes?\b/i);
   });

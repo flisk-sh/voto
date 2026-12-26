@@ -135,7 +135,7 @@ export function MyLaunchesView(v: MyLaunchesViewProps) {
           <VStack gap={5}>
             <HStack gap={3} wrap="wrap" hAlign="between" vAlign="center">
               <Heading level={1}>My launches</Heading>
-              <Button label="Submit a product" href="/submit" variant="primary" />
+              {v.rows.length ? <Button label="Submit a product" href="/submit" variant="primary" /> : null}
             </HStack>
             {v.state !== "loading" && v.rows.length ? <Summary rows={v.rows} /> : null}
             <TabList value={tab} onChange={() => {}} hasDivider>

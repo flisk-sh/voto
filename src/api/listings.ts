@@ -3,6 +3,7 @@ import { Outcome } from "../domain/errors";
 import { ptDay } from "../domain/launch/calendar";
 import { appStoreKey, productKey } from "../domain/launch/product-key";
 import { canMoveDay, isLocked, validLaunchDay } from "../domain/launch/rules";
+import { shownTagline, storedTagline } from "../domain/listing/tagline";
 import { type ListingInput, validateListing } from "../domain/listing/validate";
 import { requireAccount } from "./auth";
 import { iso, isUuid, ok, readJson, startAfter } from "./http";
@@ -19,7 +20,7 @@ const fail = (fields: Record<string, string>) => new Outcome("validation.failed"
 
 function toRow(id: string, makerId: string, f: ListingInput, key: string): ListingIn {
   return {
-    id, product_key: key, app_store_key: appStoreKey(f.app_store_url), maker_id: makerId, origin: "maker", name: f.name.trim(), tagline: f.tagline.trim(), website_url: f.website_url ?? null, app_store_url: f.app_store_url ?? null,
+    id, product_key: key, app_store_key: appStoreKey(f.app_store_url), maker_id: makerId, origin: "maker", name: f.name.trim(), tagline: storedTagline(f.name, f.tagline), website_url: f.website_url ?? null, app_store_url: f.app_store_url ?? null,
     logo_url: f.logo_url ?? null, category: f.category, kind: f.kind, platforms: f.platforms, pricing_model: f.pricing_model, plans: f.plans ?? [],
     free_trial_days: f.free_trial_days ?? null, offer_text: f.offer?.text ?? null, offer_ends_on: f.offer?.ends_on ?? null, pricing_url: f.pricing_url ?? null,
     refunds: f.refunds ?? null, source_repo: f.source_repo ?? null,
@@ -81,7 +82,7 @@ export const handlers: Record<string, Handler> = {
     if (launch && isLocked({ state: launch.state as any }) && keys.some((k) => !FACT_FIELDS.has(k))) throw new Outcome("listing.locked"); // AC-23
 
     const merged: ListingInput = {
-      name: listing.name, tagline: listing.tagline, website_url: listing.website_url, app_store_url: listing.app_store_url, logo_url: listing.logo_url, category: listing.category,
+      name: listing.name, tagline: shownTagline(listing), website_url: listing.website_url, app_store_url: listing.app_store_url, logo_url: listing.logo_url, category: listing.category,
       kind: listing.kind, platforms: listing.platforms, pricing_model: listing.pricing_model as any, plans: listing.plans, free_trial_days: listing.free_trial_days,
       offer: listing.offer_text && listing.offer_ends_on ? { text: listing.offer_text, ends_on: listing.offer_ends_on } : null, pricing_url: listing.pricing_url,
       refunds: listing.refunds, source_repo: listing.source_repo, ...patch,
@@ -99,6 +100,7 @@ export const handlers: Record<string, Handler> = {
     }
     const { plans, offer, ...rest } = patch;
     const fields: Record<string, unknown> = { ...rest, product_key: newKey, app_store_key: newStoreKey };
+    if ("name" in patch || "tagline" in patch) fields.tagline = storedTagline(merged.name, merged.tagline);
     if ("offer" in patch) {
       fields.offer_text = offer?.text ?? null;
       fields.offer_ends_on = offer?.ends_on ?? null;

@@ -8,7 +8,7 @@ import { addDays, ptDay } from "../domain/launch/calendar";
 import { isSharedHost } from "../domain/launch/product-key";
 import { canMoveDay } from "../domain/launch/rules";
 import { api, type LoaderArgs, loadMe } from "./context";
-import { emptyForm, type FieldsIn, formFromFields, isPastedLink } from "./lib/listing-form";
+import { asUrl, emptyForm, type FieldsIn, formFromFields, isPastedLink } from "./lib/listing-form";
 import { type BadgeLoaderData, embedCode } from "./routes/badge";
 import type { BoardData, BoardLoaderData } from "./routes/board";
 import type { ClaimLoaderData } from "./routes/claim";
@@ -135,11 +135,11 @@ export async function submitFormLoader({ request, context }: LoaderArgs): Promis
       edit: { listingId, launchId: launch?.id ?? null, live, dayLocked: !launch || !canMoveDay(now, { day: launch.day, state: launch.state as any }, (await context.deps.repos.launches.getDay(launch.day))?.state), priceOnly: q.get("price") === "1" },
     };
   }
-  const link = q.get("link");
+  const link = asUrl(q.get("link") ?? "");
   if (!link) return { ...base, values: emptyForm() };
   if (!isPastedLink(link)) throw redirect(`/submit?link=${encodeURIComponent(link)}&invalid=1`);
   // Opening this address reads nothing and spends no limit: the page posts the link to the import endpoint after it opens (R14).
-  return { ...base, values: { ...emptyForm(), website_url: isSharedHost(link.trim()) ? "" : link.trim() }, importLink: link.trim() };
+  return { ...base, values: { ...emptyForm(), website_url: isSharedHost(link) ? "" : link }, importLink: link };
 }
 
 /** SCR-07. The Maker's launches through the API; a changed price is read per listing so the page can ask for the update (AC-19). */

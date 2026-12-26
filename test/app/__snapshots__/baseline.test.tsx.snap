@@ -25,7 +25,6 @@ exports[`markup baseline SCR-03 listing, a voter, the launch is live 1`] = `
 </div>
 <div>
 <a data-astryx-pressable="" href="/">Today</a>
-<a data-astryx-pressable="" href="/submit">Submit</a>
 <a data-astryx-pressable="" href="/me/launches">My launches</a>
 </div>
 </div>
@@ -87,20 +86,12 @@ exports[`markup baseline SCR-03 listing, a voter, the launch is live 1`] = `
 <div data-direction="vertical" data-gap="6">
 <div data-direction="horizontal" data-gap="4" data-wrap="wrap">
 <div data-direction="horizontal" data-gap="4">
+<div role="img" aria-label="Test Product" aria-hidden="true" data-size="64" data-shape="rounded">
 <div>
-<div role="group" aria-label="Test Product">
-<div>
-<div>
-<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-<path d="M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2M8.5 13.5l2.5 3 3.5-4.5 4.5 6H5l3.5-5.5z">
-</path>
-</svg>
+<div data-size="64">
 </div>
 </div>
 </div>
-</div>
-<template>
-</template>
 <div data-direction="vertical" data-gap="1">
 <h1 data-level="1" data-color="primary" data-type="display-2">Test Product</h1>
 <span data-type="body" data-color="secondary">A small tool</span>
@@ -119,7 +110,14 @@ exports[`markup baseline SCR-03 listing, a voter, the launch is live 1`] = `
 <span role="status" aria-live="polite">
 </span>
 </button>
-<a data-variant="secondary" data-size="md" data-elevation="none" data-astryx-pressable="" href="/listings/p1/report?launch=l1">
+<a rel="noopener noreferrer nofollow ugc" data-variant="secondary" data-size="md" data-elevation="none" data-astryx-pressable="" href="https://example.test/path">
+<span>
+<span>Visit website</span>
+</span>
+<span role="status" aria-live="polite">
+</span>
+</a>
+<a data-variant="ghost" data-size="md" data-elevation="none" data-astryx-pressable="" data-astryx-edge-comp="" href="/listings/p1/report?launch=l1">
 <span>
 <span>Report</span>
 </span>
@@ -129,11 +127,11 @@ exports[`markup baseline SCR-03 listing, a voter, the launch is live 1`] = `
 </div>
 </div>
 <div data-direction="horizontal" data-gap="2" data-wrap="wrap">
-<span data-variant="neutral" title="tools">
-<span dir="ltr">tools</span>
+<span data-variant="neutral" title="Tools">
+<span dir="ltr">Tools</span>
 </span>
 <span data-color="default" data-size="sm">
-<span dir="ltr">web</span>
+<span dir="ltr">Web</span>
 </span>
 <div data-direction="horizontal" data-gap="1">
 <span role="img" aria-label="Launch state: live" data-variant="accent">
@@ -170,7 +168,7 @@ exports[`markup baseline SCR-03 listing, a voter, the launch is live 1`] = `
 <div>Price</div>
 <dl id="_R_2mlab_">
 <dt>Pricing</dt>
-<dd>paid</dd>
+<dd>Paid</dd>
 <dt>Pro</dt>
 <dd>9 USD a month</dd>
 <dt>Free trial</dt>
@@ -188,10 +186,10 @@ exports[`markup baseline SCR-03 listing, a voter, the launch is live 1`] = `
 </div>
 <div data-direction="vertical" data-gap="3">
 <h2 data-level="2" data-color="primary">Mentions elsewhere</h2>
+<div data-variant="compact">
 <div>
-<div>
-<h3>No outside mentions yet</h3>
-<div>Posts on other sites that name this product will show here. They never change a launch&#x27;s place.</div>
+<h3 data-variant="compact">No outside mentions yet</h3>
+<div data-variant="compact">Posts on other sites that name this product will show here. They never change a launch&#x27;s place.</div>
 </div>
 </div>
 </div>
@@ -237,7 +235,6 @@ exports[`markup baseline SCR-01 board, a visitor 1`] = `
 </div>
 <div>
 <a aria-current="page" data-astryx-pressable="" data-selected="selected" href="/">Today</a>
-<a data-astryx-pressable="" href="/submit">Submit</a>
 </div>
 </div>
 <div>
@@ -302,20 +299,12 @@ exports[`markup baseline SCR-01 board, a visitor 1`] = `
 <div data-variant="default" data-elevation="none">
 <div data-density="spacious" data-align="start">
 <span>
+<div role="img" aria-label="Product 1" aria-hidden="true" data-size="64" data-shape="rounded">
 <div>
-<div role="group" aria-label="Product 1">
-<div>
-<div>
-<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-<path d="M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2M8.5 13.5l2.5 3 3.5-4.5 4.5 6H5l3.5-5.5z">
-</path>
-</svg>
+<div data-size="64">
 </div>
 </div>
 </div>
-</div>
-<template>
-</template>
 </span>
 <span>
 <span>
@@ -329,14 +318,14 @@ exports[`markup baseline SCR-01 board, a visitor 1`] = `
 <span data-type="body" data-color="primary">Tagline 1</span>
 <div data-direction="horizontal" data-gap="2" data-wrap="wrap">
 <span data-type="body" data-size="sm" data-color="secondary">Free</span>
-<span data-variant="neutral" title="tools">
-<span dir="ltr">tools</span>
+<span data-variant="neutral" title="Tools">
+<span dir="ltr">Tools</span>
 </span>
 <span data-color="default" data-size="sm">
-<span dir="ltr">web</span>
+<span dir="ltr">Web</span>
 </span>
 <span data-color="default" data-size="sm">
-<span dir="ltr">ios</span>
+<span dir="ltr">iOS</span>
 </span>
 </div>
 </span>
@@ -355,20 +344,12 @@ exports[`markup baseline SCR-01 board, a visitor 1`] = `
 <div data-variant="default" data-elevation="none">
 <div data-density="spacious" data-align="start">
 <span>
+<div role="img" aria-label="Product 2" aria-hidden="true" data-size="64" data-shape="rounded">
 <div>
-<div role="group" aria-label="Product 2">
-<div>
-<div>
-<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-<path d="M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2M8.5 13.5l2.5 3 3.5-4.5 4.5 6H5l3.5-5.5z">
-</path>
-</svg>
+<div data-size="64">
 </div>
 </div>
 </div>
-</div>
-<template>
-</template>
 </span>
 <span>
 <span>
@@ -382,14 +363,14 @@ exports[`markup baseline SCR-01 board, a visitor 1`] = `
 <span data-type="body" data-color="primary">Tagline 2</span>
 <div data-direction="horizontal" data-gap="2" data-wrap="wrap">
 <span data-type="body" data-size="sm" data-color="secondary">Free</span>
-<span data-variant="neutral" title="tools">
-<span dir="ltr">tools</span>
+<span data-variant="neutral" title="Tools">
+<span dir="ltr">Tools</span>
 </span>
 <span data-color="default" data-size="sm">
-<span dir="ltr">web</span>
+<span dir="ltr">Web</span>
 </span>
 <span data-color="default" data-size="sm">
-<span dir="ltr">ios</span>
+<span dir="ltr">iOS</span>
 </span>
 </div>
 </span>
@@ -488,7 +469,6 @@ exports[`markup baseline SCR-01 board, a voter who voted, after the lock 1`] = `
 </div>
 <div>
 <a aria-current="page" data-astryx-pressable="" data-selected="selected" href="/">Today</a>
-<a data-astryx-pressable="" href="/submit">Submit</a>
 <a data-astryx-pressable="" href="/me/launches">My launches</a>
 </div>
 </div>
@@ -602,20 +582,12 @@ exports[`markup baseline SCR-01 board, a voter who voted, after the lock 1`] = `
 <div data-variant="default" data-elevation="none">
 <div data-density="spacious" data-align="start">
 <span>
+<div role="img" aria-label="Product 1" aria-hidden="true" data-size="64" data-shape="rounded">
 <div>
-<div role="group" aria-label="Product 1">
-<div>
-<div>
-<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-<path d="M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2M8.5 13.5l2.5 3 3.5-4.5 4.5 6H5l3.5-5.5z">
-</path>
-</svg>
+<div data-size="64">
 </div>
 </div>
 </div>
-</div>
-<template>
-</template>
 </span>
 <span>
 <span>
@@ -629,14 +601,14 @@ exports[`markup baseline SCR-01 board, a voter who voted, after the lock 1`] = `
 <span data-type="body" data-color="primary">Tagline 1</span>
 <div data-direction="horizontal" data-gap="2" data-wrap="wrap">
 <span data-type="body" data-size="sm" data-color="secondary">Free</span>
-<span data-variant="neutral" title="tools">
-<span dir="ltr">tools</span>
+<span data-variant="neutral" title="Tools">
+<span dir="ltr">Tools</span>
 </span>
 <span data-color="default" data-size="sm">
-<span dir="ltr">web</span>
+<span dir="ltr">Web</span>
 </span>
 <span data-color="default" data-size="sm">
-<span dir="ltr">ios</span>
+<span dir="ltr">iOS</span>
 </span>
 </div>
 </span>
@@ -660,20 +632,12 @@ exports[`markup baseline SCR-01 board, a voter who voted, after the lock 1`] = `
 <div data-variant="default" data-elevation="none">
 <div data-density="spacious" data-align="start">
 <span>
+<div role="img" aria-label="Product 2" aria-hidden="true" data-size="64" data-shape="rounded">
 <div>
-<div role="group" aria-label="Product 2">
-<div>
-<div>
-<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-<path d="M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2M8.5 13.5l2.5 3 3.5-4.5 4.5 6H5l3.5-5.5z">
-</path>
-</svg>
+<div data-size="64">
 </div>
 </div>
 </div>
-</div>
-<template>
-</template>
 </span>
 <span>
 <span>
@@ -687,14 +651,14 @@ exports[`markup baseline SCR-01 board, a voter who voted, after the lock 1`] = `
 <span data-type="body" data-color="primary">Tagline 2</span>
 <div data-direction="horizontal" data-gap="2" data-wrap="wrap">
 <span data-type="body" data-size="sm" data-color="secondary">Free</span>
-<span data-variant="neutral" title="tools">
-<span dir="ltr">tools</span>
+<span data-variant="neutral" title="Tools">
+<span dir="ltr">Tools</span>
 </span>
 <span data-color="default" data-size="sm">
-<span dir="ltr">web</span>
+<span dir="ltr">Web</span>
 </span>
 <span data-color="default" data-size="sm">
-<span dir="ltr">ios</span>
+<span dir="ltr">iOS</span>
 </span>
 </div>
 </span>
@@ -798,7 +762,6 @@ exports[`markup baseline SCR-07 my launches 1`] = `
 </div>
 <div>
 <a data-astryx-pressable="" href="/">Today</a>
-<a data-astryx-pressable="" href="/submit">Submit</a>
 <a aria-current="page" data-astryx-pressable="" data-selected="selected" href="/me/launches">My launches</a>
 </div>
 </div>
@@ -1113,7 +1076,6 @@ exports[`markup baseline SCR-02 results, a corrected final day with an award 1`]
 </div>
 <div>
 <a data-astryx-pressable="" href="/">Today</a>
-<a data-astryx-pressable="" href="/submit">Submit</a>
 </div>
 </div>
 <div>
@@ -1168,20 +1130,12 @@ exports[`markup baseline SCR-02 results, a corrected final day with an award 1`]
 <span dir="ltr">#1</span>
 </span>
 <span>
+<div role="img" aria-label="Product 1" aria-hidden="true" data-size="64" data-shape="rounded">
 <div>
-<div role="group" aria-label="Product 1">
-<div>
-<div>
-<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-<path d="M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2M8.5 13.5l2.5 3 3.5-4.5 4.5 6H5l3.5-5.5z">
-</path>
-</svg>
+<div data-size="64">
 </div>
 </div>
 </div>
-</div>
-<template>
-</template>
 </span>
 <span>
 <span>
@@ -1195,14 +1149,14 @@ exports[`markup baseline SCR-02 results, a corrected final day with an award 1`]
 <span data-type="body" data-color="primary">Tagline 1</span>
 <div data-direction="horizontal" data-gap="2" data-wrap="wrap">
 <span data-type="body" data-size="sm" data-color="secondary">Free</span>
-<span data-variant="neutral" title="tools">
-<span dir="ltr">tools</span>
+<span data-variant="neutral" title="Tools">
+<span dir="ltr">Tools</span>
 </span>
 <span data-color="default" data-size="sm">
-<span dir="ltr">web</span>
+<span dir="ltr">Web</span>
 </span>
 <span data-color="default" data-size="sm">
-<span dir="ltr">ios</span>
+<span dir="ltr">iOS</span>
 </span>
 </div>
 </span>
@@ -1223,20 +1177,12 @@ exports[`markup baseline SCR-02 results, a corrected final day with an award 1`]
 <span dir="ltr">#2</span>
 </span>
 <span>
+<div role="img" aria-label="Product 2" aria-hidden="true" data-size="64" data-shape="rounded">
 <div>
-<div role="group" aria-label="Product 2">
-<div>
-<div>
-<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-<path d="M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2M8.5 13.5l2.5 3 3.5-4.5 4.5 6H5l3.5-5.5z">
-</path>
-</svg>
+<div data-size="64">
 </div>
 </div>
 </div>
-</div>
-<template>
-</template>
 </span>
 <span>
 <span>
@@ -1250,14 +1196,14 @@ exports[`markup baseline SCR-02 results, a corrected final day with an award 1`]
 <span data-type="body" data-color="primary">Tagline 2</span>
 <div data-direction="horizontal" data-gap="2" data-wrap="wrap">
 <span data-type="body" data-size="sm" data-color="secondary">Free</span>
-<span data-variant="neutral" title="tools">
-<span dir="ltr">tools</span>
+<span data-variant="neutral" title="Tools">
+<span dir="ltr">Tools</span>
 </span>
 <span data-color="default" data-size="sm">
-<span dir="ltr">web</span>
+<span dir="ltr">Web</span>
 </span>
 <span data-color="default" data-size="sm">
-<span dir="ltr">ios</span>
+<span dir="ltr">iOS</span>
 </span>
 </div>
 </span>

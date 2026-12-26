@@ -193,7 +193,7 @@ Moderators are an allow-list in config (SAD §8), so there is no role column.
 | `maker_id` | TEXT | FK → `account(id)` | NULL means unclaimed |
 | `origin` | TEXT | NOT NULL, CHECK in (`maker`, `seed`) | a `maker` listing must have `maker_id` |
 | `name` | TEXT | NOT NULL, 1–60 chars | <!-- TBD: the spec sets no name limit; 60 is a placeholder --> |
-| `tagline` | TEXT | NOT NULL, 1–70 chars | AC-08 |
+| `tagline` | TEXT | NOT NULL, 1–70 chars; optional for the Maker: a listing without one stores its name here, read back as no tagline | AC-07, AC-08 |
 | `website_url`, `app_store_url` | TEXT | at least one NOT NULL | |
 | `logo_url` | TEXT | | |
 | `category` | TEXT | NOT NULL | <!-- TBD: fixed list or free text; not decided in the spec --> |

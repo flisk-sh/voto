@@ -1832,9 +1832,11 @@ components:
           minLength: 1
           maxLength: 60
         tagline:
-          type: string
-          minLength: 1
+          type:
+          - string
+          - 'null'
           maxLength: 70
+          description: Optional. Empty or missing means the product has no tagline.
         website_url:
           type:
           - string
@@ -1900,7 +1902,6 @@ components:
           - $ref: '#/components/schemas/ListingFields'
           - required:
             - name
-            - tagline
             - category
             - kind
             - platforms

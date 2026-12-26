@@ -5,6 +5,7 @@ import { liveAt, ptDay } from "../domain/launch/calendar";
 import { isLocked } from "../domain/launch/rules";
 import { offerVisible } from "../domain/listing/offer";
 import { priceSummary } from "../domain/listing/price-summary";
+import { shownTagline } from "../domain/listing/tagline";
 import { iso } from "./http";
 
 export function launchBody(l: LaunchRow) {
@@ -22,7 +23,7 @@ export async function listingBody(deps: Deps, l: ListingRow, launch?: LaunchRow 
   const today = ptDay(deps.now());
   const offer = l.offer_text && l.offer_ends_on ? { text: l.offer_text, ends_on: l.offer_ends_on } : null;
   return {
-    id: l.id, maker_id: l.maker_id, origin: l.origin, name: l.name, tagline: l.tagline, website_url: l.website_url, app_store_url: l.app_store_url, logo_url: l.logo_url,
+    id: l.id, maker_id: l.maker_id, origin: l.origin, name: l.name, tagline: shownTagline(l), website_url: l.website_url, app_store_url: l.app_store_url, logo_url: l.logo_url,
     category: l.category, kind: l.kind, platforms: l.platforms, pricing_model: l.pricing_model, plans: l.plans, free_trial_days: l.free_trial_days,
     offer: offerVisible({ offer }, today) ? offer : null, // AC-20
     pricing_url: l.pricing_url, refunds: l.refunds, source_repo: l.source_repo,
@@ -43,7 +44,7 @@ export function caseBody(c: CaseRow) {
 /** One board row: listing facts only, never a count, a rank or a voted state. */
 export function launchCard(launch: LaunchRow, l: ListingRow) {
   return {
-    launch_id: launch.id, listing_id: l.id, name: l.name, tagline: l.tagline, category: l.category, kind: l.kind, platforms: l.platforms, pricing_model: l.pricing_model,
+    launch_id: launch.id, listing_id: l.id, name: l.name, tagline: shownTagline(l), category: l.category, kind: l.kind, platforms: l.platforms, pricing_model: l.pricing_model,
     price_summary: priceSummary(l), logo_url: l.logo_url, stars_frozen: launch.stars_frozen,
   };
 }

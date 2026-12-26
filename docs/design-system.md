@@ -67,7 +67,7 @@ A screen never declares a color, spacing or font value inline; it uses the theme
 | List / Item | `core/src/List/List.tsx:346`, `core/src/Item/Item.tsx:368` | default, hover, selected | Board rows, results rows, mentions |
 | ClickableCard | `core/src/ClickableCard/ClickableCard.tsx:352` | default, hover, focus | Launch row as one click target |
 | Card | `core/src/Card/Card.tsx:297` | default | Side panels: how ranking works, my votes, maker results |
-| Thumbnail | `core/src/Thumbnail/Thumbnail.tsx:368` | image, fallback | Product logo, letter tile when the logo fails |
+| Avatar (rounded, 64 px) | `core/src/Avatar/Avatar.tsx:115` | image, initials | Product logo, letter tile when there is no logo or it fails (`src/app/components/product-logo.tsx`; `Thumbnail` shows a picture icon instead of a letter) |
 | Avatar | `core/src/Avatar/Avatar.tsx:115` | image, initials | Maker and mention authors |
 | MetadataList | `core/src/MetadataList/MetadataList.tsx:199` | default | Listing facts: price, trial, platforms, refunds, source |
 | Timestamp | `core/src/Timestamp/Timestamp.tsx:321` | relative, absolute | Last price check, mention dates, correction dates |
@@ -98,6 +98,8 @@ No `NEW:` components yet. Voto-specific pieces (vote button, launch row, launch 
 ## Interaction & writing conventions
 
 - **Errors:** inline on the field (`Field` error) for forms; a `Banner` at the top of the page for page-level blocks (locked listing, vote lock, ban); a `Toast` only to confirm a finished action, never for an error that needs reading.
+- **After a submit:** the page moves to the first field to fix, or to the Banner when there is none. A result is never left out of sight above a long form.
+- **Codes:** a category, platform, kind or pricing model is shown in words (`src/app/lib/labels.ts`), never as its stored code.
 - **Empty states:** `EmptyState` with one plain sentence on what will appear and when, plus at most one action.
 - **Loading:** `Skeleton` in the shape of the content for pages and lists; `Spinner` only inside a button or a running check (import, claim, verify).
 - **Validation:** on submit, then live on each field once it has been touched; every error names the field and how to fix it.

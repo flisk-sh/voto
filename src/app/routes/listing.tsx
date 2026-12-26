@@ -1,9 +1,11 @@
-import { Avatar, Badge, Banner, Button, Card, Divider, EmptyState, Grid, Heading, HStack, InfoTip, Item, Layout, Link, MetadataList, MetadataListItem, Skeleton, StatusDot, Text, Thumbnail, Timestamp, Token, useToast, VStack } from "@astryxdesign/core";
+import { Avatar, Badge, Banner, Button, Card, Divider, EmptyState, Grid, Heading, HStack, InfoTip, Item, Layout, Link, MetadataList, MetadataListItem, Skeleton, StatusDot, Text, Timestamp, Token, useToast, VStack } from "@astryxdesign/core";
 import { useState } from "react";
 import { useLoaderData } from "react-router";
 import { Page } from "../components/page";
+import { ProductLogo } from "../components/product-logo";
 import { VoteButton, type VoteState } from "../components/vote-button";
 import type { Me } from "../context";
+import { labelOf } from "../lib/labels";
 import { formatPtDay } from "../lib/time";
 import { castVote, takeBackVote } from "../lib/vote-client";
 
@@ -78,7 +80,7 @@ function PriceFacts({ l }: { l: ListingData }) {
   const pc = l.price_check;
   return (
     <MetadataList title="Price">
-      <MetadataListItem label="Pricing">{l.pricing_model}</MetadataListItem>
+      <MetadataListItem label="Pricing">{labelOf(l.pricing_model)}</MetadataListItem>
       {l.plans?.map((p) => (
         <MetadataListItem key={p.name} label={p.name}>
           {planLine(p)}
@@ -119,7 +121,7 @@ function PriceFacts({ l }: { l: ListingData }) {
 }
 
 function Mentions({ items }: { items: MentionData[] }) {
-  if (!items.length) return <EmptyState title="No outside mentions yet" description="Posts on other sites that name this product will show here. They never change a launch's place." />;
+  if (!items.length) return <EmptyState isCompact title="No outside mentions yet" description="Posts on other sites that name this product will show here. They never change a launch's place." />;
   return (
     <VStack gap={2}>
       {items.map((m) => (
@@ -173,6 +175,7 @@ export function ListingView(v: ListingViewProps) {
   const unclaimed = v.state === "unclaimed" || l.maker_id === null;
   const reportPath = v.launch ? `/listings/${l.id}/report?launch=${v.launch.id}` : `/listings/${l.id}/report`; // with the launch, organized votes can be reported (AC-24)
   const banner = listingBanner(v, l.id, unclaimed);
+  const site = l.website_url ? safeHref(l.website_url) : null;
   return (
     <Page me={v.me} banner={banner}>
       <Layout
@@ -182,22 +185,23 @@ export function ListingView(v: ListingViewProps) {
           <VStack gap={6}>
             <HStack gap={4} wrap="wrap" justify="between" vAlign="center">
               <HStack gap={4} vAlign="center">
-                <Thumbnail src={l.logo_url ?? undefined} alt="" label={l.name} />
+                <ProductLogo src={l.logo_url} name={l.name} />
                 <VStack gap={1}>
                   <Heading level={1} type="display-2">{l.name}</Heading>
-                  <Text color="secondary">{l.tagline}</Text>
+                  {l.tagline ? <Text color="secondary">{l.tagline}</Text> : null}
                 </VStack>
               </HStack>
               <HStack gap={2} wrap="wrap" vAlign="center">
                 {!unclaimed && v.launch?.state === "live" && v.state !== "revealed" ? (
                   <VoteButton state={voteStateOf(v)} signInHref={`/sign-in?next=${encodeURIComponent(`/listings/${l.id}`)}`} onVote={v.onVote} onTakeBack={v.onTakeBack} />
                 ) : null}
-                <Button label="Report" variant="secondary" href={v.me ? reportPath : `/sign-in?next=${encodeURIComponent(reportPath)}`} />
+                {site ? <Button label="Visit website" variant="secondary" href={site} rel="noopener noreferrer nofollow ugc" /> : null}
+                <Button label="Report" variant="ghost" href={v.me ? reportPath : `/sign-in?next=${encodeURIComponent(reportPath)}`} />
               </HStack>
             </HStack>
             <HStack gap={2} wrap="wrap" vAlign="center">
-              <Badge label={l.category} variant="neutral" />
-              {l.platforms.map((p) => <Token key={p} label={p} size="sm" />)}
+              <Badge label={labelOf(l.category)} variant="neutral" />
+              {l.platforms.map((p) => <Token key={p} label={labelOf(p)} size="sm" />)}
               {v.launch ? (
                 <HStack gap={1} vAlign="center">
                   <StatusDot variant={v.launch.state === "live" ? "accent" : "neutral"} label={`Launch state: ${v.launch.state}`} />

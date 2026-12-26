@@ -75,6 +75,10 @@ export function listingsRepo(db: D1Like) {
     async createMany(list: ListingIn[], now: number): Promise<void> {
       if (list.length) await db.batch(list.flatMap((l) => listingInsertStmts(db, l, now)));
     },
+    /** Gives the listings nobody claimed the logo of Voto's own list, in one batch. A claimed listing belongs to its Maker and is left alone. */
+    async setUnclaimedLogos(items: { key: string; logo_url: string }[], now: number): Promise<void> {
+      if (items.length) await db.batch(items.map((i) => db.prepare("update listing set logo_url = ?, updated_at = ? where product_key = ? and origin = 'seed' and maker_id is null and logo_url is not ?").bind(i.logo_url, now, i.key, i.logo_url)));
+    },
     /** Which of these product keys already belong to a listing: one read. */
     async existingKeys(keys: string[]): Promise<Set<string>> {
       const out = new Set<string>();

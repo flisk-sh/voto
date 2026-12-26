@@ -1,7 +1,8 @@
 // The products Voto lists itself, under the launches (ADR-0016), on the page a visitor gets.
 import { afterEach, beforeEach, describe, expect, setSystemTime, test } from "bun:test";
+import { readdirSync } from "node:fs";
 import { CATEGORIES, PLATFORMS } from "../../src/app/lib/listing-form";
-import { CATALOG } from "../../src/data/catalog";
+import { CATALOG, CATALOG_KEY } from "../../src/data/catalog";
 import { productKey } from "../../src/domain/launch/product-key";
 import { runTick } from "../../src/jobs/dispatcher";
 import { type DomPage, openPage } from "../support/dom";
@@ -35,6 +36,24 @@ describe("the catalog", () => {
     await fill();
     expect(n()).toBe(CATALOG.length);
     expect(w.d1.raw.query("select count(*) n from launch").get()).toEqual({ n: 0 } as never);
+  });
+});
+
+describe("logos", () => {
+  test("every logo Voto serves itself is a file in public/logos, and every file is used", async () => {
+    const own = CATALOG.flatMap((c) => (c.logo_url?.startsWith("https://voto.flisk.si/") ? [c.logo_url.replace("https://voto.flisk.si/logos/", "")] : []));
+    expect(readdirSync("public/logos").sort()).toEqual(own.sort());
+  });
+  test("a listing saved before it had a logo gets one, a claimed listing keeps its own", async () => {
+    await fill();
+    const m = await w.signIn();
+    w.d1.raw.run("update listing set logo_url = null");
+    const zed = (await w.repos.listings.getByProductKey("zed.dev"))!;
+    await w.repos.listings.setMaker(zed.id, m.account.id, w.clock.now);
+    w.d1.raw.run("delete from job_run where run_key = ?", [CATALOG_KEY]); // what a new key does
+    await fill();
+    expect((await w.repos.listings.getByProductKey("penpot.app"))!.logo_url).toBe("https://voto.flisk.si/logos/penpot.svg");
+    expect((await w.repos.listings.getByProductKey("zed.dev"))!.logo_url).toBeNull();
   });
 });
 

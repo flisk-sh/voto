@@ -29,4 +29,5 @@ On a day without launches the board is an empty box. ADR-0013 seeds listings fro
 
 - One more D1 query for a board that is not in the cache.
 - To take a product off, delete it from `catalog.ts` and from the database (runbook, "Products Voto lists itself"). To add products, add them and change `CATALOG_KEY`.
+- Logos (added the same day): Flisk products use the icon of their own site, Squoosh the icon its page names, and the rest a file in `public/logos` from an open icon set. Buttondown and Tally had none, so they show initials. A claimed listing keeps whatever logo its Maker set.
 - The weekly mentions job now also covers these listings.

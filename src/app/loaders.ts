@@ -146,11 +146,16 @@ export async function submitFormLoader({ request, context }: LoaderArgs): Promis
   if (listingId) {
     const res = await api<ListingData>(context, "GET", `/api/v1/listings/${listingId}`);
     if (res.status !== 200 || res.body.maker_id !== me.account.id) throw new Response("Not found", { status: 404 });
-    const launch = (await context.deps.repos.launches.getByListing(listingId)).find((l) => l.state !== "rejected" && l.state !== "pulled") ?? null;
+    const launches = await context.deps.repos.launches.getByListing(listingId);
+    const launch = launches.find((l) => l.state !== "rejected" && l.state !== "pulled") ?? null;
+    const priceOnly = q.get("price") === "1";
+    const canLaunch = !launches.length && !priceOnly; // claimed and never launched: this form gives it its first launch day
+    const values = formFromFields(res.body as unknown as FieldsIn, launch?.day ?? "");
+    if (canLaunch && values.pricing_model === "quote") values.pricing_model = ""; // nobody checked the price: the Maker picks it
     const live = launch?.state === "live";
     return {
-      ...base, values: formFromFields(res.body as unknown as FieldsIn, launch?.day ?? ""),
-      edit: { listingId, launchId: launch?.id ?? null, live, dayLocked: !launch || !canMoveDay(now, { day: launch.day, state: launch.state as any }, (await context.deps.repos.launches.getDay(launch.day))?.state), priceOnly: q.get("price") === "1" },
+      ...base, values,
+      edit: { listingId, launchId: launch?.id ?? null, live, canLaunch, dayLocked: launch ? !canMoveDay(now, { day: launch.day, state: launch.state as any }, (await context.deps.repos.launches.getDay(launch.day))?.state) : !canLaunch, priceOnly },
     };
   }
   const link = q.get("link");

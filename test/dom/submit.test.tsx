@@ -1,6 +1,7 @@
 // The submit pages in a DOM (review lap 3, N11): opening the form address imports nothing; the link page's own click does.
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { markImportAsked, takeImportAsked } from "../../src/app/lib/listing-form";
+import { aListing } from "../fixtures";
 import { type DomPage, openPage } from "../support/dom";
 import { createWorld, type World } from "../support/world";
 
@@ -46,5 +47,21 @@ describe("N11: opening the submit form reads nothing", () => {
     await dom.hydrate();
     await dom.settle();
     expect(dom.fetches.filter((f) => f.url.includes("/api/v1/imports"))).toHaveLength(1);
+  });
+});
+
+describe("a claimed listing that never launched (AC-30)", () => {
+  test("its form asks for a launch day and the missing price, and does not say it was saved without them", async () => {
+    const m = await w.signIn();
+    const id = w.deps.newId();
+    await w.repos.listings.create({ ...aListing({ id, origin: "seed" }), pricing_model: "quote" }, w.clock.now);
+    await w.repos.listings.setMaker(id, m.account.id, w.clock.now);
+    dom = await openPage(w, `/submit/form?listing=${id}`, { cookie: m.cookie });
+    await dom.settle();
+    await dom.click([...dom.doc.querySelectorAll("button")].find((b) => b.textContent?.includes("Submit for launch"))!);
+    expect(dom.errors).toEqual([]);
+    expect(dom.text()).toContain("Pick a launch day from 2 to 60 days ahead.");
+    expect(dom.text()).toContain("Pick how the product is priced.");
+    expect(dom.text()).not.toContain("Listing saved");
   });
 });

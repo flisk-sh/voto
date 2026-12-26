@@ -1,5 +1,6 @@
 // The products Voto lists itself, under the launches (ADR-0016), on the page a visitor gets.
 import { afterEach, beforeEach, describe, expect, setSystemTime, test } from "bun:test";
+import { CATEGORIES, PLATFORMS } from "../../src/app/lib/listing-form";
 import { CATALOG } from "../../src/data/catalog";
 import { productKey } from "../../src/domain/launch/product-key";
 import { runTick } from "../../src/jobs/dispatcher";
@@ -21,6 +22,8 @@ describe("the catalog", () => {
     expect(new Set(keys).size).toBe(CATALOG.length);
     for (const c of CATALOG) {
       expect(c.website_url).toStartWith("https://");
+      expect(CATEGORIES).toContain(c.category); // the form of a Maker who claims it offers these
+      for (const p of c.platforms) expect(PLATFORMS).toContain(p);
       expect(c.name.length).toBeLessThanOrEqual(60);
       expect(c.tagline.length).toBeLessThanOrEqual(70);
     }

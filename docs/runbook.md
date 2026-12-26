@@ -132,6 +132,10 @@ To force every page of one day to be rebuilt everywhere, bump that day's version
 
 The seed job reads Ranker's website-only products 20 at a time. If it is `dead`: fix Ranker's seed endpoint (or the shape in `src/adapters/ranker/client.ts`), then delete the `seed` row in `job_run` (job `seed`, key `seed`); the next tick starts over, and products already known are skipped.
 
+## Products Voto lists itself
+
+`src/data/catalog.ts` holds them (ADR-0016). The seed job saves 20 a tick under `job_run` (job `seed`, key `CATALOG_KEY`) and skips products already known. To add products, add them there and change `CATALOG_KEY`. To remove one that is still unclaimed, delete it there, then delete its `mention`, `claim`, `price_check`, `listing_plan` and `listing` rows, in that order. To fill the site without waiting for the schedule, run the `tick` workflow by hand once per 20 products.
+
 ## Google sign-in gap
 
 login.flisk.si offers GitHub only, and the shared sign-in file has no other provider, so Voto has a GitHub button only (accepted deviation from AC-06, sad.md section 11). When Google is ready in the login repository, the shared file has to learn it first; then add the button back on `/sign-in`.

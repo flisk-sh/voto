@@ -78,7 +78,7 @@ function PriceFacts({ l }: { l: ListingData }) {
   const pc = l.price_check;
   return (
     <MetadataList title="Price">
-      <MetadataListItem label="Pricing">{l.pricing_model}</MetadataListItem>
+      <MetadataListItem label="Pricing">{l.maker_id === null && l.pricing_model === "quote" ? "Not checked yet" : l.pricing_model}</MetadataListItem>
       {l.plans?.map((p) => (
         <MetadataListItem key={p.name} label={p.name}>
           {planLine(p)}

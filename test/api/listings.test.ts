@@ -269,3 +269,39 @@ describe("product identity, review findings 12, 13, 33", () => {
     }
   });
 });
+
+describe("a claimed listing gets its first launch (AC-30, ADR-0016)", () => {
+  const claimed = async (cookieOwner: string) => {
+    const id = w.deps.newId();
+    await w.repos.listings.create({ ...(await import("../fixtures")).aListing({ id, origin: "seed" }), product_key: "testproduct.example.test" }, w.clock.now);
+    await w.repos.listings.setMaker(id, cookieOwner, w.clock.now);
+    return id;
+  };
+  test("its Maker submits it with a day: the same listing, with the new facts, is scheduled; a second try is blocked", async () => {
+    const m = await w.signIn();
+    const id = await claimed(m.account.id);
+    const plans = [{ name: "Pro", amount_minor: 900, currency: "USD", billing_period: "month" }];
+    const body = await expectContract("submitListing", await submit(m.cookie, { tagline: "New words", pricing_model: "subscription", plans }), 201);
+    expect(body.listing).toMatchObject({ id, tagline: "New words", plans });
+    expect(body.launch).toMatchObject({ state: "scheduled", day: "2026-12-15", is_relaunch: false });
+    expect((await w.repos.launches.getDay("2026-12-15"))!.launch_count).toBe(1);
+    expect((await expectContract("submitListing", await submit(m.cookie), 409)).code).toBe("product.already_launched");
+  });
+  test("nobody else can launch it, and a pulled launch cannot be replaced this way", async () => {
+    const m = await w.signIn(); const other = await w.signIn();
+    await claimed(m.account.id);
+    expect((await expectContract("submitListing", await submit(other.cookie), 409)).code).toBe("product.already_launched");
+    const { launch } = await expectContract("submitListing", await submit(m.cookie), 201);
+    await w.repos.launches.setState(launch.id, "pulled", w.clock.now);
+    expect((await expectContract("submitListing", await submit(m.cookie), 409)).code).toBe("product.already_launched");
+  });
+  test("an app store page that belongs to another listing is refused before anything changes", async () => {
+    const m = await w.signIn();
+    const id = await claimed(m.account.id);
+    const app = "https://apps.apple.com/us/app/a/id77";
+    await expectContract("submitListing", await submit(m.cookie, { website_url: "https://else.example.test", app_store_url: app }), 201);
+    const before = await w.repos.listings.get(id);
+    expect((await w.call("POST", "/api/v1/listings", { cookie: m.cookie, body: { listing: listing({ app_store_url: app, tagline: "Changed" }), day: "2026-12-16" } })).status).toBe(409);
+    expect(await w.repos.listings.get(id)).toEqual(before);
+  });
+});

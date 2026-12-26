@@ -95,6 +95,8 @@ export function listingsRepo(db: D1Like) {
       }
       return out;
     },
+    /** The newest listings Voto made that nobody has claimed: the products the board shows under the launches (ADR-0016). */
+    listUnclaimed: (limit: number) => loadMany("select * from listing where origin = 'seed' and maker_id is null order by id desc limit ?", limit),
     getByProductKey: (key: string) => loadOne("select * from listing where product_key = ?", key),
     /** A product is known by its website host and by its app store page: either one matches (AC-09). */
     async getByAnyKey(key: string, appStoreKey: string | null, exceptId?: string) {

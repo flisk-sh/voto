@@ -314,7 +314,7 @@ exports[`markup baseline SCR-01 board, a visitor 1`] = `
 </a>
 </h3>
 </span>
-<span id="_R_aqlab_">
+<span id="_R_lalab_">
 <span data-type="body" data-color="primary">Tagline 1</span>
 <div data-direction="horizontal" data-gap="2" data-wrap="wrap">
 <span data-type="body" data-size="sm" data-color="secondary">Free</span>
@@ -359,7 +359,7 @@ exports[`markup baseline SCR-01 board, a visitor 1`] = `
 </a>
 </h3>
 </span>
-<span id="_R_iqlab_">
+<span id="_R_15alab_">
 <span data-type="body" data-color="primary">Tagline 2</span>
 <div data-direction="horizontal" data-gap="2" data-wrap="wrap">
 <span data-type="body" data-size="sm" data-color="secondary">Free</span>
@@ -597,7 +597,7 @@ exports[`markup baseline SCR-01 board, a voter who voted, after the lock 1`] = `
 </a>
 </h3>
 </span>
-<span id="_R_aqlab_">
+<span id="_R_lalab_">
 <span data-type="body" data-color="primary">Tagline 1</span>
 <div data-direction="horizontal" data-gap="2" data-wrap="wrap">
 <span data-type="body" data-size="sm" data-color="secondary">Free</span>
@@ -647,7 +647,7 @@ exports[`markup baseline SCR-01 board, a voter who voted, after the lock 1`] = `
 </a>
 </h3>
 </span>
-<span id="_R_iqlab_">
+<span id="_R_15alab_">
 <span data-type="body" data-color="primary">Tagline 2</span>
 <div data-direction="horizontal" data-gap="2" data-wrap="wrap">
 <span data-type="body" data-size="sm" data-color="secondary">Free</span>

@@ -1,6 +1,7 @@
-import { Avatar, Badge, Banner, Button, Card, Divider, EmptyState, Grid, Heading, HStack, InfoTip, Item, Layout, Link, MetadataList, MetadataListItem, Skeleton, StatusDot, Text, Timestamp, Token, useToast, VStack } from "@astryxdesign/core";
+import { Avatar, Badge, Banner, Button, Card, EmptyState, HStack, InfoTip, Item, Layout, Link, MetadataList, MetadataListItem, Skeleton, Text, Timestamp, useToast, VStack } from "@astryxdesign/core";
 import { useState } from "react";
 import { useLoaderData } from "react-router";
+import { tintOf } from "../../../theme/brand-css";
 import { Page } from "../components/page";
 import { ProductLogo } from "../components/product-logo";
 import { VoteButton, type VoteState } from "../components/vote-button";
@@ -79,7 +80,7 @@ function RealLink({ url, label }: { url: string; label?: string }) {
 function PriceFacts({ l }: { l: ListingData }) {
   const pc = l.price_check;
   return (
-    <MetadataList title="Price">
+    <MetadataList>
       <MetadataListItem label="Pricing">{l.maker_id === null && l.pricing_model === "quote" ? "Not checked yet" : labelOf(l.pricing_model)}</MetadataListItem>
       {l.plans?.map((p) => (
         <MetadataListItem key={p.name} label={p.name}>
@@ -121,7 +122,7 @@ function PriceFacts({ l }: { l: ListingData }) {
 }
 
 function Mentions({ items }: { items: MentionData[] }) {
-  if (!items.length) return <EmptyState isCompact title="No outside mentions yet" description="Posts on other sites that name this product will show here. They never change a launch's place." />;
+  if (!items.length) return <p className="voto-sub">No outside mentions yet. Posts on other sites that name this product will show here. They never change a launch's place.</p>;
   return (
     <VStack gap={2}>
       {items.map((m) => (
@@ -177,38 +178,34 @@ export function ListingView(v: ListingViewProps) {
   const banner = listingBanner(v, l.id, unclaimed);
   const site = l.website_url ? safeHref(l.website_url) : null;
   return (
-    <Page me={v.me} banner={banner}>
+    <Page
+      me={v.me}
+      banner={banner}
+      hero={
+        <div className="voto-product voto-cover-band" data-tint={tintOf(l.name)}>
+          <div className="voto-inner voto-product-grid">
+            <span className="voto-product-logo"><ProductLogo src={l.logo_url} name={l.name} size={128} /></span>
+            <div className="voto-product-text">
+              <h1 className="voto-title">{l.name}</h1>
+              {l.tagline ? <p className="voto-lead">{l.tagline}</p> : null}
+              <p className="voto-line">{[v.launch ? `Launch day ${formatPtDay(v.launch.day)}` : "", labelOf(l.category), l.platforms.map(labelOf).join(", ")].filter(Boolean).join(" · ")}</p>
+              <div className="voto-hero-actions">
+                {!unclaimed && v.launch?.state === "live" && v.state !== "revealed" ? (
+                  <VoteButton state={voteStateOf(v)} signInHref={`/sign-in?next=${encodeURIComponent(`/listings/${l.id}`)}`} onVote={v.onVote} onTakeBack={v.onTakeBack} size="lg" />
+                ) : null}
+                {site ? <Button label="Visit website" variant="secondary" size="lg" href={site} rel="noopener noreferrer nofollow ugc" /> : null}
+                <Button label="Report" variant="ghost" size="lg" href={v.me ? reportPath : `/sign-in?next=${encodeURIComponent(reportPath)}`} />
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+    >
       <Layout
        contentWidth={1120}
         padding={6}
         content={
-          <VStack gap={6}>
-            <HStack gap={4} wrap="wrap" justify="between" vAlign="center">
-              <HStack gap={4} vAlign="center">
-                <ProductLogo src={l.logo_url} name={l.name} size={96} />
-                <VStack gap={1}>
-                  <Heading level={1} type="display-2">{l.name}</Heading>
-                  {l.tagline ? <Text color="secondary">{l.tagline}</Text> : null}
-                </VStack>
-              </HStack>
-              <HStack gap={2} wrap="wrap" vAlign="center">
-                {!unclaimed && v.launch?.state === "live" && v.state !== "revealed" ? (
-                  <VoteButton state={voteStateOf(v)} signInHref={`/sign-in?next=${encodeURIComponent(`/listings/${l.id}`)}`} onVote={v.onVote} onTakeBack={v.onTakeBack} />
-                ) : null}
-                {site ? <Button label="Visit website" variant="secondary" href={site} rel="noopener noreferrer nofollow ugc" /> : null}
-                <Button label="Report" variant="ghost" href={v.me ? reportPath : `/sign-in?next=${encodeURIComponent(reportPath)}`} />
-              </HStack>
-            </HStack>
-            <HStack gap={2} wrap="wrap" vAlign="center">
-              <Badge label={labelOf(l.category)} variant="neutral" />
-              {l.platforms.map((p) => <Token key={p} label={labelOf(p)} size="sm" />)}
-              {v.launch ? (
-                <HStack gap={1} vAlign="center">
-                  <StatusDot variant={v.launch.state === "live" ? "accent" : "neutral"} label={`Launch state: ${v.launch.state}`} />
-                  <Text color="secondary" size="sm">Launch day {formatPtDay(v.launch.day)}</Text>
-                </HStack>
-              ) : null}
-            </HStack>
+          <VStack gap={8}>
             {v.state === "revealed" && v.result ? (
               <Card padding={4} variant="muted">
                 <HStack gap={3} wrap="wrap" vAlign="center">
@@ -217,23 +214,24 @@ export function ListingView(v: ListingViewProps) {
                 </HStack>
               </Card>
             ) : null}
-            <Divider />
-            <Grid columns={{ minWidth: 320, max: 2 }} gap={6}>
-              <Card padding={5}>
-                <MetadataList title="Links">
+            <div className="voto-facts">
+              <div className="voto-fact">
+                <h2 className="voto-name">Links</h2>
+                <MetadataList>
                   {l.website_url ? <MetadataListItem label="Website"><RealLink url={l.website_url} /></MetadataListItem> : null}
                   {l.app_store_url ? <MetadataListItem label="App Store"><RealLink url={l.app_store_url} /></MetadataListItem> : null}
                   {l.pricing_url ? <MetadataListItem label="Pricing page"><RealLink url={l.pricing_url} /></MetadataListItem> : null}
                   {l.source_repo ? <MetadataListItem label="Source repo"><RealLink url={l.source_repo} label={repoLabel(l.source_repo)} /></MetadataListItem> : null}
                   {l.source_repo && l.stars_frozen !== null ? <MetadataListItem label="Ranker stars"><Text>{l.stars_frozen} at 00:01 PT on the launch day</Text></MetadataListItem> : null}
                 </MetadataList>
-              </Card>
-              <Card padding={5}>
+              </div>
+              <div className="voto-fact">
+                <h2 className="voto-name">Price</h2>
                 <PriceFacts l={l} />
-              </Card>
-            </Grid>
+              </div>
+            </div>
             <VStack gap={3}>
-              <Heading level={2}>Mentions elsewhere</Heading>
+              <h2 className="voto-h2">Mentions elsewhere</h2>
               <Mentions items={v.mentions} />
             </VStack>
           </VStack>

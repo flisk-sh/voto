@@ -9,3 +9,12 @@ export function LockIcon(props: SVGProps<SVGSVGElement>) {
     </svg>
   );
 }
+
+/** The plus in the open place after the last launch. */
+export function PlusIcon() {
+  return (
+    <svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
+      <path d="M16 6v20M6 16h20" />
+    </svg>
+  );
+}

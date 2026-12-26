@@ -1,6 +1,4 @@
-import { Text, VStack } from "@astryxdesign/core";
 import { useEffect, useState } from "react";
-import { formatPt } from "../lib/time";
 
 /** "5 h 12 min" until an instant; "less than a minute" at the very end. */
 export function timeLeft(ms: number): string {
@@ -18,13 +16,6 @@ export function DayClock({ endsAt, locked }: { endsAt: string; locked: boolean }
     return () => clearInterval(t);
   }, []);
   const left = now === null ? null : Date.parse(endsAt) - now;
-  return (
-    <div className="voto-clock">
-      <VStack gap={1}>
-        <Text color="secondary" size="sm">{left === null ? "The day ends at" : left <= 0 ? "The day has ended" : "The day ends in"}</Text>
-        <div className="voto-clock-time">{left === null ? "24:00 PT" : left <= 0 ? "Counting" : timeLeft(left)}</div>
-        <Text color="secondary" size="sm" className="voto-wide">{locked ? "Votes are locked." : "Votes stay sealed until then."} Next day: {formatPt(endsAt)}</Text>
-      </VStack>
-    </div>
-  );
+  const when = left === null ? <>Votes open at <b>24:00 PT</b></> : left <= 0 ? <b>The day has ended. Counting the votes.</b> : <>Votes open in <b>{timeLeft(left)}</b></>;
+  return <p className="voto-clock">{when}{locked && (left === null || left > 0) ? ". Voting is closed for today." : null}</p>;
 }

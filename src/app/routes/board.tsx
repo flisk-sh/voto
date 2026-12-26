@@ -1,13 +1,17 @@
-import { Badge, Banner, Button, Card, EmptyState, Grid, Heading, HStack, Layout, Link, SegmentedControl, SegmentedControlItem, Skeleton, Text, Token, useToast, VStack } from "@astryxdesign/core";
+import { Badge, Banner, Button, HStack, Layout, Link, SegmentedControl, SegmentedControlItem, Skeleton, Text, Token, useToast, VStack } from "@astryxdesign/core";
 import { useEffect, useMemo, useState } from "react";
 import { useLoaderData } from "react-router";
 import type { PartnerCard } from "../../adapters/ads/client";
 import { addDays } from "../../domain/launch/calendar";
+import { BallotBox } from "../components/ballot-box";
 import { DayClock } from "../components/day-clock";
-import { type LaunchCardData, LaunchRow } from "../components/launch-row";
+import { PlusIcon } from "../components/icons";
+import { LaunchCard } from "../components/launch-card";
+import type { LaunchCardData } from "../components/launch-row";
 import { Listed, type ListedProduct } from "../components/listed";
 import { Page } from "../components/page";
 import { Partner } from "../components/partner";
+import { HowRankingWorks } from "../components/rules";
 import { VoteButton, type VoteState } from "../components/vote-button";
 import type { Me } from "../context";
 import { loadOverlay } from "../lib/session-client";
@@ -62,75 +66,62 @@ export function BoardView(v: BoardViewProps) {
   const lockedBanner = v.locked ? <Banner status="warning" title="Votes for today locked at 22:00 Pacific Time." description="Results open after the day ends at 24:00 PT." /> : undefined;
   const errorBanner = v.voteError ? <Banner status="error" title={v.voteError} /> : undefined;
   const yesterday = v.board ? `/days/${addDays(v.board.day, -1)}` : null;
+  const logos = (v.listed ?? []).flatMap((p) => (p.logo_url ? [p.logo_url] : []));
   return (
-    <Page me={v.me} banner={lockedBanner ?? errorBanner} current="/">
+    <Page
+      me={v.me}
+      banner={lockedBanner ?? errorBanner}
+      current="/"
+      hero={
+        <div className="voto-hero">
+          <div className="voto-inner voto-hero-grid">
+            <div className="voto-hero-text">
+              <h1 className="voto-title">Vote in secret.<br />Count at midnight.</h1>
+              <p className="voto-lead">Every launch gets one day. Nobody sees how it is doing until the day ends, not even its maker.</p>
+              <div className="voto-hero-actions">
+                <Button label="Launch your product" href="/submit" variant="primary" size="lg" />
+                {v.me ? <Token label={`My votes: ${v.voted.length}`} color="orange" /> : <Button label="Sign in to vote" href="/sign-in" variant="secondary" size="lg" />}
+              </div>
+              {v.board ? <DayClock endsAt={v.board.next_day_starts_at} locked={v.locked} /> : null}
+            </div>
+            <BallotBox logos={logos} />
+          </div>
+        </div>
+      }
+    >
       <Layout
-       contentWidth={1120}
+        contentWidth={1120}
         padding={6}
         content={
-          <VStack gap={6}>
-            <div className="voto-hero">
-              <div className="voto-hero-grid">
-                <VStack gap={4}>
-                  <VStack gap={2}>
-                    <HStack gap={3} vAlign="center" wrap="wrap">
-                      <Heading level={1} type="display-3">Today's launches</Heading>
-                      <Badge label={v.locked ? "Votes locked" : "Sealed"} variant={v.locked ? "warning" : "info"} />
-                    </HStack>
-                    <Text color="secondary">{v.board ? `${formatPtDay(v.board.day)} (Pacific Time). Votes are sealed until the day ends.` : "Votes are sealed until the day ends."}</Text>
-                  </VStack>
+          <div className="voto-page">
+            <VStack gap={5}>
+              <HStack gap={4} wrap="wrap" justify="between" vAlign="end">
+                <VStack gap={2}>
                   <HStack gap={3} vAlign="center" wrap="wrap">
-                    <Button label="Launch your product" href="/submit" variant="primary" />
-                    {v.me ? <Token label={`My votes: ${v.voted.length}`} color="orange" /> : <span className="voto-wide"><Button label="Sign in to vote" href="/sign-in" variant="secondary" /></span>}
+                    <h2 className="voto-h2">Today's launches</h2>
+                    <Badge label={v.locked ? "Votes locked" : "Sealed"} variant={v.locked ? "warning" : "neutral"} />
                   </HStack>
+                  <p className="voto-sub">{v.board ? `${formatPtDay(v.board.day)}, Pacific Time.` : null}{v.board?.launches.length ? " The order is shuffled for you and stays the same all day." : null}</p>
                 </VStack>
-                {v.board ? <DayClock endsAt={v.board.next_day_starts_at} locked={v.locked} /> : null}
-              </div>
-            </div>
-            {yesterday ? (
-              <HStack gap={4} wrap="wrap" justify="between" vAlign="center">
-                <SegmentedControl label="Today or past day" value="today" onChange={(x) => x === "past" && window.location.assign(yesterday)}>
-                  <SegmentedControlItem value="today" label="Today" />
-                  <SegmentedControlItem value="past" label="Past day" />
-                </SegmentedControl>
-                <Link href={yesterday}>See yesterday's results</Link>
+                {yesterday ? (
+                  <HStack gap={4} wrap="wrap" vAlign="center">
+                    <Link href={yesterday}>See yesterday's results</Link>
+                    <SegmentedControl label="Today or past day" value="today" onChange={(x) => x === "past" && window.location.assign(yesterday)}>
+                      <SegmentedControlItem value="today" label="Today" />
+                      <SegmentedControlItem value="past" label="Past day" />
+                    </SegmentedControl>
+                  </HStack>
+                ) : null}
               </HStack>
-            ) : null}
-            <VStack gap={3}>
               <BoardBody {...v} />
-              {v.board?.launches.length ? <Text color="secondary" size="sm">Shown in an order shuffled for you. It stays the same all day.</Text> : null}
             </VStack>
             {v.listed?.length ? <Listed products={v.listed} deferRows={v.deferRows} /> : null}
             <HowRankingWorks />
             {v.partner ? <Partner card={v.partner} /> : null}
-          </VStack>
+          </div>
         }
       />
     </Page>
-  );
-}
-
-const RULES = [
-  { title: "Sealed all day.", text: "Nobody sees counts or ranks until the day ends, makers included." },
-  { title: "Your own order.", text: "Everyone gets a different shuffle, so no slot is worth buying." },
-  { title: "Opened at the end.", text: "After the day ends, results open with every vote counted by how much it can be trusted." },
-];
-function HowRankingWorks() {
-  return (
-    <VStack gap={3}>
-      <Heading level={2}>How ranking works</Heading>
-      <Grid columns={{ minWidth: 240, max: 3 }} gap={3}>
-        {RULES.map((r, i) => (
-          <Card key={r.title} padding={5}>
-            <VStack gap={2}>
-              <HStack><Token label={`${i + 1}`} color="orange" /></HStack>
-              <Heading level={3}>{r.title}</Heading>
-              <Text color="secondary">{r.text}</Text>
-            </VStack>
-          </Card>
-        ))}
-      </Grid>
-    </VStack>
   );
 }
 
@@ -152,14 +143,13 @@ function BoardBody(v: BoardViewProps) {
     );
   if (v.state === "empty" || v.board.launches.length === 0)
     return (
-      <Card padding={6}>
-        <EmptyState
-          title="No launches yet today"
-          description="The next launch day starts at 00:01 Pacific Time. Come back then to see what launches."
-          actions={<Button label="Submit your product" href="/submit" variant="secondary" />}
-          isCompact
-        />
-      </Card>
+      <div className="voto-empty">
+        <VStack gap={1}>
+          <h3 className="voto-name">No launches yet today</h3>
+          <p className="voto-line">The next launch day starts at 00:01 Pacific Time. Pick a day for yours now.</p>
+        </VStack>
+        <Button label="Submit your product" href="/submit" variant="primary" size="lg" />
+      </div>
     );
   const board = v.board;
   if (v.deferRows)
@@ -167,9 +157,7 @@ function BoardBody(v: BoardViewProps) {
       <VStack gap={2}>
         <VStack gap={3} aria-busy="true">
           <Text color="secondary">Loading today's launches</Text>
-          {[0, 1, 2].map((i) => (
-            <Skeleton key={i} height={72} index={i} />
-          ))}
+          <Skeleton height={280} />
         </VStack>
         <noscript dangerouslySetInnerHTML={{ __html: plainLaunchList(board.launches) }} />
         <HStack gap={1} wrap="wrap">
@@ -179,13 +167,13 @@ function BoardBody(v: BoardViewProps) {
       </VStack>
     );
   return (
-    <VStack gap={2}>
-      <VStack gap={3}>
+    <VStack gap={5}>
+      <div className="voto-grid">
         {(v.launches ?? board.launches).map((l) => (
-          <LaunchRow
+          <LaunchCard
             key={l.launch_id}
             launch={l}
-            trailing={
+            vote={
               <VoteButton
                 state={voteState(v, l.launch_id)}
                 signInHref={`/sign-in?next=${encodeURIComponent(`/?vote=${l.launch_id}`)}`}
@@ -195,11 +183,15 @@ function BoardBody(v: BoardViewProps) {
             }
           />
         ))}
-      </VStack>
-      <HStack gap={1} wrap="wrap">
-        <Text color="secondary" size="sm">Next launch day starts</Text>
-        <Text color="secondary" size="sm"><PtTime at={board.next_day_starts_at} /></Text>
-      </HStack>
+        <div className="voto-launch voto-open-place">
+          <div className="voto-open" aria-hidden="true"><PlusIcon /></div>
+          <div>
+            <h3 className="voto-name"><a href="/submit">Your product</a></h3>
+            <p className="voto-line">Pick a day and launch it here.</p>
+          </div>
+        </div>
+      </div>
+      <p className="voto-meta">Next launch day starts <PtTime at={board.next_day_starts_at} /></p>
     </VStack>
   );
 }

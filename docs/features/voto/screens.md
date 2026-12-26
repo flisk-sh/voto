@@ -351,7 +351,7 @@ Each deviation, with the verdict. Before this section they lived only in `_autop
 | SCR-07 | StatusDot | `Badge` | Accepted: the Badge carries the state word, a dot alone does not. |
 | SCR-03, SCR-01 | an Astryx lock icon | a small custom `LockIcon` (`src/app/components/icons.tsx`) | Accepted: Astryx has no lock glyph in this build; it is an inline SVG with no outside request. |
 | SCR-11 | Dialog | a form on the page (Card, RadioList, TextArea) | Changed in the review fix lap: Astryx opens a Dialog from an effect, so with no script the page showed nothing. |
-| SCR-01 | a plain heading, rows beside a "How ranking" column | an ink hero with the time left in the day, rows at full width, "How ranking works" as three cards lower down | Changed 2026-12-26: Albert asked for a stronger design |
+| SCR-01 | a plain heading, rows beside a "How ranking" column | a sun-yellow band with the promise, the time left and a ballot box, launches as cards with a coloured cover, "How ranking works" as three small pictures lower down | Changed 2026-12-26: Albert asked for a stronger design |
 | SCR-07 | a table | one card per launch with the product's logo; the counts are in the tabs | Changed 2026-12-26: the table was cut off on a phone and showed no logos |
 | SCR-06 | Toast "Submitted" | a success Banner on the page with a link to My launches | Changed: the page changed straight after the Toast, so nobody could read it. |
 | SCR-06 | a relaunch is asked from the listing | a "What changed?" note and an "Ask for a relaunch" button inside the already-launched state | Added: the API needs the note (AC-09). |

@@ -36,7 +36,7 @@ const Opened = () => (
 );
 
 const RULES = [
-  { title: "Sealed all day.", text: "Nobody sees counts or ranks until the day ends, makers included.", art: <Sealed /> },
+  { title: "Hidden while it runs.", text: "Counts and ranks stay hidden until the day ends, makers included, so nobody wins by being ahead early.", art: <Sealed /> },
   { title: "Your own order.", text: "Everyone gets a different shuffle, so no slot is worth buying.", art: <Shuffled /> },
   { title: "Opened at the end.", text: "After the day ends, results open with every vote counted by how much it can be trusted.", art: <Opened /> },
 ];
@@ -44,7 +44,7 @@ const RULES = [
 export function HowRankingWorks() {
   return (
     <VStack gap={5}>
-      <h2 className="voto-h2">How ranking works</h2>
+      <h2 className="voto-h2">Why your vote matters</h2>
       <div className="voto-grid">
         {RULES.map((r) => (
           <div key={r.title} className="voto-rule">

@@ -34,7 +34,7 @@ Voto's own theme, **theme-voto**, is a thin override of `@astryxdesign/theme-neu
 
 - the neutral family seed to ink navy `#0F1B2D` (text and dark surfaces);
 - the accent family to Voto orange, seed `#C93A12` (primary action, the vote button's accent, sealed lock icon);
-- the page background tint to cool grey `#EEF1F4` in light mode.
+- the page background to warm cream `#FFF7E3` in light mode.
 
 | Token group | Source |
 |---|---|
@@ -98,7 +98,8 @@ No `NEW:` components yet. Voto-specific pieces (vote button, launch row, launch 
 ## Interaction & writing conventions
 
 - **Errors:** inline on the field (`Field` error) for forms; a `Banner` at the top of the page for page-level blocks (locked listing, vote lock, ban); a `Toast` only to confirm a finished action, never for an error that needs reading.
-- **Look:** flat, strong colour and big type, on white. The board opens with a sun-yellow band across the page (`Page` `hero`): the promise in 72 px, the time left, and a ballot box with logos of listed products over it (`BallotBox`, a picture only). Launches are cards with a coloured cover (`LaunchCard`), not a ranked list, because the order means nothing on Voto; on a phone they become rows. Listed products are open rows with no boxes (`Listed`), and each ranking rule has a small picture (`HowRankingWorks`). A product's page opens with a band in that product's own tint. All of it is in `theme/brand-css.ts`, on the colours of the logo; pages set no colour of their own, and text is never below 14 px in these parts.
+- **Look:** flat, strong colour and big type, on a warm cream ground (`pageTint`) with white cards. The board opens with a sun-yellow band across the page (`Page` `hero`): the promise in 62 px over flat sun rays, the time left, and a ballot box with logos of listed products over it (`BallotBox`, a picture only). Launches are cards with a coloured cover (`LaunchCard`), not a ranked list, because the order means nothing on Voto; on a phone they become rows. Listed products are open rows with no boxes (`Listed`), and each ranking rule has a small picture (`HowRankingWorks`). A product's page opens with a band in that product's own tint. All of it is in `theme/brand-css.ts`, on the colours of the logo; pages set no colour of their own, and text is never below 14 px in these parts.
+- **What the front page says:** it speaks to someone who wants to launch, and says that votes matter. That votes are hidden during the day is explained once, further down, with its reason; it is not the headline.
 - **Sealed day and numbers:** nothing that ends in a number may stand right before a Vote button (a date, for example): read aloud or as plain text it looks like a tally, and the seal probe reports it.
 - **Logos:** wherever a product is named as a row or a page title, its logo stands beside it (`ProductLogo`, `ProductHeading`).
 - **After a submit:** the page moves to the first field to fix, or to the Banner when there is none. A result is never left out of sight above a long form.

@@ -76,8 +76,8 @@ export function BoardView(v: BoardViewProps) {
         <div className="voto-hero">
           <div className="voto-inner voto-hero-grid">
             <div className="voto-hero-text">
-              <h1 className="voto-title">Vote in secret.<br />Count at midnight.</h1>
-              <p className="voto-lead">Every launch gets one day. Nobody sees how it is doing until the day ends, not even its maker.</p>
+              <h1 className="voto-title">Launch your product.<br />Every vote matters.</h1>
+              <p className="voto-lead">Get a whole day on the front page. People vote for what they like, and the winners are shown when the day ends.</p>
               <div className="voto-hero-actions">
                 <Button label="Launch your product" href="/submit" variant="primary" size="lg" />
                 {v.me ? <Token label={`My votes: ${v.voted.length}`} color="orange" /> : <Button label="Sign in to vote" href="/sign-in" variant="secondary" size="lg" />}
@@ -99,7 +99,7 @@ export function BoardView(v: BoardViewProps) {
                 <VStack gap={2}>
                   <HStack gap={3} vAlign="center" wrap="wrap">
                     <h2 className="voto-h2">Today's launches</h2>
-                    <Badge label={v.locked ? "Votes locked" : "Sealed"} variant={v.locked ? "warning" : "neutral"} />
+                    {v.locked ? <Badge label="Votes locked" variant="warning" /> : v.board?.launches.length ? <Badge label="Voting is open" variant="success" /> : null}
                   </HStack>
                   <p className="voto-sub">{v.board ? `${formatPtDay(v.board.day)}, Pacific Time.` : null}{v.board?.launches.length ? " The order is shuffled for you and stays the same all day." : null}</p>
                 </VStack>

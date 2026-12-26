@@ -16,6 +16,6 @@ export function DayClock({ endsAt, locked }: { endsAt: string; locked: boolean }
     return () => clearInterval(t);
   }, []);
   const left = now === null ? null : Date.parse(endsAt) - now;
-  const when = left === null ? <>Votes open at <b>24:00 PT</b></> : left <= 0 ? <b>The day has ended. Counting the votes.</b> : <>Votes open in <b>{timeLeft(left)}</b></>;
+  const when = left === null ? <>Results open at <b>24:00 PT</b></> : left <= 0 ? <b>The day has ended. Counting the votes.</b> : <>Results open in <b>{timeLeft(left)}</b></>;
   return <p className="voto-clock">{when}{locked && (left === null || left > 0) ? ". Voting is closed for today." : null}</p>;
 }

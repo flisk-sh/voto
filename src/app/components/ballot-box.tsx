@@ -5,6 +5,9 @@ const PLACES = [
   [8, 92, -12], [96, 20, 7], [196, 52, -6], [300, 6, 10], [384, 98, 14], [106, 124, 9], [292, 112, -9], [196, 168, 4],
 ] as const;
 
+/** The logo as a background, so one that does not load leaves a blank ballot and not a broken-image mark. */
+const cssUrl = (src: string) => `url("${src.replace(/["\\\s]/g, encodeURIComponent)}")`;
+
 /** The picture of the board: logos of products listed on Voto, over a ballot box. A picture only: it says nothing about votes, so it is hidden from assistive technology. */
 export function BallotBox({ logos }: { logos: string[] }) {
   const shown = logos.slice(0, PLACES.length);
@@ -13,7 +16,7 @@ export function BallotBox({ logos }: { logos: string[] }) {
     <div className="voto-box" aria-hidden="true">
       {shown.map((src, i) => {
         const [left, top, turn] = PLACES[from + i] ?? PLACES[0];
-        return <span key={src} className="voto-ballot" style={{ left, top, rotate: `${turn}deg` }}><img src={src} alt="" width={56} height={56} /></span>;
+        return <span key={src} className="voto-ballot" style={{ left, top, rotate: `${turn}deg`, backgroundImage: cssUrl(src) }} />;
       })}
       <svg viewBox="0 0 480 170" aria-hidden="true">
         <path d="M58 24 86 0h308l28 24z" fill={BRAND.boxDark} />

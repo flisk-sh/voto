@@ -25,6 +25,7 @@ exports[`markup baseline SCR-03 listing, a voter, the launch is live 1`] = `
 </div>
 <div>
 <a data-astryx-pressable="" href="/">Today</a>
+<a data-astryx-pressable="" href="/guide">Guide</a>
 <a data-astryx-pressable="" href="/me/launches">My launches</a>
 </div>
 </div>
@@ -237,6 +238,7 @@ exports[`markup baseline SCR-01 board, a visitor 1`] = `
 </div>
 <div>
 <a aria-current="page" data-astryx-pressable="" data-selected="selected" href="/">Today</a>
+<a data-astryx-pressable="" href="/guide">Guide</a>
 </div>
 </div>
 <div>
@@ -518,6 +520,7 @@ exports[`markup baseline SCR-01 board, a voter who voted, after the lock 1`] = `
 </div>
 <div>
 <a aria-current="page" data-astryx-pressable="" data-selected="selected" href="/">Today</a>
+<a data-astryx-pressable="" href="/guide">Guide</a>
 <a data-astryx-pressable="" href="/me/launches">My launches</a>
 </div>
 </div>
@@ -852,6 +855,7 @@ exports[`markup baseline SCR-07 my launches 1`] = `
 </div>
 <div>
 <a data-astryx-pressable="" href="/">Today</a>
+<a data-astryx-pressable="" href="/guide">Guide</a>
 <a aria-current="page" data-astryx-pressable="" data-selected="selected" href="/me/launches">My launches</a>
 </div>
 </div>
@@ -1059,6 +1063,7 @@ exports[`markup baseline SCR-02 results, a corrected final day with an award 1`]
 </div>
 <div>
 <a data-astryx-pressable="" href="/">Today</a>
+<a data-astryx-pressable="" href="/guide">Guide</a>
 </div>
 </div>
 <div>

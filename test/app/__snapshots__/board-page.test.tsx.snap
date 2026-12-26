@@ -53,6 +53,7 @@ exports[`SCR-01 as the server sends it: the light page a markup baseline of the 
 </div>
 <div>
 <a aria-current="page" data-astryx-pressable="" data-selected="selected" href="/">Today</a>
+<a data-astryx-pressable="" href="/guide">Guide</a>
 </div>
 </div>
 <div>

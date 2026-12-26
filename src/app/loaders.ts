@@ -15,6 +15,7 @@ import { type BadgeLoaderData, embedCode } from "./routes/badge";
 import type { BoardData, BoardLoaderData } from "./routes/board";
 import type { ClaimLoaderData } from "./routes/claim";
 import type { DayResultsData, ResultsLoaderData } from "./routes/dayResults";
+import type { GuideLoaderData } from "./routes/guide";
 import type { ListingData, ListingLoaderData, MentionData } from "./routes/listing";
 import type { ModCaseLoaderData, VoteRow, VotesView } from "./routes/modCase";
 import type { CaseItem, ModQueueLoaderData } from "./routes/modQueue";
@@ -229,6 +230,11 @@ export async function badgeLoader({ request, context, params }: LoaderArgs): Pro
     me, listingId: listing.id, name: listing.name, logoUrl: listing.logo_url, embed: embedCode(origin, listing.id), imageUrl: `/badge/${listing.id}.svg`,
     verifiedAt: listing.badge_verified_at ? new Date(listing.badge_verified_at).toISOString() : null, revealed: day?.state === "revealed" || day?.state === "final",
   };
+}
+
+/** SCR-15. The guide is only text: the one read is who is signed in, for the top of the page. */
+export async function guideLoader({ context }: LoaderArgs): Promise<GuideLoaderData> {
+  return { me: await loadMe(context) };
 }
 
 /** SCR-10. Starts (or reuses) the person's pending claim so the page can show the code (AC-30). Starting a claim twice returns the same open claim. */

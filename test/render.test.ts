@@ -13,10 +13,10 @@ describe("page shell", () => {
     expect(html.toLowerCase()).toContain("#c93a12");
   });
   test("every screen has a route module", async () => {
-    expect(pageRoutes.length).toBe(14);
+    expect(pageRoutes.length).toBe(15);
     const ids = pageRoutes.map((r) => r.id).sort();
     expect(ids[0]).toBe("SCR-01");
-    expect(ids[13]).toBe("SCR-14");
+    expect(ids[14]).toBe("SCR-15");
   });
   test("an unknown page is 404 HTML", async () => {
     const res = await worker.fetch(new Request("https://voto.test/no/such/page"), {} as any, {} as any);

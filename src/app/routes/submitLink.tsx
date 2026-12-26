@@ -53,7 +53,7 @@ export function SubmitLinkView(v: SubmitLinkViewProps) {
               </form>
             </Card>
             <Text size="sm" color="secondary" justify="center">
-              No link yet? <Link size="sm" href="/submit/form">Fill in the form by hand</Link>.
+              No link yet? <Link size="sm" href="/submit/form">Fill in the form by hand</Link>. First launch? <Link size="sm" href="/guide">Read the launch guide</Link>.
             </Text>
           </VStack>
         }

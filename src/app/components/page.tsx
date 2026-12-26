@@ -14,7 +14,10 @@ export interface PageProps {
 }
 
 /** Submitting has its own button ("Launch a product") in the bar and in the phone menu, so it is not a link here too. */
-const LINKS = [{ href: "/", label: "Today" }];
+const LINKS = [
+  { href: "/", label: "Today" },
+  { href: "/guide", label: "Guide" },
+];
 
 function navLinks(me: Me | null) {
   return [...LINKS, ...(me ? [{ href: "/me/launches", label: "My launches" }] : []), ...(me?.is_moderator ? [{ href: "/mod", label: "Review queue" }] : [])];

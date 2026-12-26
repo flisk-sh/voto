@@ -22,6 +22,7 @@ export function headFor(routeId: string | undefined, data: unknown, found = true
     case "SCR-11": return { title: `Report a listing | ${SITE}`, description: DEFAULT_DESCRIPTION, noindex: true };
     case "SCR-12": case "SCR-13": return { title: `Review queue | ${SITE}`, description: DEFAULT_DESCRIPTION, noindex: true };
     case "SCR-14": return { title: `Notices | ${SITE}`, description: DEFAULT_DESCRIPTION, noindex: true };
+    case "SCR-15": return { title: `How to launch on ${SITE}: the complete guide`, description: "Pick a day, write a clear listing, share it fairly and read your results: how to run a product launch on Voto from start to finish.", noindex: false };
     default: return { title: SITE, description: DEFAULT_DESCRIPTION, noindex: false };
   }
 }

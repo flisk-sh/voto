@@ -5,6 +5,7 @@ import BadgeRoute from "./routes/badge";
 import BoardRoute from "./routes/board";
 import ClaimRoute from "./routes/claim";
 import DayResultsRoute from "./routes/dayResults";
+import GuideRoute from "./routes/guide";
 import ListingRoute from "./routes/listing";
 import ModCaseRoute from "./routes/modCase";
 import ModQueueRoute from "./routes/modQueue";
@@ -31,4 +32,5 @@ export const routeComponents = [
   { id: "SCR-12", path: "/mod", Component: ModQueueRoute, ErrorBoundary: RouteError },
   { id: "SCR-13", path: "/mod/cases/:caseId", Component: ModCaseRoute, ErrorBoundary: RouteError },
   { id: "SCR-14", path: "/me/notice", Component: NoticeRoute, ErrorBoundary: RouteError },
+  { id: "SCR-15", path: "/guide", Component: GuideRoute, ErrorBoundary: RouteError },
 ];

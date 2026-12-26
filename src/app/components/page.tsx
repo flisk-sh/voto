@@ -16,6 +16,7 @@ export interface PageProps {
 const LINKS = [
   { href: "/", label: "Today" },
   { href: "/submit", label: "Submit" },
+  { href: "/guide", label: "Guide" },
 ];
 
 function navLinks(me: Me | null) {

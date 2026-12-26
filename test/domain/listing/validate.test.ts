@@ -17,10 +17,10 @@ describe("validateListing (AC-08)", () => {
     expect(fields(ok({ name: "x".repeat(60) }))).toEqual([]);
     expect(fields(ok({ name: "x".repeat(61) }))).toEqual(["name"]);
   });
-  test("tagline 1 to 70", () => {
+  test("tagline: optional, at most 70", () => {
     expect(fields(ok({ tagline: "x".repeat(70) }))).toEqual([]);
     expect(fields(ok({ tagline: "x".repeat(71) }))).toEqual(["tagline"]);
-    expect(fields(ok({ tagline: "" }))).toEqual(["tagline"]);
+    for (const tagline of ["", null, undefined]) expect(fields(ok({ tagline }))).toEqual([]); // optional
   });
   test("category 40, refunds 200, offer text 140", () => {
     expect(fields(ok({ category: "x".repeat(41) }))).toEqual(["category"]);

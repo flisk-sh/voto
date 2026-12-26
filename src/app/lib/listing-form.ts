@@ -20,6 +20,16 @@ export const CATEGORIES = ["developer-tools", "productivity", "design", "marketi
 
 /** The listing facts a Maker may still change while the launch is live (AC-23). */
 export const FACT_KEYS = ["pricing_model", "plans", "free_trial_days", "offer", "pricing_url", "refunds", "source_repo"] as const;
+/** A link as people type it: "acme.com" gets its https://. Anything that is not a bare web address is left as it was. */
+export function asUrl(text: string): string {
+  const t = text.trim();
+  return /^[^\s/:?#@]+\.[^\s/:?#@.]+(:\d+)?([/?#]\S*)?$/.test(t) ? `https://${t}` : t;
+}
+/** A source repo as a link: "owner/name" means GitHub, as the field says. */
+export function asRepoUrl(text: string): string {
+  const t = text.trim();
+  return /^[A-Za-z0-9-]+\/[\w.-]+$/.test(t) ? `https://github.com/${t}` : asUrl(t);
+}
 export const isPaid = (m: string) => m === "subscription" || m === "one_time";
 
 export const emptyForm = (): FormValues => ({
@@ -54,6 +64,7 @@ export function parseAmount(text: string): number {
 }
 
 const orNull = (s: string) => (s.trim() ? s.trim() : null);
+const urlOrNull = (s: string) => orNull(asUrl(s));
 
 /** The price facts and the other listing facts, in contract shape. */
 export function toFacts(v: FormValues) {
@@ -63,13 +74,13 @@ export function toFacts(v: FormValues) {
     plans: v.plans.map((p) => ({ name: p.name.trim(), amount_minor: parseAmount(p.amount), currency: p.currency.trim().toUpperCase(), billing_period: p.period })),
     free_trial_days: v.free_trial_days.trim() && days >= 1 ? Math.floor(days) : null,
     offer: v.offer_text.trim() || v.offer_ends_on ? { text: v.offer_text.trim(), ends_on: v.offer_ends_on } : null,
-    pricing_url: orNull(v.pricing_url), refunds: orNull(v.refunds), source_repo: orNull(v.source_repo),
+    pricing_url: urlOrNull(v.pricing_url), refunds: orNull(v.refunds), source_repo: orNull(asRepoUrl(v.source_repo)),
   };
 }
 
 export function toListing(v: FormValues) {
   return {
-    name: v.name.trim(), tagline: v.tagline.trim(), website_url: orNull(v.website_url), app_store_url: orNull(v.app_store_url), logo_url: orNull(v.logo_url),
+    name: v.name.trim(), tagline: v.tagline.trim(), website_url: urlOrNull(v.website_url), app_store_url: urlOrNull(v.app_store_url), logo_url: urlOrNull(v.logo_url),
     category: v.category.trim(), kind: v.kind, platforms: v.platforms, ...toFacts(v),
   };
 }
@@ -101,7 +112,7 @@ export const submittedMessage = (dayLabel: string) => `Submitted. Your launch is
 /** Is this text a link a person could have pasted (SCR-05 invalid state)? */
 export function isPastedLink(text: string): boolean {
   try {
-    const u = new URL(text.trim());
+    const u = new URL(asUrl(text));
     return (u.protocol === "http:" || u.protocol === "https:") && u.hostname.includes(".");
   } catch {
     return false;

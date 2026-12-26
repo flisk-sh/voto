@@ -13,9 +13,9 @@ export interface PageProps {
   children?: ReactNode;
 }
 
+/** Submitting has its own button ("Launch a product") in the bar and in the phone menu, so it is not a link here too. */
 const LINKS = [
   { href: "/", label: "Today" },
-  { href: "/submit", label: "Submit" },
   { href: "/guide", label: "Guide" },
 ];
 
@@ -54,6 +54,7 @@ export function Page({ me, banner, current, children }: PageProps) {
   );
   return (
     <AppShell
+      variant="wash"
       topNav={
         <TopNav
           label="Main"

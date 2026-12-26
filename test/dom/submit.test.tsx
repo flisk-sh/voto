@@ -65,3 +65,13 @@ describe("a claimed listing that never launched (AC-30)", () => {
     expect(dom.text()).not.toContain("Listing saved");
   });
 });
+
+test("a submit with empty fields moves the person to the first field to fix: the message is far above the button", async () => {
+  const m = await w.signIn();
+  dom = await openPage(w, "/submit/form", { cookie: m.cookie });
+  await dom.click([...dom.doc.querySelectorAll("button")].find((b) => b.textContent?.includes("Submit for launch"))!);
+  await dom.settle();
+  expect(dom.errors).toEqual([]);
+  expect(dom.text()).toContain("Some fields need fixing.");
+  expect(dom.doc.activeElement?.getAttribute("aria-invalid")).toBe("true");
+});

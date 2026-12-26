@@ -3,7 +3,7 @@ import { isSharedHost } from "../launch/product-key";
 export type PricingModel = "free" | "freemium" | "subscription" | "one_time" | "quote";
 export interface PlanInput { name: string; amount_minor: number; currency: string; billing_period: "once" | "month" | "year" }
 export interface ListingInput {
-  name: string; tagline: string; website_url?: string | null; app_store_url?: string | null; logo_url?: string | null;
+  name: string; tagline?: string | null; website_url?: string | null; app_store_url?: string | null; logo_url?: string | null;
   category: string; kind: string; platforms: string[]; pricing_model: PricingModel; plans?: PlanInput[];
   free_trial_days?: number | null; offer?: { text: string; ends_on: string } | null; pricing_url?: string | null;
   refunds?: string | null; source_repo?: string | null;
@@ -33,7 +33,7 @@ export function validateListing(input: ListingInput): FieldProblems {
   const i = (input ?? {}) as Record<string, any>;
   const len = (v: unknown) => (isStr(v) ? v.trim().length : 0);
   if (!isStr(i.name) || len(i.name) < 1 || i.name.length > 60) p.name = "Give the product a name of 1 to 60 characters.";
-  if (!isStr(i.tagline) || len(i.tagline) < 1 || i.tagline.length > 70) p.tagline = "The tagline must be 1 to 70 characters.";
+  if (i.tagline != null && (!isStr(i.tagline) || i.tagline.length > 70)) p.tagline = "The tagline can be at most 70 characters.";
   if (!isStr(i.category) || len(i.category) < 1 || i.category.length > 40) p.category = "Pick a category of 1 to 40 characters.";
   if (!KINDS.includes(i.kind)) p.kind = "Pick what you are launching: software, app, hardware or service.";
   if (!PRICING_MODELS.includes(i.pricing_model)) p.pricing_model = "Pick how it is priced: free, freemium, subscription, one time or quote.";

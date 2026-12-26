@@ -1,11 +1,12 @@
-import { Badge, Banner, Button, Card, EmptyState, Grid, Heading, HStack, Layout, Link, pixel, proportional, Skeleton, Tab as TabItem, TabList, Table, type TableColumn, Text, Timestamp, useTableSortable, useTableSortableState, VStack } from "@astryxdesign/core";
+import { Badge, Banner, Button, Card, EmptyState, Heading, HStack, Layout, Link, Skeleton, Tab as TabItem, TabList, Text, Timestamp, VStack } from "@astryxdesign/core";
 import { useLoaderData } from "react-router";
 import { liveAt } from "../../domain/launch/calendar";
 import { Page } from "../components/page";
+import { ProductLogo } from "../components/product-logo";
 import type { Me } from "../context";
 import { formatPt, formatPtDay } from "../lib/time";
 
-export interface MyLaunchRow { id: string; listing_id: string; day: string; state: string; is_relaunch: boolean; reject_reason: string | null; listing_name: string; /** Waiting on a day that already started without it: the Maker picks a new one. */ needs_day?: boolean }
+export interface MyLaunchRow { id: string; listing_id: string; day: string; state: string; is_relaunch: boolean; reject_reason: string | null; listing_name: string; logo_url?: string | null; /** Waiting on a day that already started without it: the Maker picks a new one. */ needs_day?: boolean }
 export interface MyLaunchesLoaderData { me: Me; rows: MyLaunchRow[]; tab: Tab; changed: { listing_id: string; name: string }[] }
 
 export type Tab = "all" | "scheduled" | "live" | "past";
@@ -38,54 +39,6 @@ export interface MyLaunchesViewProps {
   onFix?: (launchId: string) => void | Promise<void>;
 }
 
-type Row = MyLaunchRow & Record<string, unknown>;
-const COMPARATORS = { product: (a: Row, b: Row) => a.listing_name.localeCompare(b.listing_name), day: (a: Row, b: Row) => a.day.localeCompare(b.day), state: (a: Row, b: Row) => stateLine(a).label.localeCompare(stateLine(b).label) };
-
-const columnsFor = (onFix?: (launchId: string) => void | Promise<void>): TableColumn<Row>[] => [
-  {
-    key: "product",
-    header: "Product",
-    width: proportional(2),
-    sortable: true,
-    renderCell: (r) => (
-      <VStack gap={0.5}>
-        <Link href={`/listings/${r.listing_id}`}>{r.listing_name}</Link>
-        {r.is_relaunch ? <Text size="sm" color="secondary">Relaunch</Text> : null}
-      </VStack>
-    ),
-  },
-  {
-    key: "day",
-    header: "Day",
-    width: pixel(140),
-    sortable: true,
-    renderCell: (r) => <Timestamp value={liveAt(r.day)} format="date" timezoneID="America/Los_Angeles" hasTooltip={false} />,
-  },
-  {
-    key: "state",
-    header: "State",
-    width: proportional(3),
-    sortable: true,
-    renderCell: (r) => {
-      const s = stateLine(r);
-      return (
-        <VStack gap={1}>
-          <HStack gap={2} vAlign="center">
-            <Badge label={s.label} variant={s.variant} />
-          </HStack>
-          <Text size="sm" color="secondary">{s.detail}</Text>
-        </VStack>
-      );
-    },
-  },
-  {
-    key: "actions",
-    header: "Actions",
-    width: proportional(2),
-    renderCell: (r) => <RowActions r={r} onFix={onFix} />,
-  },
-];
-
 function RowActions({ r, onFix }: { r: MyLaunchRow; onFix?: (launchId: string) => void | Promise<void> }) {
   return (
     <HStack gap={2} wrap="wrap">
@@ -97,27 +50,28 @@ function RowActions({ r, onFix }: { r: MyLaunchRow; onFix?: (launchId: string) =
   );
 }
 
-function Summary({ rows }: { rows: MyLaunchRow[] }) {
-  const n = (tab: Tab) => rows.filter((r) => inTab(r, tab)).length;
-  const tiles = [{ label: "All launches", value: rows.length }, { label: "Scheduled", value: n("scheduled") }, { label: "Live", value: n("live") }, { label: "Past", value: n("past") }];
+/** One launch as a card: it reads the same on a phone, where a table was cut off at the state. */
+function LaunchCard({ r, onFix }: { r: MyLaunchRow; onFix?: (launchId: string) => void | Promise<void> }) {
+  const s = stateLine(r);
   return (
-    <Grid columns={{ minWidth: 160, max: 4, repeat: "fit" }} gap={3}>
-      {tiles.map((t) => (
-        <Card key={t.label} padding={4}>
+    <Card padding={4} elevation="low">
+      <HStack gap={4} wrap="wrap" justify="between" vAlign="center">
+        <HStack gap={4} vAlign="center">
+          <ProductLogo src={r.logo_url} name={r.listing_name} />
           <VStack gap={1}>
-            <Text type="label" color="secondary">{t.label}</Text>
-            <Heading level={2} accessibilityLevel={3}>{t.value}</Heading>
+            <HStack gap={2} wrap="wrap" vAlign="center">
+              <Heading level={2}><Link size="lg" weight="semibold" color="primary" href={`/listings/${r.listing_id}`}>{r.listing_name}</Link></Heading>
+              <Badge label={s.label} variant={s.variant} />
+              {r.is_relaunch ? <Badge label="Relaunch" variant="neutral" /> : null}
+            </HStack>
+            <Text size="sm" weight="medium">Launch day <Timestamp value={liveAt(r.day)} format="date" timezoneID="America/Los_Angeles" hasTooltip={false} /></Text>
+            <Text size="sm" color="secondary">{s.detail}</Text>
           </VStack>
-        </Card>
-      ))}
-    </Grid>
+        </HStack>
+        <RowActions r={r} onFix={onFix} />
+      </HStack>
+    </Card>
   );
-}
-
-function LaunchTable({ rows, onFix }: { rows: MyLaunchRow[]; onFix?: (launchId: string) => void | Promise<void> }) {
-  const { sortedData, sortConfig } = useTableSortableState<Row>({ data: rows as Row[], comparators: COMPARATORS });
-  const sort = useTableSortable<Row>(sortConfig);
-  return <Table<Row> data={sortedData} columns={columnsFor(onFix)} idKey="id" density="balanced" hasHover plugins={{ sort }} />;
 }
 
 export function MyLaunchesView(v: MyLaunchesViewProps) {
@@ -135,12 +89,11 @@ export function MyLaunchesView(v: MyLaunchesViewProps) {
           <VStack gap={5}>
             <HStack gap={3} wrap="wrap" hAlign="between" vAlign="center">
               <Heading level={1}>My launches</Heading>
-              <Button label="Submit a product" href="/submit" variant="primary" />
+              {v.rows.length ? <Button label="Submit a product" href="/submit" variant="primary" /> : null}
             </HStack>
-            {v.state !== "loading" && v.rows.length ? <Summary rows={v.rows} /> : null}
             <TabList value={tab} onChange={() => {}} hasDivider>
               {TABS.map((t) => (
-                <TabItem key={t.id} value={t.id} label={t.label} href={t.id === "all" ? "/me/launches" : `/me/launches?tab=${t.id}`} />
+                <TabItem key={t.id} value={t.id} label={v.rows.length ? `${t.label} ${v.rows.filter((r) => inTab(r, t.id)).length}` : t.label} href={t.id === "all" ? "/me/launches" : `/me/launches?tab=${t.id}`} />
               ))}
             </TabList>
             {v.state === "loading" ? (
@@ -150,7 +103,7 @@ export function MyLaunchesView(v: MyLaunchesViewProps) {
             ) : rows.length === 0 ? (
               <EmptyState title="Nothing here" description="No launches in this tab." />
             ) : (
-              <LaunchTable rows={rows} onFix={v.onFix} />
+              <VStack gap={3}>{rows.map((r) => <LaunchCard key={r.id} r={r} onFix={v.onFix} />)}</VStack>
             )}
             <Text size="sm" color="secondary">Times are Pacific Time.</Text>
           </VStack>

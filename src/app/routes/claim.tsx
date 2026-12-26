@@ -1,17 +1,19 @@
-import { Banner, Button, Card, CodeBlock, Divider, FormLayout, Heading, Layout, Link, Spinner, Text, TextInput, VStack } from "@astryxdesign/core";
+import { Banner, Button, Card, CodeBlock, Divider, FormLayout, Layout, Link, Spinner, Text, TextInput, VStack } from "@astryxdesign/core";
 import { useState } from "react";
 import { useLoaderData } from "react-router";
 import { Page } from "../components/page";
+import { ProductHeading } from "../components/product-heading";
 import type { Me } from "../context";
 
 export type ClaimState = "default" | "checking" | "claimed" | "proof_missing" | "already_claimed" | "banned" | "yours";
-export interface ClaimLoaderData { me: Me; listingId: string; name: string; code: string | null; claimId: string | null; state: "default" | "already_claimed" | "banned" | "yours"; badgeCode: string }
+export interface ClaimLoaderData { me: Me; listingId: string; name: string; logoUrl?: string | null; code: string | null; claimId: string | null; state: "default" | "already_claimed" | "banned" | "yours"; badgeCode: string }
 
 export interface ClaimViewProps {
   state: ClaimState;
   me: Me | null;
   listingId: string;
   name: string;
+  logoUrl?: string | null;
   code: string | null;
   badgeCode: string;
   onCheck?: () => void | Promise<void>;
@@ -47,7 +49,7 @@ export function ClaimView(v: ClaimViewProps) {
         padding={6}
         content={
           <VStack gap={4}>
-            <Heading level={1}>Claim {v.name}</Heading>
+            <ProductHeading title={`Claim ${v.name}`} name={v.name} logoUrl={v.logoUrl} />
             <Text color="secondary">Voto made this listing. Until it is claimed it can be read, but it never launches and takes no votes. Prove you run the website: put the claim code where only you can, then check.</Text>
             {blocked ? null : v.code === null ? (
               <Card padding={4}>
@@ -94,6 +96,7 @@ export default function ClaimRoute() {
       me={d.me}
       listingId={d.listingId}
       name={d.name}
+      logoUrl={d.logoUrl}
       code={claim.code}
       badgeCode={d.badgeCode}
       onStart={async () => {

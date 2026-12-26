@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import type { Me } from "../../src/app/context";
-import { emptyForm, type FormValues, formFromFields, isPastedLink, parseAmount, submittedMessage, toSubmit, validateForm } from "../../src/app/lib/listing-form";
+import { asRepoUrl, asUrl, emptyForm, type FormValues, formFromFields, isPastedLink, parseAmount, submittedMessage, toSubmit, validateForm } from "../../src/app/lib/listing-form";
 import { SubmitFormView, type SubmitFormViewProps, sendRelaunchRequest } from "../../src/app/routes/submitForm";
 import { SubmitLinkView } from "../../src/app/routes/submitLink";
 import { html, page, text } from "../support/render";
@@ -30,11 +30,31 @@ describe("SCR-05 paste link", () => {
     expect(t).toContain("Reading the page");
   });
   test("invalid: names the field and the fix", () => {
-    expect(text(html(<SubmitLinkView state="invalid" {...v} link="nope" />))).toContain("That is not a link. Paste an address that starts with https://.");
+    expect(text(html(<SubmitLinkView state="invalid" {...v} link="nope" />))).toContain("That is not a link. Paste an address such as https://example.com.");
   });
   test("what counts as a link", () => {
     expect(isPastedLink("https://acme.test/x")).toBe(true);
     for (const bad of ["acme", "ftp://acme.test", "javascript:alert(1)", "", "https://localhost"]) expect(isPastedLink(bad)).toBe(false);
+  });
+});
+
+describe("links as people type them", () => {
+  test("a bare web address gets https://, anything else is left as typed", () => {
+    expect(asUrl(" acme.test ")).toBe("https://acme.test");
+    expect(asUrl("acme.test/a?b=1")).toBe("https://acme.test/a?b=1");
+    expect(asUrl("acme.test:8080")).toBe("https://acme.test:8080");
+    for (const same of ["http://acme.test", "https://acme.test", "javascript:alert(1)", "me@acme.test", "acme", "two words.test", ""]) expect(asUrl(same)).toBe(same);
+    expect(isPastedLink("acme.test")).toBe(true);
+  });
+  test("a source repo can be owner/name, as the field says", () => {
+    expect(asRepoUrl("ada/acme.js")).toBe("https://github.com/ada/acme.js");
+    expect(asRepoUrl("gitlab.com/ada/acme")).toBe("https://gitlab.com/ada/acme");
+    const v: FormValues = { ...filled, website_url: "acme.test", source_repo: "ada/acme" };
+    expect(validateForm(v, today)).toEqual({});
+    expect(toSubmit(v).listing).toMatchObject({ website_url: "https://acme.test", source_repo: "https://github.com/ada/acme" });
+  });
+  test("a form without a tagline is ready to submit", () => {
+    expect(validateForm({ ...filled, tagline: "" }, today)).toEqual({});
   });
 });
 
@@ -59,7 +79,7 @@ describe("SCR-06 states", () => {
     const problems = validateForm(values, today);
     expect(Object.keys(problems).sort()).toEqual(["day", "offer.ends_on", "plans", "tagline"]);
     const t = text(html(<SubmitFormView {...base} state="field_errors" values={values} problems={problems} />));
-    expect(t).toContain("The tagline must be 1 to 70 characters.");
+    expect(t).toContain("The tagline can be at most 70 characters.");
     expect(t).toContain("A paid product needs at least one plan with a price.");
     expect(t).toContain("A launch offer needs an end date.");
     expect(t).toContain("Pick a launch day from 2 to 60 days ahead.");

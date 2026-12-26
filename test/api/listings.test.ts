@@ -23,6 +23,19 @@ describe("submitListing (AC-07, AC-08, AC-09, AC-11)", () => {
     expect(body.listing.locked).toBe(false);
     expect((await w.repos.launches.getDay("2026-12-15"))!.launch_count).toBe(1);
   });
+  test("the tagline is optional: a listing without one says so everywhere, also after its name changes", async () => {
+    const m = await w.signIn();
+    for (const [i, tagline] of [undefined, null, "", "  "].entries()) {
+      const body = await expectContract("submitListing", await submit(m.cookie, { tagline, website_url: `https://none${i}.example.test` }, `2026-12-${15 + i}`), 201);
+      expect(body.listing.tagline).toBe("");
+    }
+    const { listing } = await expectContract("submitListing", await submit(m.cookie, { tagline: "" }), 201);
+    const patch = async (body: object) => (await expectContract("updateListing", await w.call("PATCH", `/api/v1/listings/${listing.id}`, { cookie: m.cookie, body }), 200)).tagline;
+    expect(await patch({ name: "Renamed Product" })).toBe("");
+    expect(await patch({ tagline: "Now with a tagline" })).toBe("Now with a tagline");
+    expect(await patch({ name: "Again" })).toBe("Now with a tagline");
+    expect(await patch({ tagline: "" })).toBe("");
+  });
   test("a paid listing keeps its plans and a source repo is kept", async () => {
     const m = await w.signIn();
     const plans = [{ name: "Pro", amount_minor: 900, currency: "USD", billing_period: "month" }];

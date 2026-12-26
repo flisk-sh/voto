@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useLoaderData } from "react-router";
 import { Page } from "../components/page";
 import type { Me } from "../context";
-import { isPastedLink, markImportAsked } from "../lib/listing-form";
+import { asUrl, isPastedLink, markImportAsked } from "../lib/listing-form";
 
 export type SubmitLinkState = "default" | "importing" | "invalid";
 export interface SubmitLinkLoaderData { me: Me; link: string; invalid: boolean }
@@ -34,7 +34,7 @@ export function SubmitLinkView(v: SubmitLinkViewProps) {
               <Text color="secondary" justify="center" textWrap="balance">Paste one link: your website, an app store page, a package page, a source repo or a Product Hunt page. We fill in the form for you to check.</Text>
             </VStack>
             <Card padding={6} width="100%">
-              <form method="get" action="/submit/form" onSubmit={v.onSubmit ? (e) => { e.preventDefault(); v.onSubmit?.(); } : undefined}>
+              <form noValidate method="get" action="/submit/form" onSubmit={v.onSubmit ? (e) => { e.preventDefault(); v.onSubmit?.(); } : undefined}>
                 <FormLayout>
                   <TextInput
                     label="Link to your product"
@@ -45,7 +45,7 @@ export function SubmitLinkView(v: SubmitLinkViewProps) {
                     placeholder="https://"
                     isRequired
                     isDisabled={importing}
-                    status={v.state === "invalid" ? { type: "error", message: "That is not a link. Paste an address that starts with https://." } : undefined}
+                    status={v.state === "invalid" ? { type: "error", message: "That is not a link. Paste an address such as https://example.com." } : undefined}
                   />
                   <Button label={importing ? "Reading the page" : "Fill in the form"} type="submit" variant="primary" isLoading={importing} />
                   {importing ? <Spinner label="Reading the page" /> : null}
@@ -53,7 +53,7 @@ export function SubmitLinkView(v: SubmitLinkViewProps) {
               </form>
             </Card>
             <Text size="sm" color="secondary" justify="center">
-              No link yet? <Link href="/submit/form">Fill in the form by hand</Link>. First launch? <Link href="/guide">Read the launch guide</Link>.
+              No link yet? <Link size="sm" href="/submit/form">Fill in the form by hand</Link>. First launch? <Link size="sm" href="/guide">Read the launch guide</Link>.
             </Text>
           </VStack>
         }
@@ -83,9 +83,10 @@ export default function SubmitLinkRoute() {
       }}
       onSubmit={() => {
         if (!isPastedLink(link)) return setInvalid(true);
+        const url = asUrl(link);
         setBusy(true);
-        markImportAsked(link); // this click is the ask: the next page reads the link without another one
-        window.location.assign(`/submit/form?link=${encodeURIComponent(link.trim())}`);
+        markImportAsked(url); // this click is the ask: the next page reads the link without another one
+        window.location.assign(`/submit/form?link=${encodeURIComponent(url)}`);
       }}
     />
   );

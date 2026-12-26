@@ -1,12 +1,13 @@
 import { Badge, Banner, Button, Card, EmptyState, Grid, Heading, HStack, InfoTip, Layout, Link, MetadataList, MetadataListItem, ProgressBar, Skeleton, Text, Timestamp, VStack } from "@astryxdesign/core";
 import { useLoaderData } from "react-router";
 import { Page } from "../components/page";
+import { ProductHeading } from "../components/product-heading";
 import type { Me } from "../context";
 import { formatPtDay } from "../lib/time";
 
 export interface MakerView { votes_received: number; not_counted: { automated: number; coordinated_groups: number; low_trust_accounts: number } }
 export interface LaunchResultsData { launch_id: string; day: string; rank: number | null; score: number; corrected_at: string | null; awards: { period_kind: string; period_key: string; place: number }[]; maker_view?: MakerView }
-export interface MyResultsLoaderData { me: Me; name: string; listingId: string; launchId: string; results: LaunchResultsData | null; sealed: boolean; day: string; pulled: boolean; isMaker: boolean }
+export interface MyResultsLoaderData { me: Me; name: string; logoUrl?: string | null; listingId: string; launchId: string; results: LaunchResultsData | null; sealed: boolean; day: string; pulled: boolean; isMaker: boolean }
 
 export type MyResultsState = "default" | "sealed" | "corrected" | "pulled" | "public_only" | "loading";
 
@@ -17,7 +18,7 @@ export const GROUPS: { key: keyof MakerView["not_counted"]; label: string; help:
   { key: "low_trust_accounts", label: "Low-trust accounts", help: "Votes from accounts that are too new or too quiet to count in full." },
 ];
 
-export interface MyResultsViewProps { state: MyResultsState; me: Me | null; name: string; listingId: string; day: string; results: LaunchResultsData | null }
+export interface MyResultsViewProps { state: MyResultsState; me: Me | null; name: string; logoUrl?: string | null; listingId: string; day: string; results: LaunchResultsData | null }
 
 function Stat({ label, value }: { label: string; value: number }) {
   return (
@@ -44,7 +45,7 @@ export function MyResultsView(v: MyResultsViewProps) {
         padding={6}
         content={
           <VStack gap={4}>
-            <Heading level={1}>{v.name ? `Results for ${v.name}` : "Results"}</Heading>
+            <ProductHeading title={v.name ? `Results for ${v.name}` : "Results"} name={v.name} logoUrl={v.logoUrl} />
             {v.state === "loading" ? (
               <VStack gap={2}><Skeleton height={96} /><Skeleton height={96} /></VStack>
             ) : v.state === "sealed" || v.state === "pulled" || !r ? (
@@ -104,5 +105,5 @@ export function resultsStateOf(d: MyResultsLoaderData): MyResultsState {
 
 export default function MyResultsRoute() {
   const d = useLoaderData() as MyResultsLoaderData;
-  return <MyResultsView state={resultsStateOf(d)} me={d.me} name={d.name} listingId={d.listingId} day={d.day} results={d.results} />;
+  return <MyResultsView state={resultsStateOf(d)} me={d.me} name={d.name} logoUrl={d.logoUrl} listingId={d.listingId} day={d.day} results={d.results} />;
 }

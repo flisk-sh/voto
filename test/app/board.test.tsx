@@ -39,8 +39,8 @@ describe("SCR-01 board states (AC-01, AC-02, AC-03, AC-05, AC-06)", () => {
     for (const n of [1, 2, 3]) expect(t).toContain(`Product ${n}`);
     expect(t).toContain("Tagline 1");
     expect(t).toContain("Free");
-    expect(t).toContain("ios");
-    expect(t).toContain("tools");
+    expect(t).toContain("iOS");
+    expect(t).toContain("Tools");
     expect(pressable(html(<BoardView {...base} />)).length).toBe(3);
   });
   test("AC-01/AC-02: a sealed board shows no count and no rank anywhere, for a Maker or a Visitor", () => {

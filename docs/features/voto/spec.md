@@ -139,7 +139,7 @@ Traceability:
 
 ### AC-07 (US-03) — happy path
 **Given** a Voter is signed in
-**When** the Voter submits a product with a name, tagline, website, category, kind, platforms, pricing model and a launch day from 2 to 60 days ahead
+**When** the Voter submits a product with a name, an optional tagline, website, category, kind, platforms, pricing model and a launch day from 2 to 60 days ahead
 **Then** the system creates the listing, makes the Voter its Maker, confirms the launch day, and says the launch goes live at 00:01 Pacific Time that day
 
 ### AC-08 (US-03) — error

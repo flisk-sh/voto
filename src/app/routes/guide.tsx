@@ -145,10 +145,10 @@ export const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
     title: "Build a listing that earns the click",
     body: (
       <>
-        <P>Sign in with GitHub, open <A href="/submit">Submit</A> and paste a link: your website, an app store page, a package page, a source repo or a Product Hunt page. Voto fills in what it can find and marks those fields as imported. Treat them as a first draft.</P>
+        <P>Sign in with GitHub, press <A href="/submit">Launch a product</A> and paste a link: your website, an app store page, a package page, a source repo or a Product Hunt page. Voto fills in what it can find and marks those fields as imported. Treat them as a first draft.</P>
         <P>On the board, people see your logo, name, tagline, price, category and platforms. That is all you have to make them stop. There is no long description to save a weak tagline, so your website has to tell the rest of the story.</P>
         <H3>The tagline: 70 characters</H3>
-        <P>Say what the product does for someone, in words they would use. Then read it to a person who has never seen it and ask what the product is. If they cannot tell you, write it again.</P>
+        <P>You can leave it empty, but a good one is what makes people stop. Say what the product does for someone, in words they would use. Then read it to a person who has never seen it and ask what the product is. If they cannot tell you, write it again.</P>
         <Facts label="Tagline examples" heads={{ id: "Vague", good: "Clear", why: "What changed" }} rows={TAGLINES} />
         <Small>These products are made up, to show the difference.</Small>
         <P>If the imported tagline ends with “…”, your page description was too long and was cut. Write a new one.</P>

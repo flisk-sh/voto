@@ -1,11 +1,13 @@
 import type { ISODateString } from "@astryxdesign/core";
-import { Banner, Button, Card, CheckboxList, CheckboxListItem, DateInput, Divider, FieldStatus, FormLayout, Grid, Heading, HStack, InfoTip, Layout, NumberInput, Selector, Text, TextArea, TextInput, Thumbnail, VStack } from "@astryxdesign/core";
-import { useEffect, useState } from "react";
+import { Banner, Button, Card, CheckboxList, CheckboxListItem, DateInput, Divider, FieldStatus, FormLayout, Grid, Heading, HStack, InfoTip, Layout, NumberInput, Selector, Text, TextArea, TextInput, VStack } from "@astryxdesign/core";
+import { type Ref, useEffect, useRef, useState } from "react";
 import { useLoaderData } from "react-router";
 import { isSharedHost } from "../../domain/launch/product-key";
 import { Page } from "../components/page";
+import { ProductLogo } from "../components/product-logo";
 import type { Me } from "../context";
-import { CATEGORIES, dayRange, type FormValues, importListing, isPaid, KINDS, type Period, PLATFORMS, PRICING_MODELS, submittedMessage, takeImportAsked, toFacts, toSubmit, validateForm } from "../lib/listing-form";
+import { labelOf } from "../lib/labels";
+import { asUrl, CATEGORIES, dayRange, type FormValues, importListing, isPaid, KINDS, type Period, PLATFORMS, PRICING_MODELS, submittedMessage, takeImportAsked, toFacts, toSubmit, validateForm } from "../lib/listing-form";
 import { formatPtDay } from "../lib/time";
 
 export type SubmitFormState = "default" | "import_ready" | "importing" | "imported" | "import_failed" | "import_limited" | "field_errors" | "already_launched" | "submitting" | "live_edit" | "day_move_closed" | "price_update" | "submitted";
@@ -45,8 +47,11 @@ export interface SubmitFormViewProps {
   /** The pasted link, shown while the page waits for the person to ask for it to be read (N11). */
   importLink?: string | null;
   onImport?: () => void;
+  /** The box around the message at the top, which the page moves to after a submit: the button is a long scroll below it. */
+  answerRef?: Ref<HTMLDivElement>;
 }
 
+const asOptions = (codes: string[]) => codes.map((value) => ({ value, label: labelOf(value) }));
 const iso = (d: string | undefined) => (d ? (d as ISODateString) : undefined);
 
 /** Asks a Moderator for a relaunch after a material change; returns an error message, or null when it was sent (AC-09). */
@@ -106,7 +111,7 @@ export function SubmitFormView(v: SubmitFormViewProps) {
   const banner = importBanner ? undefined : formBanner(v, p, live, priceOnly);
 
   return (
-    <Page me={v.me} banner={banner}>
+    <Page me={v.me} banner={banner ? <div ref={v.answerRef} tabIndex={-1} style={{ outline: "none" }}>{banner}</div> : undefined}>
       <Layout
        contentWidth={1120}
         padding={6}
@@ -128,35 +133,37 @@ export function SubmitFormView(v: SubmitFormViewProps) {
               </Card>
             ) : null}
             {importBanner}
-            <FormLayout>
+            {v.state === "submitted" ? <SubmittedCard values={values} /> : <FormLayout>
               <VStack gap={4}>
                 {showBasics ? (
                   <Card padding={6}>
                     <VStack gap={4}>
-                      <FormSectionHeader title="Basics" description="What Visitors see first on your listing." />
+                      <FormSectionHeader title="Basics" description="What people see first on your listing." />
                       <HStack gap={3} wrap="wrap" vAlign="end">
-                        {values.logo_url ? <Thumbnail src={values.logo_url} alt="" label={values.name || "Logo"} /> : null}
+                        {values.logo_url ? <ProductLogo src={asUrl(values.logo_url)} name={values.name} /> : null}
                         <TextInput label="Logo address" description={mark("logo_url")} value={values.logo_url} onChange={(x) => set({ logo_url: x })} isOptional isDisabled={locked} status={err("logo_url")} />
                       </HStack>
                       <Grid columns={{ minWidth: 260 }} gap={4}>
                         <TextInput label="Name" description={mark("name")} value={values.name} onChange={(x) => set({ name: x })} isRequired isDisabled={locked} status={err("name")} />
-                        <TextInput label="Tagline" description={mark("tagline") ?? `${values.tagline.length} of 70 characters`} value={values.tagline} onChange={(x) => set({ tagline: x })} isRequired isDisabled={locked} status={err("tagline")} />
-                        <TextInput label="Website" description={mark("website_url")} type="url" value={values.website_url} onChange={(x) => set({ website_url: x })} isDisabled={locked} status={err("website_url")} />
+                        <TextInput label="Tagline" labelTooltip="One line under the name, up to 70 characters." description={mark("tagline") ?? (values.tagline.length > 60 ? `${values.tagline.length} of 70 characters` : undefined)} value={values.tagline} onChange={(x) => set({ tagline: x })} isOptional isDisabled={locked} status={err("tagline")} />
+                        <TextInput label="Website" labelTooltip="Your product's own site. A product with only an app store page can leave this empty." placeholder="https://" description={mark("website_url")} type="url" value={values.website_url} onChange={(x) => set({ website_url: x })} isDisabled={locked} status={err("website_url")} />
                         <TextInput label="App store page" description={mark("app_store_url")} type="url" value={values.app_store_url} onChange={(x) => set({ app_store_url: x })} isOptional isDisabled={locked} status={err("app_store_url")} />
-                        <Selector label="Category" description={mark("category")} options={CATEGORIES} value={values.category} onChange={(x) => set({ category: x })} isRequired isDisabled={locked} status={err("category")} />
-                        <Selector label="Kind" description={mark("kind")} options={KINDS} value={values.kind} onChange={(x) => set({ kind: x })} isRequired isDisabled={locked} />
+                        <Selector label="Category" description={mark("category")} options={asOptions(CATEGORIES)} value={values.category} onChange={(x) => set({ category: x })} isRequired isDisabled={locked} status={err("category")} />
+                        <Selector label="Kind" description={mark("kind")} options={asOptions(KINDS)} value={values.kind} onChange={(x) => set({ kind: x })} isRequired isDisabled={locked} />
                       </Grid>
                       <CheckboxList label="Platforms" description={mark("platforms")} value={values.platforms} onChange={(x) => set({ platforms: x })} isRequired isDisabled={locked} status={err("platforms")}>
-                        {PLATFORMS.map((pl) => (
-                          <CheckboxListItem key={pl} value={pl} label={pl} />
-                        ))}
+                        <Grid columns={{ minWidth: 130 }} gap={1}>
+                          {PLATFORMS.map((pl) => (
+                            <CheckboxListItem key={pl} value={pl} label={labelOf(pl)} />
+                          ))}
+                        </Grid>
                       </CheckboxList>
                     </VStack>
                   </Card>
                 ) : null}
                 <Card padding={6}>
                   <VStack gap={4}>
-                    <FormSectionHeader title="Pricing" description="What the listing tells Visitors it costs." help="Plans are shown exactly as you enter them. Keep them in step with your pricing page." />
+                    <FormSectionHeader title="Pricing" description="What your product costs." help="Plans are shown exactly as you enter them. Keep them in step with your pricing page." />
                     <Selector label="Pricing" description={mark("pricing_model")} options={PRICING_MODELS} value={values.pricing_model || undefined} onChange={(x) => set({ pricing_model: x as FormValues["pricing_model"] })} isRequired status={err("pricing_model")} />
                     {values.plans.map((pl, i) => {
                       const setPlan = (patch: Partial<(typeof values.plans)[number]>) => set({ plans: values.plans.map((x, j) => (j === i ? { ...x, ...patch } : x)) });
@@ -167,7 +174,7 @@ export function SubmitFormView(v: SubmitFormViewProps) {
                               <TextInput label={`Plan ${i + 1} name`} description={i === 0 ? mark("plans") : undefined} value={pl.name} onChange={(x) => setPlan({ name: x })} status={err(`plans[${i}].name`)} />
                               <TextInput label={`Plan ${i + 1} price`} value={pl.amount} onChange={(x) => setPlan({ amount: x })} status={err(`plans[${i}].amount_minor`)} />
                               <TextInput label="Currency" value={pl.currency} onChange={(x) => setPlan({ currency: x })} status={err(`plans[${i}].currency`)} />
-                              <Selector label="Billed" options={["once", "month", "year"]} value={pl.period} onChange={(x) => setPlan({ period: x as Period })} />
+                              <Selector label="Billed" options={[{ value: "once", label: "Once" }, { value: "month", label: "Every month" }, { value: "year", label: "Every year" }]} value={pl.period} onChange={(x) => setPlan({ period: x as Period })} />
                             </Grid>
                             <HStack gap={2}>
                               <Button label="Remove plan" variant="secondary" size="sm" onClick={() => set({ plans: values.plans.filter((_, j) => j !== i) })} />
@@ -187,8 +194,8 @@ export function SubmitFormView(v: SubmitFormViewProps) {
                       ) : null}
                       <TextInput label="Pricing page" description={mark("pricing_url")} type="url" value={values.pricing_url} onChange={(x) => set({ pricing_url: x })} isOptional status={err("pricing_url")} />
                       <TextInput label="Refunds" value={values.refunds} onChange={(x) => set({ refunds: x })} isOptional status={err("refunds")} />
-                      <TextInput label="Source repo" description="owner/name, if your product is open source." value={values.source_repo} onChange={(x) => set({ source_repo: x })} isOptional status={err("source_repo")} />
-                      <TextInput label="Launch offer" description="Shown until its end date." value={values.offer_text} onChange={(x) => set({ offer_text: x })} isOptional status={err("offer.text")} />
+                      <TextInput label="Source repo" labelTooltip="If your product is open source: owner/name on GitHub, or a full link." placeholder="owner/name" value={values.source_repo} onChange={(x) => set({ source_repo: x })} isOptional status={err("source_repo")} />
+                      <TextInput label="Launch offer" labelTooltip="Shown until its end date." value={values.offer_text} onChange={(x) => set({ offer_text: x })} isOptional status={err("offer.text")} />
                       <DateInput label="Offer ends on" value={iso(values.offer_ends_on)} onChange={(x) => set({ offer_ends_on: x ?? "" })} hasClear isOptional status={err("offer.ends_on")} />
                     </Grid>
                   </VStack>
@@ -215,11 +222,27 @@ export function SubmitFormView(v: SubmitFormViewProps) {
                   <Button label="Submit for launch" variant="primary" isLoading={submitting} onClick={v.onSubmit} />
                 </HStack>
               </VStack>
-            </FormLayout>
+            </FormLayout>}
           </VStack>
         }
       />
     </Page>
+  );
+}
+
+/** What was sent, in place of the form: a second press of the submit button would only be refused. */
+function SubmittedCard({ values }: { values: FormValues }) {
+  return (
+    <Card padding={6}>
+      <HStack gap={4} vAlign="center">
+        <ProductLogo src={asUrl(values.logo_url)} name={values.name} />
+        <VStack gap={1}>
+          <Heading level={2}>{values.name}</Heading>
+          {values.tagline.trim() ? <Text>{values.tagline}</Text> : null}
+          <Text color="secondary" size="sm">You can change the listing, or get the badge for your site, in My launches.</Text>
+        </VStack>
+      </HStack>
+    </Card>
   );
 }
 
@@ -286,7 +309,20 @@ export default function SubmitFormRoute() {
     const res = await fetch(url, { method, headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
     return { res, json: (await res.json().catch(() => ({}))) as { code?: string; message?: string; details?: { fields?: Record<string, string>; listing_id?: string } } };
   };
+  // The submit button is a long way below the message at the top, so after each answer the page goes to the first field to fix, or to the message.
+  const answerRef = useRef<HTMLDivElement>(null);
+  const [answers, setAnswers] = useState(0);
+  useEffect(() => {
+    if (!answers) return;
+    const target = document.querySelector<HTMLElement>('main [aria-invalid="true"]') ?? answerRef.current;
+    target?.scrollIntoView({ block: "center" });
+    target?.focus({ preventScroll: true });
+  }, [answers]);
   const submit = async () => {
+    await sendForm();
+    setAnswers((n) => n + 1);
+  };
+  const sendForm = async () => {
     setTouched(true);
     setServerProblems({});
     if (Object.keys(validateForm(values, data.today, { withDay: !live && !edit })).length) return setState(edit ? state : "field_errors");
@@ -327,6 +363,7 @@ export default function SubmitFormRoute() {
       already={already}
       message={message}
       onSubmit={submit}
+      answerRef={answerRef}
       relaunchNote={relaunchNote}
       onRelaunchNoteChange={setRelaunchNote}
       relaunchSent={relaunchSent}

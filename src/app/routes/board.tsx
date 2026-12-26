@@ -1,8 +1,9 @@
-import { Badge, Banner, Button, Card, Divider, EmptyState, Grid, Heading, HStack, Layout, Link, SegmentedControl, SegmentedControlItem, Skeleton, Text, Token, useToast, VStack } from "@astryxdesign/core";
+import { Badge, Banner, Button, Card, EmptyState, Grid, Heading, HStack, Layout, Link, SegmentedControl, SegmentedControlItem, Skeleton, Text, Token, useToast, VStack } from "@astryxdesign/core";
 import { useEffect, useMemo, useState } from "react";
 import { useLoaderData } from "react-router";
 import type { PartnerCard } from "../../adapters/ads/client";
 import { addDays } from "../../domain/launch/calendar";
+import { DayClock } from "../components/day-clock";
 import { type LaunchCardData, LaunchRow } from "../components/launch-row";
 import { Listed, type ListedProduct } from "../components/listed";
 import { Page } from "../components/page";
@@ -68,52 +69,68 @@ export function BoardView(v: BoardViewProps) {
         padding={6}
         content={
           <VStack gap={6}>
-            <HStack gap={4} wrap="wrap" justify="between" vAlign="end">
-              <VStack gap={2}>
-                <HStack gap={3} vAlign="center" wrap="wrap">
-                  <Heading level={1}>Today's launches</Heading>
-                  <Badge label={v.locked ? "Votes locked" : "Sealed"} variant={v.locked ? "warning" : "info"} />
-                </HStack>
-                <Text color="secondary">{v.board ? `${formatPtDay(v.board.day)} (Pacific Time). Votes are sealed until the day ends.` : "Votes are sealed until the day ends."}</Text>
-                {yesterday ? <Text color="secondary" size="sm">Shown in an order shuffled for you. It stays the same all day.</Text> : null}
-              </VStack>
-              {yesterday ? (
+            <div className="voto-hero">
+              <div className="voto-hero-grid">
+                <VStack gap={4}>
+                  <VStack gap={2}>
+                    <HStack gap={3} vAlign="center" wrap="wrap">
+                      <Heading level={1} type="display-3">Today's launches</Heading>
+                      <Badge label={v.locked ? "Votes locked" : "Sealed"} variant={v.locked ? "warning" : "info"} />
+                    </HStack>
+                    <Text color="secondary">{v.board ? `${formatPtDay(v.board.day)} (Pacific Time). Votes are sealed until the day ends.` : "Votes are sealed until the day ends."}</Text>
+                  </VStack>
+                  <HStack gap={3} vAlign="center" wrap="wrap">
+                    <Button label="Launch your product" href="/submit" variant="primary" />
+                    {v.me ? <Token label={`My votes: ${v.voted.length}`} color="orange" /> : <span className="voto-wide"><Button label="Sign in to vote" href="/sign-in" variant="secondary" /></span>}
+                  </HStack>
+                </VStack>
+                {v.board ? <DayClock endsAt={v.board.next_day_starts_at} locked={v.locked} /> : null}
+              </div>
+            </div>
+            {yesterday ? (
+              <HStack gap={4} wrap="wrap" justify="between" vAlign="center">
                 <SegmentedControl label="Today or past day" value="today" onChange={(x) => x === "past" && window.location.assign(yesterday)}>
                   <SegmentedControlItem value="today" label="Today" />
                   <SegmentedControlItem value="past" label="Past day" />
                 </SegmentedControl>
-              ) : null}
-            </HStack>
-            <Grid columns={{ minWidth: 320, max: 2 }} gap={6}>
-              <VStack gap={3}>
-                <BoardBody {...v} />
-              </VStack>
-              <VStack gap={4}>
-                <Card padding={5}>
-                  <VStack gap={3}>
-                    <Heading level={2}>How ranking works</Heading>
-                    <Text><Text weight="bold">Sealed all day.</Text> Nobody sees counts or ranks until the day ends, makers included.</Text>
-                    <Divider />
-                    <Text><Text weight="bold">Your own order.</Text> Everyone gets a different shuffle, so no slot is worth buying.</Text>
-                    <Divider />
-                    <Text color="secondary">Everyone votes in secret. After the day ends, results open with every vote counted by how much it can be trusted.</Text>
-                  </VStack>
-                </Card>
-                <Card padding={5}>
-                  <HStack gap={3} vAlign="center" justify="between" wrap="wrap">
-                    <Heading level={3} accessibilityLevel={2}>Your votes today</Heading>
-                    {v.me ? <Token label={`My votes: ${v.voted.length}`} color="orange" /> : <Link href="/sign-in">Sign in to vote</Link>}
-                  </HStack>
-                </Card>
-                {yesterday ? <Link href={yesterday}>See yesterday's results</Link> : null}
-              </VStack>
-            </Grid>
+                <Link href={yesterday}>See yesterday's results</Link>
+              </HStack>
+            ) : null}
+            <VStack gap={3}>
+              <BoardBody {...v} />
+              {v.board?.launches.length ? <Text color="secondary" size="sm">Shown in an order shuffled for you. It stays the same all day.</Text> : null}
+            </VStack>
             {v.listed?.length ? <Listed products={v.listed} deferRows={v.deferRows} /> : null}
+            <HowRankingWorks />
             {v.partner ? <Partner card={v.partner} /> : null}
           </VStack>
         }
       />
     </Page>
+  );
+}
+
+const RULES = [
+  { title: "Sealed all day.", text: "Nobody sees counts or ranks until the day ends, makers included." },
+  { title: "Your own order.", text: "Everyone gets a different shuffle, so no slot is worth buying." },
+  { title: "Opened at the end.", text: "After the day ends, results open with every vote counted by how much it can be trusted." },
+];
+function HowRankingWorks() {
+  return (
+    <VStack gap={3}>
+      <Heading level={2}>How ranking works</Heading>
+      <Grid columns={{ minWidth: 240, max: 3 }} gap={3}>
+        {RULES.map((r, i) => (
+          <Card key={r.title} padding={5}>
+            <VStack gap={2}>
+              <HStack><Token label={`${i + 1}`} color="orange" /></HStack>
+              <Heading level={3}>{r.title}</Heading>
+              <Text color="secondary">{r.text}</Text>
+            </VStack>
+          </Card>
+        ))}
+      </Grid>
+    </VStack>
   );
 }
 
@@ -135,11 +152,12 @@ function BoardBody(v: BoardViewProps) {
     );
   if (v.state === "empty" || v.board.launches.length === 0)
     return (
-      <Card padding={8}>
+      <Card padding={6}>
         <EmptyState
           title="No launches yet today"
           description="The next launch day starts at 00:01 Pacific Time. Come back then to see what launches."
-          actions={<Button label="Submit your product" href="/submit" variant="primary" />}
+          actions={<Button label="Submit your product" href="/submit" variant="secondary" />}
+          isCompact
         />
       </Card>
     );

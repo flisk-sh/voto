@@ -38,10 +38,10 @@ export function launchesRepo(db: D1Like) {
         throw e;
       }
     },
-    /** A submit in one batch: the listing and its plans, the launch day, the launch, and a case when flagged. */
-    async submit(listing: ListingIn, launch: { id: string; day: string; state: string; spam_reason?: string | null }, flaggedCaseId: string | null, now: number) {
+    /** A submit in one batch: the listing and its plans, the launch day, the launch, and a case when flagged. `saved`: the listing exists already (a claimed one launching for the first time). */
+    async submit(listing: ListingIn, launch: { id: string; day: string; state: string; spam_reason?: string | null }, flaggedCaseId: string | null, now: number, saved = false) {
       const stmts = [
-        ...listingInsertStmts(db, listing, now),
+        ...(saved ? [] : listingInsertStmts(db, listing, now)),
         db.prepare("insert or ignore into launch_day (day, created_at, updated_at) values (?, ?, ?)").bind(launch.day, now, now),
         db.prepare("insert into launch (id, listing_id, maker_id, day, state, is_relaunch, spam_reason, created_at, updated_at) values (?,?,?,?,?,0,?,?,?)")
           .bind(launch.id, listing.id, listing.maker_id, launch.day, launch.state, launch.spam_reason ?? null, now, now),
@@ -54,6 +54,7 @@ export function launchesRepo(db: D1Like) {
         await db.batch(stmts);
       } catch (e) {
         if (isUnique(e, "product_key") || isUnique(e, "app_store_key")) throw await uniqueKeyOutcome(db, listing.product_key, listing.app_store_key);
+        if (isUnique(e, "launch.listing_id")) throw new Outcome("product.already_launched", { listing_id: listing.id });
         throw e;
       }
     },

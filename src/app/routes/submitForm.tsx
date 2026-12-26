@@ -19,7 +19,7 @@ export interface SubmitFormLoaderData {
   /** The pasted link the page reads after it opens (a POST from the browser, never from opening the address). */
   importLink?: string | null;
   /** Set when an existing listing is being edited. */
-  edit: { listingId: string; launchId: string | null; live: boolean; dayLocked: boolean; priceOnly: boolean } | null;
+  edit: { listingId: string; launchId: string | null; /** Claimed and never launched: submitting gives it its first launch. */ canLaunch: boolean; live: boolean; dayLocked: boolean; priceOnly: boolean } | null;
 }
 
 export interface SubmitFormViewProps {
@@ -280,7 +280,8 @@ export default function SubmitFormRoute() {
   const [relaunchSent, setRelaunchSent] = useState(false);
   const [relaunchError, setRelaunchError] = useState<string | null>(null);
   const live = state === "live_edit" || state === "price_update";
-  const problems = touched ? { ...validateForm(values, data.today, { withDay: !live && !data.edit }), ...serverProblems } : serverProblems;
+  const edit = data.edit?.canLaunch ? null : data.edit; // a first launch is sent as a submit, with its day
+  const problems = touched ? { ...validateForm(values, data.today, { withDay: !live && !edit }), ...serverProblems } : serverProblems;
   const send = async (url: string, method: string, body: unknown) => {
     const res = await fetch(url, { method, headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
     return { res, json: (await res.json().catch(() => ({}))) as { code?: string; message?: string; details?: { fields?: Record<string, string>; listing_id?: string } } };
@@ -288,10 +289,9 @@ export default function SubmitFormRoute() {
   const submit = async () => {
     setTouched(true);
     setServerProblems({});
-    if (Object.keys(validateForm(values, data.today, { withDay: !live && !data.edit })).length) return setState(data.edit ? state : "field_errors");
+    if (Object.keys(validateForm(values, data.today, { withDay: !live && !edit })).length) return setState(edit ? state : "field_errors");
     const before = state;
     setState("submitting");
-    const edit = data.edit;
     const { res, json } = edit
       ? await send(`/api/v1/listings/${edit.listingId}`, "PATCH", live ? toFacts(values) : { ...toSubmit(values).listing })
       : await send("/api/v1/listings", "POST", toSubmit(values));

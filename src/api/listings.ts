@@ -55,15 +55,23 @@ export const handlers: Record<string, Handler> = {
     if (!key) throw fail({ website_url: "Give a website or an app store page." });
 
     const known = await ctx.deps.repos.listings.getByAnyKey(key, appStoreKey(f.app_store_url)); // AC-09, AC-30: the website host or the app store page
-    if (known) throw new Outcome(known.maker_id === null ? "listing.unclaimed" : "product.already_launched", { listing_id: known.id }, 409);
+    // A claimed listing that never had a launch (Voto listed it itself) gets its first one here. A pulled or rejected launch counts as one, so this is no way around a Moderator.
+    const first = known?.maker_id === account.id && !(await ctx.deps.repos.launches.getByListing(known.id)).length ? known : null;
+    if (known && !first) throw new Outcome(known.maker_id === null ? "listing.unclaimed" : "product.already_launched", { listing_id: known.id }, 409);
     if ((await ctx.deps.repos.launches.countByMakerAndDay(account.id, day)) >= MAX_SUBMISSIONS_PER_DAY)
       throw fail({ day: `You can submit at most ${MAX_SUBMISSIONS_PER_DAY} products for one launch day.` });
 
     const reason = await spamReason(f, ctx.deps);
     const launchId = ctx.deps.newId();
-    const listingId = ctx.deps.newId();
+    const listingId = first?.id ?? ctx.deps.newId();
     const row = toRow(listingId, account.id, f, key);
-    await ctx.deps.repos.launches.submit(row, { id: launchId, day, state: reason ? "flagged" : "scheduled", spam_reason: reason }, reason ? ctx.deps.newId() : null, now);
+    if (first) {
+      const other = await ctx.deps.repos.listings.getByAnyKey(key, row.app_store_key ?? null, first.id);
+      if (other) throw new Outcome(other.maker_id === null ? "listing.unclaimed" : "product.already_launched", { listing_id: other.id }, 409);
+      await ctx.deps.repos.listings.update(first.id, row, row.plans ?? [], now);
+      await ctx.deps.snapshots.dropListing(first.id);
+    }
+    await ctx.deps.repos.launches.submit(row, { id: launchId, day, state: reason ? "flagged" : "scheduled", spam_reason: reason }, reason ? ctx.deps.newId() : null, now, !!first);
     const listing = (await ctx.deps.repos.listings.get(listingId))!;
     const launch = (await ctx.deps.repos.launches.get(launchId))!;
     return ok({ listing: await listingBody(ctx.deps, listing, launch), launch: launchBody(launch) }, 201);

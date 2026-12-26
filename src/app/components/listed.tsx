@@ -1,4 +1,5 @@
 import { Avatar, Badge, Card, Grid, Heading, HStack, Item, Link, Skeleton, Text, VStack } from "@astryxdesign/core";
+import { labelOf } from "../lib/labels";
 
 /** A product Voto listed itself: facts only, no launch id, so nothing here can be voted on. */
 export interface ListedProduct { id: string; name: string; tagline: string; category: string; logo_url: string | null; from_flisk: boolean }
@@ -32,7 +33,7 @@ export function Listed({ products, deferRows }: { products: ListedProduct[]; /**
                     <>
                       <Text>{p.tagline}</Text>
                       <HStack gap={2} wrap="wrap" vAlign="center">
-                        <Badge label={p.category} variant="neutral" />
+                        <Badge label={labelOf(p.category)} variant="neutral" />
                         {p.from_flisk ? <Badge label="From Flisk" variant="info" /> : null}
                       </HStack>
                     </>

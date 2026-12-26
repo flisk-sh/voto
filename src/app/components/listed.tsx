@@ -1,5 +1,6 @@
-import { Avatar, Badge, Card, Grid, Heading, HStack, Item, Link, Skeleton, Text, VStack } from "@astryxdesign/core";
+import { Badge, Card, Grid, Heading, HStack, Item, Link, Skeleton, Text, VStack } from "@astryxdesign/core";
 import { labelOf } from "../lib/labels";
+import { ProductLogo } from "./product-logo";
 
 /** A product Voto listed itself: facts only, no launch id, so nothing here can be voted on. */
 export interface ListedProduct { id: string; name: string; tagline: string; category: string; logo_url: string | null; from_flisk: boolean }
@@ -21,14 +22,15 @@ export function Listed({ products, deferRows }: { products: ListedProduct[]; /**
             </noscript>
           </>
         ) : (
-          <Grid columns={{ minWidth: 320, max: 2 }} gap={3}>
+          <Grid columns={{ minWidth: 300, max: 3 }} gap={3}>
             {products.map((p) => (
-              <Card key={p.id} padding={2}>
+              <div key={p.id} className="voto-lift">
+              <Card padding={2}>
                 <Item
                   density="spacious"
                   align="start"
-                  startContent={<Avatar src={p.logo_url ?? undefined} name={p.name} alt="" size={48} shape="rounded" tooltip={false} />}
-                  label={<Heading level={3} weight="semibold"><Link href={`/listings/${p.id}`}>{p.name}</Link></Heading>}
+                  startContent={<ProductLogo src={p.logo_url} name={p.name} size={48} />}
+                  label={<Heading level={3} weight="semibold"><Link weight="semibold" color="primary" href={`/listings/${p.id}`}>{p.name}</Link></Heading>}
                   description={
                     <>
                       <Text>{p.tagline}</Text>
@@ -40,6 +42,7 @@ export function Listed({ products, deferRows }: { products: ListedProduct[]; /**
                   }
                 />
               </Card>
+              </div>
             ))}
           </Grid>
         )}

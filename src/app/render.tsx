@@ -1,6 +1,7 @@
 import { generateThemeCSS, Theme } from "@astryxdesign/core/theme";
 import { renderToString } from "react-dom/server";
 import { createStaticHandler, createStaticRouter, StaticRouterProvider } from "react-router";
+import { BRAND_CSS } from "../../theme/brand-css";
 import { votoTheme } from "../../theme/theme-voto";
 import { LIVE_TTL_SECONDS } from "../adapters/cache/snapshots";
 import { ptDay, voteLockAt } from "../domain/launch/calendar";
@@ -82,7 +83,7 @@ export async function renderPage(request: Request, deps?: Deps): Promise<Respons
   const leaf = context.matches.at(-1)?.route.id;
   const url = new URL(request.url);
   const canonical = `${url.origin}${url.pathname}`; // no query: a sign-in token or a link must never be copied into a tag
-  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${headTags(headFor(leaf, failed ? undefined : context.loaderData[leaf ?? ""], status !== 404), canonical)}${siteKey ? `<meta name="voto-turnstile-key" content="${esc(siteKey)}">` : ""}<script defer data-domain="voto.flisk.si" src="https://flisk.sh/a.js"></script><link rel="stylesheet" href="https://flisk.si/assets/fonts/flisk-sans.css?v=1"><link rel="stylesheet" href="/assets/reset.css"><link rel="stylesheet" href="/assets/astryx.css"><style>${themeCss}${HEADLINE_CSS}</style></head><body><script src="https://flisk.si/assets/bar.js" data-product="Voto" data-icon="voto" data-accent="#C93A12" data-text="Product launches with sealed votes, weighted by trust." defer></script><div id="root">${body}</div>${data}<script type="module" src="/assets/client.js"></script></body></html>`;
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${headTags(headFor(leaf, failed ? undefined : context.loaderData[leaf ?? ""], status !== 404), canonical)}${siteKey ? `<meta name="voto-turnstile-key" content="${esc(siteKey)}">` : ""}<script defer data-domain="voto.flisk.si" src="https://flisk.sh/a.js"></script><link rel="stylesheet" href="https://flisk.si/assets/fonts/flisk-sans.css?v=1"><link rel="stylesheet" href="/assets/reset.css"><link rel="stylesheet" href="/assets/astryx.css"><style>${themeCss}${HEADLINE_CSS}${BRAND_CSS}</style></head><body><script src="https://flisk.si/assets/bar.js" data-product="Voto" data-icon="voto" data-accent="#C93A12" data-text="Product launches with sealed votes, weighted by trust." defer></script><div id="root">${body}</div>${data}<script type="module" src="/assets/client.js"></script></body></html>`;
   const boardOk = status === 200 && !failed && !!(context.loaderData["SCR-01"] as { board?: unknown } | undefined)?.board;
   if (snap && deps && boardOk) await deps.snapshots.put("page", snap.id, snap.state, html, snap.version, LIVE_TTL_SECONDS).catch(() => {});
   return htmlResponse(html, status);

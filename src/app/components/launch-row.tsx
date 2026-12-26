@@ -21,15 +21,16 @@ export interface LaunchCardData {
 /** One launch as its own Card: logo, name, tagline, price, category and platforms, with the vote control or the score at the end. */
 export function LaunchRow({ launch, trailing, marker }: { launch: LaunchCardData; trailing?: ReactNode; marker?: ReactNode }) {
   return (
-    <Card padding={2}>
+    <div className="voto-lift">
+    <Card padding={3} elevation="low">
       <Item
         density="spacious"
         align="start"
         marker={marker}
         startContent={<ProductLogo src={launch.logo_url} name={launch.name} />}
         label={
-          <Heading level={3} weight="semibold">
-            <Link href={`/listings/${launch.listing_id}`}>{launch.name}</Link>
+          <Heading level={3}>
+            <Link size="lg" weight="semibold" color="primary" href={`/listings/${launch.listing_id}`}>{launch.name}</Link>
           </Heading>
         }
         description={
@@ -47,5 +48,6 @@ export function LaunchRow({ launch, trailing, marker }: { launch: LaunchCardData
         endContent={trailing}
       />
     </Card>
+    </div>
   );
 }

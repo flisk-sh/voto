@@ -2,9 +2,10 @@ import { Badge, Banner, Button, Card, CodeBlock, Heading, HStack, Layout, Link, 
 import { useState } from "react";
 import { useLoaderData } from "react-router";
 import { Page } from "../components/page";
+import { ProductHeading } from "../components/product-heading";
 import type { Me } from "../context";
 
-export interface BadgeLoaderData { me: Me; listingId: string; name: string; embed: string; imageUrl: string; verifiedAt: string | null; revealed: boolean }
+export interface BadgeLoaderData { me: Me; listingId: string; name: string; logoUrl?: string | null; embed: string; imageUrl: string; verifiedAt: string | null; revealed: boolean }
 export type BadgeState = "default" | "verifying" | "verified" | "not_found";
 
 /** The snippet a Maker pastes on their site. The image and the link both come from this site; the listing text never goes in. */
@@ -15,6 +16,7 @@ export interface BadgeViewProps {
   state: BadgeState;
   me: Me | null;
   name: string;
+  logoUrl?: string | null;
   listingId: string;
   embed: string;
   imageUrl: string;
@@ -37,7 +39,7 @@ export function BadgeView(v: BadgeViewProps) {
         padding={6}
         content={
           <VStack gap={4}>
-            <Heading level={1}>Launch badge for {v.name}</Heading>
+            <ProductHeading title={`Launch badge for ${v.name}`} name={v.name} logoUrl={v.logoUrl} />
             <Text color="secondary">Put this badge on your website. It says you are launching today while votes are sealed, and shows your rank after the day is revealed.</Text>
             <Card padding={4}>
               <VStack gap={3}>
@@ -74,6 +76,7 @@ export default function BadgeRoute() {
       state={state}
       me={d.me}
       name={d.name}
+      logoUrl={d.logoUrl}
       listingId={d.listingId}
       embed={d.embed}
       imageUrl={d.imageUrl}

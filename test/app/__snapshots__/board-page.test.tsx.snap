@@ -30,11 +30,11 @@ exports[`SCR-01 as the server sends it: the light page a markup baseline of the 
 </script>
 <div id="root">
 <div data-astryx-theme="voto" data-theme="light">
-<div data-variant="elevated">
+<div data-variant="wash">
 <a href="#astryx-app-shell-main" data-testid="skip-to-content">Skip to content</a>
 <div data-height="fill">
 <div>
-<div role="banner" data-variant="elevated">
+<div role="banner" data-variant="wash">
 <div>
 <div>
 <nav role="navigation" aria-label="Main">
@@ -88,17 +88,47 @@ exports[`SCR-01 as the server sends it: the light page a markup baseline of the 
 <div>
 <div>
 <div data-direction="vertical" data-gap="6">
-<div data-direction="horizontal" data-gap="4" data-wrap="wrap">
+<div>
+<div>
+<div data-direction="vertical" data-gap="4">
 <div data-direction="vertical" data-gap="2">
 <div data-direction="horizontal" data-gap="3" data-wrap="wrap">
-<h1 data-level="1" data-color="primary">Today&#x27;s launches</h1>
+<h1 data-level="1" data-color="primary" data-type="display-3">Today&#x27;s launches</h1>
 <span data-variant="info" title="Sealed">
 <span dir="ltr">Sealed</span>
 </span>
 </div>
 <span data-type="body" data-color="secondary">Dec 10, 2026 (Pacific Time). Votes are sealed until the day ends.</span>
-<span data-type="body" data-size="sm" data-color="secondary">Shown in an order shuffled for you. It stays the same all day.</span>
 </div>
+<div data-direction="horizontal" data-gap="3" data-wrap="wrap">
+<a data-variant="primary" data-size="md" data-elevation="none" data-astryx-pressable="" href="/submit">
+<span>
+<span>Launch your product</span>
+</span>
+<span role="status" aria-live="polite">
+</span>
+</a>
+<span>
+<a data-variant="secondary" data-size="md" data-elevation="none" data-astryx-pressable="" href="/sign-in">
+<span>
+<span>Sign in to vote</span>
+</span>
+<span role="status" aria-live="polite">
+</span>
+</a>
+</span>
+</div>
+</div>
+<div>
+<div data-direction="vertical" data-gap="1">
+<span data-type="body" data-size="sm" data-color="secondary">The day ends at</span>
+<div>24:00 PT</div>
+<span data-type="body" data-size="sm" data-color="secondary">Votes stay sealed until then.<!-- --> Next day: <!-- -->Dec 11, 12:01 AM PT</span>
+</div>
+</div>
+</div>
+</div>
+<div data-direction="horizontal" data-gap="4" data-wrap="wrap">
 <div role="radiogroup" aria-label="Today or past day" data-size="md">
 <button type="button" role="radio" aria-checked="true" data-value="today" tabindex="0" data-size="md" data-selected="selected">
 <span data-astryx-segment-title="">Today</span>
@@ -109,8 +139,10 @@ exports[`SCR-01 as the server sends it: the light page a markup baseline of the 
 <template>
 </template>
 </div>
+<a data-astryx-pressable="" data-color="accent" href="/days/2026-12-09">
+<span data-type="body" data-color="inherit">See yesterday&#x27;s results</span>
+</a>
 </div>
-<div data-gap="6">
 <div data-direction="vertical" data-gap="3">
 <div data-direction="vertical" data-gap="2">
 <div data-direction="vertical" data-gap="3" aria-busy="true">
@@ -139,37 +171,44 @@ exports[`SCR-01 as the server sends it: the light page a markup baseline of the 
 </span>
 </div>
 </div>
+<span data-type="body" data-size="sm" data-color="secondary">Shown in an order shuffled for you. It stays the same all day.</span>
 </div>
-<div data-direction="vertical" data-gap="4">
-<div data-variant="default" data-elevation="none">
 <div data-direction="vertical" data-gap="3">
 <h2 data-level="2" data-color="primary">How ranking works</h2>
-<span data-type="body" data-color="primary">
-<span data-type="body" data-color="primary">Sealed all day.</span> Nobody sees counts or ranks until the day ends, makers included.</span>
-<div role="separator" aria-orientation="horizontal" data-variant="subtle" data-orientation="horizontal">
-<div>
+<div data-gap="3">
+<div data-variant="default" data-elevation="none">
+<div data-direction="vertical" data-gap="2">
+<div data-direction="horizontal">
+<span data-color="orange" data-size="md">
+<span dir="ltr">1</span>
+</span>
 </div>
-</div>
-<span data-type="body" data-color="primary">
-<span data-type="body" data-color="primary">Your own order.</span> Everyone gets a different shuffle, so no slot is worth buying.</span>
-<div role="separator" aria-orientation="horizontal" data-variant="subtle" data-orientation="horizontal">
-<div>
-</div>
-</div>
-<span data-type="body" data-color="secondary">Everyone votes in secret. After the day ends, results open with every vote counted by how much it can be trusted.</span>
+<h3 data-level="3" data-color="primary">Sealed all day.</h3>
+<span data-type="body" data-color="secondary">Nobody sees counts or ranks until the day ends, makers included.</span>
 </div>
 </div>
 <div data-variant="default" data-elevation="none">
-<div data-direction="horizontal" data-gap="3" data-wrap="wrap">
-<h3 data-level="3" data-color="primary" aria-level="2">Your votes today</h3>
-<a data-astryx-pressable="" data-color="accent" href="/sign-in">
-<span data-type="body" data-color="inherit">Sign in to vote</span>
-</a>
+<div data-direction="vertical" data-gap="2">
+<div data-direction="horizontal">
+<span data-color="orange" data-size="md">
+<span dir="ltr">2</span>
+</span>
+</div>
+<h3 data-level="3" data-color="primary">Your own order.</h3>
+<span data-type="body" data-color="secondary">Everyone gets a different shuffle, so no slot is worth buying.</span>
 </div>
 </div>
-<a data-astryx-pressable="" data-color="accent" href="/days/2026-12-09">
-<span data-type="body" data-color="inherit">See yesterday&#x27;s results</span>
-</a>
+<div data-variant="default" data-elevation="none">
+<div data-direction="vertical" data-gap="2">
+<div data-direction="horizontal">
+<span data-color="orange" data-size="md">
+<span dir="ltr">3</span>
+</span>
+</div>
+<h3 data-level="3" data-color="primary">Opened at the end.</h3>
+<span data-type="body" data-color="secondary">After the day ends, results open with every vote counted by how much it can be trusted.</span>
+</div>
+</div>
 </div>
 </div>
 </div>

@@ -172,10 +172,12 @@ export async function myLaunchesLoader({ request, context }: LoaderArgs): Promis
   const res = await api<{ items: { launch: Omit<MyLaunchRow, "listing_name">; listing_name: string }[] }>(context, "GET", "/api/v1/me/launches?limit=100");
   const items = res.body?.items ?? [];
   const dayStates = await context.deps.repos.launches.dayStates(items.filter((i) => i.launch.state === "scheduled").map((i) => i.launch.day));
-  const rows = items.map((i) => ({ ...i.launch, listing_name: i.listing_name, needs_day: i.launch.state === "scheduled" && (dayStates.get(i.launch.day) ?? "scheduled") !== "scheduled" }));
+  // one read of the Maker's listings, not one request per listing (free plan: 50 subrequests per invocation): their logos and changed prices
+  const mine = await context.deps.repos.listings.listByMaker(me.account.id);
+  const logos = new Map(mine.map((l) => [l.id, l.logo_url]));
+  const rows = items.map((i) => ({ ...i.launch, listing_name: i.listing_name, logo_url: logos.get(i.launch.listing_id) ?? null, needs_day: i.launch.state === "scheduled" && (dayStates.get(i.launch.day) ?? "scheduled") !== "scheduled" }));
   const tab = new URL(request.url).searchParams.get("tab");
-  // one read of the Maker's listings, not one request per listing (free plan: 50 subrequests per invocation)
-  const changed: MyLaunchesLoaderData["changed"] = (await context.deps.repos.listings.listByMaker(me.account.id)).filter((l) => l.price_status === "changed").map((l) => ({ listing_id: l.id, name: l.name }));
+  const changed: MyLaunchesLoaderData["changed"] = mine.filter((l) => l.price_status === "changed").map((l) => ({ listing_id: l.id, name: l.name }));
   return { me, rows, changed, tab: (["scheduled", "live", "past"].includes(tab ?? "") ? tab : "all") as Tab };
 }
 
@@ -188,7 +190,7 @@ export async function myResultsLoader({ request, context, params }: LoaderArgs):
   if (!launch) throw new Response("Not found", { status: 404 });
   const listing = await context.deps.repos.listings.get(launch.listing_id);
   const res = await api<LaunchResultsData>(context, "GET", `/api/v1/launches/${id}/results`);
-  const base = { me, name: listing?.name ?? "", listingId: launch.listing_id, launchId: id, day: launch.day, isMaker: launch.maker_id === me.account.id };
+  const base = { me, name: listing?.name ?? "", logoUrl: listing?.logo_url ?? null, listingId: launch.listing_id, launchId: id, day: launch.day, isMaker: launch.maker_id === me.account.id };
   if (res.status === 409) return { ...base, results: null, sealed: true, pulled: false };
   if (res.status !== 200) return { ...base, results: null, sealed: launch.state === "live" || launch.state === "scheduled", pulled: launch.state === "pulled" };
   return { ...base, results: res.body, sealed: false, pulled: launch.state === "pulled" || res.body.rank === null };
@@ -224,7 +226,7 @@ export async function badgeLoader({ request, context, params }: LoaderArgs): Pro
   const origin = new URL(request.url).origin;
   const day = await context.deps.repos.launches.getDay(launch.day);
   return {
-    me, listingId: listing.id, name: listing.name, embed: embedCode(origin, listing.id), imageUrl: `/badge/${listing.id}.svg`,
+    me, listingId: listing.id, name: listing.name, logoUrl: listing.logo_url, embed: embedCode(origin, listing.id), imageUrl: `/badge/${listing.id}.svg`,
     verifiedAt: listing.badge_verified_at ? new Date(listing.badge_verified_at).toISOString() : null, revealed: day?.state === "revealed" || day?.state === "final",
   };
 }
@@ -237,7 +239,7 @@ export async function claimLoader({ request, context, params }: LoaderArgs): Pro
   const res = await api<ListingData>(context, "GET", `/api/v1/listings/${id}`);
   if (res.status !== 200) throw new Response("Not found", { status: 404 });
   const origin = new URL(request.url).origin;
-  const base = { me, listingId: id, name: res.body.name, badgeCode: embedCode(origin, id), code: null as string | null, claimId: null as string | null };
+  const base = { me, listingId: id, name: res.body.name, logoUrl: res.body.logo_url, badgeCode: embedCode(origin, id), code: null as string | null, claimId: null as string | null };
   if (me.account.state === "banned") return { ...base, state: "banned" };
   if (res.body.maker_id !== null) return { ...base, state: res.body.maker_id === me.account.id ? "yours" : "already_claimed" };
   // Reading a page never changes anything: an open claim is shown, and a new one starts from the button (a POST).

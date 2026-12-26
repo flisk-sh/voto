@@ -2,11 +2,11 @@
 
 exports[`markup baseline SCR-03 listing, a voter, the launch is live 1`] = `
 "<div data-astryx-theme="voto" data-theme="light">
-<div data-variant="elevated">
+<div data-variant="wash">
 <a href="#astryx-app-shell-main" data-testid="skip-to-content">Skip to content</a>
 <div data-height="fill">
 <div>
-<div role="banner" data-variant="elevated">
+<div role="banner" data-variant="wash">
 <div>
 <div>
 <nav role="navigation" aria-label="Main">
@@ -86,12 +86,14 @@ exports[`markup baseline SCR-03 listing, a voter, the launch is live 1`] = `
 <div data-direction="vertical" data-gap="6">
 <div data-direction="horizontal" data-gap="4" data-wrap="wrap">
 <div data-direction="horizontal" data-gap="4">
-<div role="img" aria-label="Test Product" aria-hidden="true" data-size="64" data-shape="rounded">
+<span data-tint="purple" aria-hidden="true">
+<div role="img" aria-label="Test Product" data-size="96" data-shape="rounded">
 <div>
-<div data-size="64">
+<div data-size="96">
 </div>
 </div>
 </div>
+</span>
 <div data-direction="vertical" data-gap="1">
 <h1 data-level="1" data-color="primary" data-type="display-2">Test Product</h1>
 <span data-type="body" data-color="secondary">A small tool</span>
@@ -212,11 +214,11 @@ exports[`markup baseline SCR-03 listing, a voter, the launch is live 1`] = `
 
 exports[`markup baseline SCR-01 board, a visitor 1`] = `
 "<div data-astryx-theme="voto" data-theme="light">
-<div data-variant="elevated">
+<div data-variant="wash">
 <a href="#astryx-app-shell-main" data-testid="skip-to-content">Skip to content</a>
 <div data-height="fill">
 <div>
-<div role="banner" data-variant="elevated">
+<div role="banner" data-variant="wash">
 <div>
 <div>
 <nav role="navigation" aria-label="Main">
@@ -270,17 +272,47 @@ exports[`markup baseline SCR-01 board, a visitor 1`] = `
 <div>
 <div>
 <div data-direction="vertical" data-gap="6">
-<div data-direction="horizontal" data-gap="4" data-wrap="wrap">
+<div>
+<div>
+<div data-direction="vertical" data-gap="4">
 <div data-direction="vertical" data-gap="2">
 <div data-direction="horizontal" data-gap="3" data-wrap="wrap">
-<h1 data-level="1" data-color="primary">Today&#x27;s launches</h1>
+<h1 data-level="1" data-color="primary" data-type="display-3">Today&#x27;s launches</h1>
 <span data-variant="info" title="Sealed">
 <span dir="ltr">Sealed</span>
 </span>
 </div>
 <span data-type="body" data-color="secondary">Dec 10, 2026 (Pacific Time). Votes are sealed until the day ends.</span>
-<span data-type="body" data-size="sm" data-color="secondary">Shown in an order shuffled for you. It stays the same all day.</span>
 </div>
+<div data-direction="horizontal" data-gap="3" data-wrap="wrap">
+<a data-variant="primary" data-size="md" data-elevation="none" data-astryx-pressable="" href="/submit">
+<span>
+<span>Launch your product</span>
+</span>
+<span role="status" aria-live="polite">
+</span>
+</a>
+<span>
+<a data-variant="secondary" data-size="md" data-elevation="none" data-astryx-pressable="" href="/sign-in">
+<span>
+<span>Sign in to vote</span>
+</span>
+<span role="status" aria-live="polite">
+</span>
+</a>
+</span>
+</div>
+</div>
+<div>
+<div data-direction="vertical" data-gap="1">
+<span data-type="body" data-size="sm" data-color="secondary">The day ends at</span>
+<div>24:00 PT</div>
+<span data-type="body" data-size="sm" data-color="secondary">Votes stay sealed until then.<!-- --> Next day: <!-- -->Dec 11, 12:01 AM PT</span>
+</div>
+</div>
+</div>
+</div>
+<div data-direction="horizontal" data-gap="4" data-wrap="wrap">
 <div role="radiogroup" aria-label="Today or past day" data-size="md">
 <button type="button" role="radio" aria-checked="true" data-value="today" tabindex="0" data-size="md" data-selected="selected">
 <span data-astryx-segment-title="">Today</span>
@@ -291,30 +323,35 @@ exports[`markup baseline SCR-01 board, a visitor 1`] = `
 <template>
 </template>
 </div>
+<a data-astryx-pressable="" data-color="accent" href="/days/2026-12-09">
+<span data-type="body" data-color="inherit">See yesterday&#x27;s results</span>
+</a>
 </div>
-<div data-gap="6">
 <div data-direction="vertical" data-gap="3">
 <div data-direction="vertical" data-gap="2">
 <div data-direction="vertical" data-gap="3">
-<div data-variant="default" data-elevation="none">
+<div>
+<div data-variant="default" data-elevation="low">
 <div data-density="spacious" data-align="start">
 <span>
-<div role="img" aria-label="Product 1" aria-hidden="true" data-size="64" data-shape="rounded">
+<span data-tint="teal" aria-hidden="true">
+<div role="img" aria-label="Product 1" data-size="64" data-shape="rounded">
 <div>
 <div data-size="64">
 </div>
 </div>
 </div>
 </span>
+</span>
 <span>
 <span>
-<h3 data-level="3" data-color="primary" data-weight="semibold">
-<a data-astryx-pressable="" data-color="accent" href="/listings/p1">
-<span data-type="body" data-color="inherit">Product 1</span>
+<h3 data-level="3" data-color="primary">
+<a data-astryx-pressable="" data-color="primary" href="/listings/p1">
+<span data-type="body" data-size="lg" data-color="inherit">Product 1</span>
 </a>
 </h3>
 </span>
-<span id="_R_lalab_">
+<span id="_R_lelab_">
 <span data-type="body" data-color="primary">Tagline 1</span>
 <div data-direction="horizontal" data-gap="2" data-wrap="wrap">
 <span data-type="body" data-size="sm" data-color="secondary">Free</span>
@@ -341,25 +378,29 @@ exports[`markup baseline SCR-01 board, a visitor 1`] = `
 </span>
 </div>
 </div>
-<div data-variant="default" data-elevation="none">
+</div>
+<div>
+<div data-variant="default" data-elevation="low">
 <div data-density="spacious" data-align="start">
 <span>
-<div role="img" aria-label="Product 2" aria-hidden="true" data-size="64" data-shape="rounded">
+<span data-tint="yellow" aria-hidden="true">
+<div role="img" aria-label="Product 2" data-size="64" data-shape="rounded">
 <div>
 <div data-size="64">
 </div>
 </div>
 </div>
 </span>
+</span>
 <span>
 <span>
-<h3 data-level="3" data-color="primary" data-weight="semibold">
-<a data-astryx-pressable="" data-color="accent" href="/listings/p2">
-<span data-type="body" data-color="inherit">Product 2</span>
+<h3 data-level="3" data-color="primary">
+<a data-astryx-pressable="" data-color="primary" href="/listings/p2">
+<span data-type="body" data-size="lg" data-color="inherit">Product 2</span>
 </a>
 </h3>
 </span>
-<span id="_R_15alab_">
+<span id="_R_15elab_">
 <span data-type="body" data-color="primary">Tagline 2</span>
 <div data-direction="horizontal" data-gap="2" data-wrap="wrap">
 <span data-type="body" data-size="sm" data-color="secondary">Free</span>
@@ -387,6 +428,7 @@ exports[`markup baseline SCR-01 board, a visitor 1`] = `
 </div>
 </div>
 </div>
+</div>
 <div data-direction="horizontal" data-gap="1" data-wrap="wrap">
 <span data-type="body" data-size="sm" data-color="secondary">Next launch day starts</span>
 <span data-type="body" data-size="sm" data-color="secondary">
@@ -394,37 +436,44 @@ exports[`markup baseline SCR-01 board, a visitor 1`] = `
 </span>
 </div>
 </div>
+<span data-type="body" data-size="sm" data-color="secondary">Shown in an order shuffled for you. It stays the same all day.</span>
 </div>
-<div data-direction="vertical" data-gap="4">
-<div data-variant="default" data-elevation="none">
 <div data-direction="vertical" data-gap="3">
 <h2 data-level="2" data-color="primary">How ranking works</h2>
-<span data-type="body" data-color="primary">
-<span data-type="body" data-color="primary">Sealed all day.</span> Nobody sees counts or ranks until the day ends, makers included.</span>
-<div role="separator" aria-orientation="horizontal" data-variant="subtle" data-orientation="horizontal">
-<div>
+<div data-gap="3">
+<div data-variant="default" data-elevation="none">
+<div data-direction="vertical" data-gap="2">
+<div data-direction="horizontal">
+<span data-color="orange" data-size="md">
+<span dir="ltr">1</span>
+</span>
 </div>
-</div>
-<span data-type="body" data-color="primary">
-<span data-type="body" data-color="primary">Your own order.</span> Everyone gets a different shuffle, so no slot is worth buying.</span>
-<div role="separator" aria-orientation="horizontal" data-variant="subtle" data-orientation="horizontal">
-<div>
-</div>
-</div>
-<span data-type="body" data-color="secondary">Everyone votes in secret. After the day ends, results open with every vote counted by how much it can be trusted.</span>
+<h3 data-level="3" data-color="primary">Sealed all day.</h3>
+<span data-type="body" data-color="secondary">Nobody sees counts or ranks until the day ends, makers included.</span>
 </div>
 </div>
 <div data-variant="default" data-elevation="none">
-<div data-direction="horizontal" data-gap="3" data-wrap="wrap">
-<h3 data-level="3" data-color="primary" aria-level="2">Your votes today</h3>
-<a data-astryx-pressable="" data-color="accent" href="/sign-in">
-<span data-type="body" data-color="inherit">Sign in to vote</span>
-</a>
+<div data-direction="vertical" data-gap="2">
+<div data-direction="horizontal">
+<span data-color="orange" data-size="md">
+<span dir="ltr">2</span>
+</span>
+</div>
+<h3 data-level="3" data-color="primary">Your own order.</h3>
+<span data-type="body" data-color="secondary">Everyone gets a different shuffle, so no slot is worth buying.</span>
 </div>
 </div>
-<a data-astryx-pressable="" data-color="accent" href="/days/2026-12-09">
-<span data-type="body" data-color="inherit">See yesterday&#x27;s results</span>
-</a>
+<div data-variant="default" data-elevation="none">
+<div data-direction="vertical" data-gap="2">
+<div data-direction="horizontal">
+<span data-color="orange" data-size="md">
+<span dir="ltr">3</span>
+</span>
+</div>
+<h3 data-level="3" data-color="primary">Opened at the end.</h3>
+<span data-type="body" data-color="secondary">After the day ends, results open with every vote counted by how much it can be trusted.</span>
+</div>
+</div>
 </div>
 </div>
 </div>
@@ -446,11 +495,11 @@ exports[`markup baseline SCR-01 board, a visitor 1`] = `
 
 exports[`markup baseline SCR-01 board, a voter who voted, after the lock 1`] = `
 "<div data-astryx-theme="voto" data-theme="light">
-<div data-variant="elevated">
+<div data-variant="wash">
 <a href="#astryx-app-shell-main" data-testid="skip-to-content">Skip to content</a>
 <div data-height="fill">
 <div>
-<div role="banner" data-variant="elevated">
+<div role="banner" data-variant="wash">
 <div>
 <div>
 <nav role="navigation" aria-label="Main">
@@ -553,17 +602,41 @@ exports[`markup baseline SCR-01 board, a voter who voted, after the lock 1`] = `
 <div>
 <div>
 <div data-direction="vertical" data-gap="6">
-<div data-direction="horizontal" data-gap="4" data-wrap="wrap">
+<div>
+<div>
+<div data-direction="vertical" data-gap="4">
 <div data-direction="vertical" data-gap="2">
 <div data-direction="horizontal" data-gap="3" data-wrap="wrap">
-<h1 data-level="1" data-color="primary">Today&#x27;s launches</h1>
+<h1 data-level="1" data-color="primary" data-type="display-3">Today&#x27;s launches</h1>
 <span data-variant="warning" title="Votes locked">
 <span dir="ltr">Votes locked</span>
 </span>
 </div>
 <span data-type="body" data-color="secondary">Dec 10, 2026 (Pacific Time). Votes are sealed until the day ends.</span>
-<span data-type="body" data-size="sm" data-color="secondary">Shown in an order shuffled for you. It stays the same all day.</span>
 </div>
+<div data-direction="horizontal" data-gap="3" data-wrap="wrap">
+<a data-variant="primary" data-size="md" data-elevation="none" data-astryx-pressable="" href="/submit">
+<span>
+<span>Launch your product</span>
+</span>
+<span role="status" aria-live="polite">
+</span>
+</a>
+<span data-color="orange" data-size="md">
+<span dir="ltr">My votes: 1</span>
+</span>
+</div>
+</div>
+<div>
+<div data-direction="vertical" data-gap="1">
+<span data-type="body" data-size="sm" data-color="secondary">The day ends at</span>
+<div>24:00 PT</div>
+<span data-type="body" data-size="sm" data-color="secondary">Votes are locked.<!-- --> Next day: <!-- -->Dec 11, 12:01 AM PT</span>
+</div>
+</div>
+</div>
+</div>
+<div data-direction="horizontal" data-gap="4" data-wrap="wrap">
 <div role="radiogroup" aria-label="Today or past day" data-size="md">
 <button type="button" role="radio" aria-checked="true" data-value="today" tabindex="0" data-size="md" data-selected="selected">
 <span data-astryx-segment-title="">Today</span>
@@ -574,30 +647,35 @@ exports[`markup baseline SCR-01 board, a voter who voted, after the lock 1`] = `
 <template>
 </template>
 </div>
+<a data-astryx-pressable="" data-color="accent" href="/days/2026-12-09">
+<span data-type="body" data-color="inherit">See yesterday&#x27;s results</span>
+</a>
 </div>
-<div data-gap="6">
 <div data-direction="vertical" data-gap="3">
 <div data-direction="vertical" data-gap="2">
 <div data-direction="vertical" data-gap="3">
-<div data-variant="default" data-elevation="none">
+<div>
+<div data-variant="default" data-elevation="low">
 <div data-density="spacious" data-align="start">
 <span>
-<div role="img" aria-label="Product 1" aria-hidden="true" data-size="64" data-shape="rounded">
+<span data-tint="teal" aria-hidden="true">
+<div role="img" aria-label="Product 1" data-size="64" data-shape="rounded">
 <div>
 <div data-size="64">
 </div>
 </div>
 </div>
 </span>
+</span>
 <span>
 <span>
-<h3 data-level="3" data-color="primary" data-weight="semibold">
-<a data-astryx-pressable="" data-color="accent" href="/listings/p1">
-<span data-type="body" data-color="inherit">Product 1</span>
+<h3 data-level="3" data-color="primary">
+<a data-astryx-pressable="" data-color="primary" href="/listings/p1">
+<span data-type="body" data-size="lg" data-color="inherit">Product 1</span>
 </a>
 </h3>
 </span>
-<span id="_R_lalab_">
+<span id="_R_lelab_">
 <span data-type="body" data-color="primary">Tagline 1</span>
 <div data-direction="horizontal" data-gap="2" data-wrap="wrap">
 <span data-type="body" data-size="sm" data-color="secondary">Free</span>
@@ -629,25 +707,29 @@ exports[`markup baseline SCR-01 board, a voter who voted, after the lock 1`] = `
 </span>
 </div>
 </div>
-<div data-variant="default" data-elevation="none">
+</div>
+<div>
+<div data-variant="default" data-elevation="low">
 <div data-density="spacious" data-align="start">
 <span>
-<div role="img" aria-label="Product 2" aria-hidden="true" data-size="64" data-shape="rounded">
+<span data-tint="yellow" aria-hidden="true">
+<div role="img" aria-label="Product 2" data-size="64" data-shape="rounded">
 <div>
 <div data-size="64">
 </div>
 </div>
 </div>
 </span>
+</span>
 <span>
 <span>
-<h3 data-level="3" data-color="primary" data-weight="semibold">
-<a data-astryx-pressable="" data-color="accent" href="/listings/p2">
-<span data-type="body" data-color="inherit">Product 2</span>
+<h3 data-level="3" data-color="primary">
+<a data-astryx-pressable="" data-color="primary" href="/listings/p2">
+<span data-type="body" data-size="lg" data-color="inherit">Product 2</span>
 </a>
 </h3>
 </span>
-<span id="_R_15alab_">
+<span id="_R_15elab_">
 <span data-type="body" data-color="primary">Tagline 2</span>
 <div data-direction="horizontal" data-gap="2" data-wrap="wrap">
 <span data-type="body" data-size="sm" data-color="secondary">Free</span>
@@ -680,6 +762,7 @@ exports[`markup baseline SCR-01 board, a voter who voted, after the lock 1`] = `
 </div>
 </div>
 </div>
+</div>
 <div data-direction="horizontal" data-gap="1" data-wrap="wrap">
 <span data-type="body" data-size="sm" data-color="secondary">Next launch day starts</span>
 <span data-type="body" data-size="sm" data-color="secondary">
@@ -687,37 +770,44 @@ exports[`markup baseline SCR-01 board, a voter who voted, after the lock 1`] = `
 </span>
 </div>
 </div>
+<span data-type="body" data-size="sm" data-color="secondary">Shown in an order shuffled for you. It stays the same all day.</span>
 </div>
-<div data-direction="vertical" data-gap="4">
-<div data-variant="default" data-elevation="none">
 <div data-direction="vertical" data-gap="3">
 <h2 data-level="2" data-color="primary">How ranking works</h2>
-<span data-type="body" data-color="primary">
-<span data-type="body" data-color="primary">Sealed all day.</span> Nobody sees counts or ranks until the day ends, makers included.</span>
-<div role="separator" aria-orientation="horizontal" data-variant="subtle" data-orientation="horizontal">
-<div>
+<div data-gap="3">
+<div data-variant="default" data-elevation="none">
+<div data-direction="vertical" data-gap="2">
+<div data-direction="horizontal">
+<span data-color="orange" data-size="md">
+<span dir="ltr">1</span>
+</span>
 </div>
-</div>
-<span data-type="body" data-color="primary">
-<span data-type="body" data-color="primary">Your own order.</span> Everyone gets a different shuffle, so no slot is worth buying.</span>
-<div role="separator" aria-orientation="horizontal" data-variant="subtle" data-orientation="horizontal">
-<div>
-</div>
-</div>
-<span data-type="body" data-color="secondary">Everyone votes in secret. After the day ends, results open with every vote counted by how much it can be trusted.</span>
+<h3 data-level="3" data-color="primary">Sealed all day.</h3>
+<span data-type="body" data-color="secondary">Nobody sees counts or ranks until the day ends, makers included.</span>
 </div>
 </div>
 <div data-variant="default" data-elevation="none">
-<div data-direction="horizontal" data-gap="3" data-wrap="wrap">
-<h3 data-level="3" data-color="primary" aria-level="2">Your votes today</h3>
+<div data-direction="vertical" data-gap="2">
+<div data-direction="horizontal">
 <span data-color="orange" data-size="md">
-<span dir="ltr">My votes: 1</span>
+<span dir="ltr">2</span>
 </span>
 </div>
+<h3 data-level="3" data-color="primary">Your own order.</h3>
+<span data-type="body" data-color="secondary">Everyone gets a different shuffle, so no slot is worth buying.</span>
 </div>
-<a data-astryx-pressable="" data-color="accent" href="/days/2026-12-09">
-<span data-type="body" data-color="inherit">See yesterday&#x27;s results</span>
-</a>
+</div>
+<div data-variant="default" data-elevation="none">
+<div data-direction="vertical" data-gap="2">
+<div data-direction="horizontal">
+<span data-color="orange" data-size="md">
+<span dir="ltr">3</span>
+</span>
+</div>
+<h3 data-level="3" data-color="primary">Opened at the end.</h3>
+<span data-type="body" data-color="secondary">After the day ends, results open with every vote counted by how much it can be trusted.</span>
+</div>
+</div>
 </div>
 </div>
 </div>
@@ -739,11 +829,11 @@ exports[`markup baseline SCR-01 board, a voter who voted, after the lock 1`] = `
 
 exports[`markup baseline SCR-07 my launches 1`] = `
 "<div data-astryx-theme="voto" data-theme="light">
-<div data-variant="elevated">
+<div data-variant="wash">
 <a href="#astryx-app-shell-main" data-testid="skip-to-content">Skip to content</a>
 <div data-height="fill">
 <div>
-<div role="banner" data-variant="elevated">
+<div role="banner" data-variant="wash">
 <div>
 <div>
 <nav role="navigation" aria-label="Main">
@@ -831,40 +921,14 @@ exports[`markup baseline SCR-07 my launches 1`] = `
 </span>
 </a>
 </div>
-<div data-gap="3">
-<div data-variant="default" data-elevation="none">
-<div data-direction="vertical" data-gap="1">
-<span data-type="label" data-color="secondary">All launches</span>
-<h2 data-level="2" data-color="primary" aria-level="3">1</h2>
-</div>
-</div>
-<div data-variant="default" data-elevation="none">
-<div data-direction="vertical" data-gap="1">
-<span data-type="label" data-color="secondary">Scheduled</span>
-<h2 data-level="2" data-color="primary" aria-level="3">1</h2>
-</div>
-</div>
-<div data-variant="default" data-elevation="none">
-<div data-direction="vertical" data-gap="1">
-<span data-type="label" data-color="secondary">Live</span>
-<h2 data-level="2" data-color="primary" aria-level="3">0</h2>
-</div>
-</div>
-<div data-variant="default" data-elevation="none">
-<div data-direction="vertical" data-gap="1">
-<span data-type="label" data-color="secondary">Past</span>
-<h2 data-level="2" data-color="primary" aria-level="3">0</h2>
-</div>
-</div>
-</div>
 <nav aria-label="Tabs" data-astryx-edge-comp="" data-size="md">
 <div>
 <a data-astryx-pressable="" data-astryx-edge-comp="" data-tab-value="all" aria-current="true" tabindex="0" data-selected="selected" href="/me/launches">
 <span aria-hidden="true">
 </span>
 <span>
-<span>All</span>
-<span aria-hidden="true">All</span>
+<span>All 1</span>
+<span aria-hidden="true">All 1</span>
 </span>
 <span data-selected="selected">
 </span>
@@ -873,8 +937,8 @@ exports[`markup baseline SCR-07 my launches 1`] = `
 <span aria-hidden="true">
 </span>
 <span>
-<span>Scheduled</span>
-<span aria-hidden="true">Scheduled</span>
+<span>Scheduled 1</span>
+<span aria-hidden="true">Scheduled 1</span>
 </span>
 <span>
 </span>
@@ -883,8 +947,8 @@ exports[`markup baseline SCR-07 my launches 1`] = `
 <span aria-hidden="true">
 </span>
 <span>
-<span>Live</span>
-<span aria-hidden="true">Live</span>
+<span>Live 0</span>
+<span aria-hidden="true">Live 0</span>
 </span>
 <span>
 </span>
@@ -893,8 +957,8 @@ exports[`markup baseline SCR-07 my launches 1`] = `
 <span aria-hidden="true">
 </span>
 <span>
-<span>Past</span>
-<span aria-hidden="true">Past</span>
+<span>Past 0</span>
+<span aria-hidden="true">Past 0</span>
 </span>
 <span>
 </span>
@@ -903,114 +967,36 @@ exports[`markup baseline SCR-07 my launches 1`] = `
 <template>
 </template>
 </nav>
-<div role="group" aria-label="Table" data-container-corner="" data-scroll-axis="inline" data-scroll-inline-start="true" data-scroll-inline-end="true" data-scroll-block-start="true" data-scroll-block-end="true">
-<div data-scroll-content="">
-<table>
-<thead>
-<tr>
-<th data-column-key="product" scope="col" data-density="balanced">
+<div data-direction="vertical" data-gap="3">
+<div data-variant="default" data-elevation="low">
+<div data-direction="horizontal" data-gap="4" data-wrap="wrap">
+<div data-direction="horizontal" data-gap="4">
+<span data-tint="teal" aria-hidden="true">
+<div role="img" aria-label="Acme" data-size="64" data-shape="rounded">
 <div>
-<button type="button">
-<span>Product</span>
-<span>
-<span aria-hidden="true" data-size="xsm" data-color="secondary">
-<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-<path d="m21 16-4 4-4-4">
-</path>
-<path d="M17 20V4">
-</path>
-<path d="m3 8 4-4 4 4">
-</path>
-<path d="M7 4v16">
-</path>
-</svg>
-</span>
-</span>
-</button>
-<span aria-hidden="true">
-</span>
+<div data-size="64">
 </div>
-<template>
-</template>
-</th>
-<th data-column-key="day" scope="col" data-density="balanced">
-<div>
-<button type="button">
-<span>Day</span>
-<span>
-<span aria-hidden="true" data-size="xsm" data-color="secondary">
-<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-<path d="m21 16-4 4-4-4">
-</path>
-<path d="M17 20V4">
-</path>
-<path d="m3 8 4-4 4 4">
-</path>
-<path d="M7 4v16">
-</path>
-</svg>
-</span>
-</span>
-</button>
-<span aria-hidden="true">
-</span>
 </div>
-<template>
-</template>
-</th>
-<th data-column-key="state" scope="col" data-density="balanced">
-<div>
-<button type="button">
-<span>State</span>
-<span>
-<span aria-hidden="true" data-size="xsm" data-color="secondary">
-<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-<path d="m21 16-4 4-4-4">
-</path>
-<path d="M17 20V4">
-</path>
-<path d="m3 8 4-4 4 4">
-</path>
-<path d="M7 4v16">
-</path>
-</svg>
-</span>
-</span>
-</button>
-<span aria-hidden="true">
-</span>
 </div>
-<template>
-</template>
-</th>
-<th data-column-key="actions" scope="col" title="Actions" data-density="balanced">Actions</th>
-</tr>
-</thead>
-<tbody>
-<tr data-parity="odd">
-<td data-density="balanced">
-<div data-direction="vertical" data-gap="0.5">
-<a data-astryx-pressable="" data-color="accent" href="/listings/p1">
-<span data-type="body" data-color="inherit">Acme</span>
-</a>
-</div>
-</td>
-<td data-density="balanced">
-<span data-type="supporting" data-color="secondary" data-format="date">
-<time dateTime="2026-12-20T08:01:00.000Z">Dec 20, 2026</time>
 </span>
-</td>
-<td data-density="balanced">
 <div data-direction="vertical" data-gap="1">
-<div data-direction="horizontal" data-gap="2">
+<div data-direction="horizontal" data-gap="2" data-wrap="wrap">
+<h2 data-level="2" data-color="primary">
+<a data-astryx-pressable="" data-color="primary" href="/listings/p1">
+<span data-type="body" data-size="lg" data-color="inherit">Acme</span>
+</a>
+</h2>
 <span data-variant="info" title="Scheduled">
 <span dir="ltr">Scheduled</span>
 </span>
 </div>
+<span data-type="body" data-size="sm" data-color="primary">Launch day <span data-type="supporting" data-color="secondary" data-format="date">
+<time dateTime="2026-12-20T08:01:00.000Z">Dec 20, 2026</time>
+</span>
+</span>
 <span data-type="body" data-size="sm" data-color="secondary">Goes live at 00:01 PT on Dec 20, 2026 (Dec 20, 12:01 AM PT).</span>
 </div>
-</td>
-<td data-density="balanced">
+</div>
 <div data-direction="horizontal" data-gap="2" data-wrap="wrap">
 <a data-variant="secondary" data-size="sm" data-elevation="none" data-astryx-pressable="" href="/me/launches/l1/badge">
 <span>
@@ -1027,10 +1013,7 @@ exports[`markup baseline SCR-07 my launches 1`] = `
 </span>
 </a>
 </div>
-</td>
-</tr>
-</tbody>
-</table>
+</div>
 </div>
 </div>
 <span data-type="body" data-size="sm" data-color="secondary">Times are Pacific Time.</span>
@@ -1053,11 +1036,11 @@ exports[`markup baseline SCR-07 my launches 1`] = `
 
 exports[`markup baseline SCR-02 results, a corrected final day with an award 1`] = `
 "<div data-astryx-theme="voto" data-theme="light">
-<div data-variant="elevated">
+<div data-variant="wash">
 <a href="#astryx-app-shell-main" data-testid="skip-to-content">Skip to content</a>
 <div data-height="fill">
 <div>
-<div role="banner" data-variant="elevated">
+<div role="banner" data-variant="wash">
 <div>
 <div>
 <nav role="navigation" aria-label="Main">
@@ -1124,24 +1107,27 @@ exports[`markup baseline SCR-02 results, a corrected final day with an award 1`]
 <h1 data-level="1" data-color="primary">Results for Dec 8, 2026</h1>
 </div>
 <div data-direction="vertical" data-gap="3">
-<div data-variant="default" data-elevation="none">
+<div>
+<div data-variant="default" data-elevation="low">
 <div data-density="spacious" data-align="start">
 <span data-color="orange" data-size="lg">
 <span dir="ltr">#1</span>
 </span>
 <span>
-<div role="img" aria-label="Product 1" aria-hidden="true" data-size="64" data-shape="rounded">
+<span data-tint="teal" aria-hidden="true">
+<div role="img" aria-label="Product 1" data-size="64" data-shape="rounded">
 <div>
 <div data-size="64">
 </div>
 </div>
 </div>
 </span>
+</span>
 <span>
 <span>
-<h3 data-level="3" data-color="primary" data-weight="semibold">
-<a data-astryx-pressable="" data-color="accent" href="/listings/p1">
-<span data-type="body" data-color="inherit">Product 1</span>
+<h3 data-level="3" data-color="primary">
+<a data-astryx-pressable="" data-color="primary" href="/listings/p1">
+<span data-type="body" data-size="lg" data-color="inherit">Product 1</span>
 </a>
 </h3>
 </span>
@@ -1171,24 +1157,28 @@ exports[`markup baseline SCR-02 results, a corrected final day with an award 1`]
 </span>
 </div>
 </div>
-<div data-variant="default" data-elevation="none">
+</div>
+<div>
+<div data-variant="default" data-elevation="low">
 <div data-density="spacious" data-align="start">
 <span data-color="default" data-size="lg">
 <span dir="ltr">#2</span>
 </span>
 <span>
-<div role="img" aria-label="Product 2" aria-hidden="true" data-size="64" data-shape="rounded">
+<span data-tint="yellow" aria-hidden="true">
+<div role="img" aria-label="Product 2" data-size="64" data-shape="rounded">
 <div>
 <div data-size="64">
 </div>
 </div>
 </div>
 </span>
+</span>
 <span>
 <span>
-<h3 data-level="3" data-color="primary" data-weight="semibold">
-<a data-astryx-pressable="" data-color="accent" href="/listings/p2">
-<span data-type="body" data-color="inherit">Product 2</span>
+<h3 data-level="3" data-color="primary">
+<a data-astryx-pressable="" data-color="primary" href="/listings/p2">
+<span data-type="body" data-size="lg" data-color="inherit">Product 2</span>
 </a>
 </h3>
 </span>
@@ -1213,6 +1203,7 @@ exports[`markup baseline SCR-02 results, a corrected final day with an award 1`]
 <span data-type="body" data-color="primary">Score 38</span>
 </div>
 </span>
+</div>
 </div>
 </div>
 </div>

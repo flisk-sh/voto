@@ -185,7 +185,7 @@ export function ListingView(v: ListingViewProps) {
           <VStack gap={6}>
             <HStack gap={4} wrap="wrap" justify="between" vAlign="center">
               <HStack gap={4} vAlign="center">
-                <ProductLogo src={l.logo_url} name={l.name} />
+                <ProductLogo src={l.logo_url} name={l.name} size={96} />
                 <VStack gap={1}>
                   <Heading level={1} type="display-2">{l.name}</Heading>
                   {l.tagline ? <Text color="secondary">{l.tagline}</Text> : null}

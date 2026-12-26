@@ -15,6 +15,14 @@ describe("SCR-07 My launches", () => {
     expect(t).toContain("Acme");
     expect(t).toContain("Goes live at 00:01 PT on Dec 20, 2026");
   });
+  test("each launch shows its product's logo, or its initials when it has none", async () => {
+    const w = createWorld();
+    const l = await liveLaunch(w);
+    expect((await page(w, "/me/launches", l.maker.cookie)).html).toMatch(/class="voto-tile" data-tint="\w+"/);
+    w.d1.raw.run("update listing set logo_url = ? where id = ?", ["https://acme.example.test/logo.png", l.listingId]);
+    for (const path of ["/me/launches", `/me/launches/${l.launchId}/badge`, `/me/launches/${l.launchId}/results`])
+      expect((await page(w, path, l.maker.cookie)).html, path).toContain('src="https://acme.example.test/logo.png"');
+  });
   test("a Maker reaches the badge from My launches before the reveal (AC-27, review 20)", () => {
     for (const state of ["scheduled", "live", "revealed"]) expect(html(<MyLaunchesView state="default" me={me} rows={[row({ state })]} />)).toContain('href="/me/launches/l1/badge"');
     for (const state of ["flagged", "rejected", "pulled"]) expect(html(<MyLaunchesView state="default" me={me} rows={[row({ state })]} />)).not.toContain("/badge");

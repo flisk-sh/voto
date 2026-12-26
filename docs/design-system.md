@@ -98,6 +98,8 @@ No `NEW:` components yet. Voto-specific pieces (vote button, launch row, launch 
 ## Interaction & writing conventions
 
 - **Errors:** inline on the field (`Field` error) for forms; a `Banner` at the top of the page for page-level blocks (locked listing, vote lock, ban); a `Toast` only to confirm a finished action, never for an error that needs reading.
+- **Look:** pages sit on the theme's body tint (`AppShell variant="wash"`) and content sits on white cards; launches and My launches rows have a low shadow. The board opens with the ink hero and the time left in the day. What Astryx has no component for (the hero, the tinted letter tile, the card that lifts) is in `theme/brand-css.ts`; pages set no colour of their own.
+- **Logos:** wherever a product is named as a row or a page title, its logo stands beside it (`ProductLogo`, `ProductHeading`).
 - **After a submit:** the page moves to the first field to fix, or to the Banner when there is none. A result is never left out of sight above a long form.
 - **Codes:** a category, platform, kind or pricing model is shown in words (`src/app/lib/labels.ts`), never as its stored code.
 - **Empty states:** `EmptyState` with one plain sentence on what will appear and when, plus at most one action.

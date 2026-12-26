@@ -6,6 +6,7 @@ import { renderPage } from "./app/render";
 import { safeNext } from "./app/routes/signIn";
 import { errorResponse } from "./domain/errors";
 import { runTick } from "./jobs/dispatcher";
+import { TickerClock, type TickerState } from "./jobs/ticker";
 
 export { DayVotes };
 
@@ -24,6 +25,29 @@ async function tick(env: unknown): Promise<{ failed: number; deferred: number; u
   for (const f of report.failed) console.error(`voto job failed: ${f.job}: ${f.error}`); // loud: visible in the Workers logs and the dashboard
   for (const d of report.deferred) console.warn(`voto job deferred to the next tick (subrequest quota): ${d}`);
   return { failed: report.failed.length, deferred: report.deferred.length, usage: report.usage, sealed_late: report.sealedLate };
+}
+
+/** The clock's Durable Object (ADR-0017): each alarm is its own invocation with its own quota. */
+export class Ticker extends TickerClock<Awaited<ReturnType<typeof tick>>> {
+  constructor(state: TickerState, env: unknown) { super(state, () => tick(env)); }
+}
+interface TickerNamespace { idFromName(name: string): unknown; get(id: unknown): { fetch(r: Request): Promise<Response> } }
+/**
+ * One tick, through the clock when it is bound (that also starts it), else here. Cloudflare refuses every Durable Object once the
+ * account's free daily allowance is used up (seen 2026-12-26): then the tick still runs here, so launch days start anyway.
+ */
+async function tickNow(env: unknown): Promise<unknown> {
+  const clock = (env as { TICKER?: TickerNamespace } | null)?.TICKER;
+  if (!clock) return tick(env);
+  try {
+    const res = await clock.get(clock.idFromName("clock")).fetch(new Request("https://ticker.internal/", { method: "POST" }));
+    if (!res.ok) throw new Error(`the clock answered ${res.status}`);
+    return await res.json();
+  } catch (e) {
+    const clock_error = e instanceof Error ? e.message : String(e);
+    console.error(`voto clock failed, the tick runs without it: ${clock_error}`);
+    return { ...(await tick(env)), clock_error };
+  }
 }
 
 /** Constant-time check of the bearer token: both sides are hashed first so the length cannot leak and the compare never short-circuits. */
@@ -78,7 +102,7 @@ export default {
       // The free plan allows 5 cron triggers per account and they are used up, so a scheduled GitHub Actions workflow starts the tick instead.
       // Anything but a POST with the right token looks like a page that does not exist.
       if (request.method !== "POST" || !(await tickAllowed(request, env))) return errorResponse("resource.not_found");
-      return Response.json(await tick(env), { headers: { "cache-control": "no-store" } });
+      return Response.json(await tickNow(env), { headers: { "cache-control": "no-store" } });
     }
     if (url.pathname === "/sign-out" && request.method === "POST") return signOutForm(request, env);
     if (url.pathname === "/auth/start" && request.method === "GET") return signInStart(request, env);

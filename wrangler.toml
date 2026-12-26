@@ -33,6 +33,15 @@ class_name = "DayVotes"
 tag = "v1"
 new_sqlite_classes = ["DayVotes"]
 
+# The 5-minute clock (ADR-0017): its alarm runs the tick, because GitHub skips most scheduled runs.
+[[durable_objects.bindings]]
+name = "TICKER"
+class_name = "Ticker"
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Ticker"]
+
 # Public settings (not secrets). TURNSTILE_SITE_KEY is REQUIRED at deploy: fill it with the site key of an invisible Turnstile widget for
 # voto.flisk.si (owner action, free). Empty means no browser check runs and every vote keeps only half its trust (ADR-0006).
 [vars]
@@ -47,8 +56,8 @@ RANKER_BASE = "https://ranker.flisk.si" # /api/v1/stars and /api/v1/seed, live s
 MODERATORS = "github:24225497"                         # REQUIRED at deploy: comma list of provider:provider_user_id, for example github:12345
 
 # One dispatcher for all timed work (ADR-0009).
-# No [triggers] crons: the free plan allows 5 cron triggers per account and they are used up (Cloudflare error 10072). The tick is started every
-# 5 minutes by .github/workflows/tick.yml calling POST /internal/tick with the TICK_TOKEN secret (docs/runbook.md, "The tick").
+# No [triggers] crons: the free plan allows 5 cron triggers per account and they are used up (Cloudflare error 10072). The tick runs from
+# the Ticker Durable Object every 5 minutes; .github/workflows/tick.yml starts that clock with POST /internal/tick and the TICK_TOKEN secret (docs/runbook.md, "The tick").
 
 # Secrets (names only, never values; set with `wrangler secret put` at deploy time):
 #   TRUST_RULES          deploy-time anti-cheat thresholds (ADR-0011)

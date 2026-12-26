@@ -24,6 +24,7 @@ describe("the partner card under the board", () => {
     expect(box).toContain("nobody paid for it");
     expect(box).toMatch(/rel="[^"]*sponsored[^"]*"/);
     expect(box).not.toContain("<button");
+    expect(box).toMatch(/<a [^>]*href="https:\/\/a\.example\/"[^>]*>(?:(?!<\/a>)[\s\S])*data-whole-card/); // the layer that makes the whole card the link
     expect(html.indexOf("<aside")).toBeGreaterThan(html.indexOf("See yesterday"));
   });
   test("a product that launches today gets no card, also with www, and ours shows instead", async () => {

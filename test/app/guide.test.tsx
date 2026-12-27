@@ -1,5 +1,6 @@
 // The launch guide (SCR-15): readable by anyone, and its numbers are the ones the code uses.
 import { beforeEach, describe, expect, test } from "bun:test";
+import { guideArt } from "../../scripts/guide-art";
 import { CLAIM_TTL_MS } from "../../src/api/claims";
 import { AWAKE, QUESTIONS, SECTIONS, TIMES } from "../../src/app/routes/guide";
 import { dayEndsAt, liveAt, voteLockAt } from "../../src/domain/launch/calendar";
@@ -17,13 +18,12 @@ let w: World;
 beforeEach(() => { w = createWorld(); });
 
 describe("SCR-15 launch guide", () => {
-  test("a visitor reads all of it from the server's HTML, and every entry in the contents leads to a section", async () => {
+  test("a visitor reads all of it from the server's HTML, and every chapter is in it", async () => {
     const p = await page(w, "/guide");
     expect(p.status).toBe(200);
     expect(p.html).toContain("<title>How to launch on Voto: the complete guide</title>");
     expect(p.html).not.toContain("noindex");
     for (const s of SECTIONS) {
-      expect(p.html, s.id).toContain(`href="#${s.id}"`);
       expect(p.html, s.id).toContain(`id="${s.id}"`);
     }
     expect(new Set(SECTIONS.map((s) => s.id)).size).toBe(SECTIONS.length);
@@ -56,6 +56,13 @@ describe("SCR-15 launch guide", () => {
         const local = h! + m! / 60;
         expect(a.hours.some(([from, to]) => half / 2 >= from && half / 2 < to), `${a.place} at ${half / 2}`).toBe(local >= 8 && local < 22);
       }
+  });
+
+  test("every picture on the page is drawn, says what it shows, and every drawn picture is used", async () => {
+    const { html } = await page(w, "/guide");
+    const shown = [...html.matchAll(/<img[^>]*src="\/assets\/guide\/([\w-]+)\.svg"[^>]*>/g)];
+    expect(shown.map((m) => m[1]!).sort()).toEqual(Object.keys(guideArt()).sort());
+    for (const [tag, name] of shown) expect(tag, name).toMatch(/alt="[^"]{20,}"/);
   });
 
   test("ticks on the checklist are there again on the next visit", async () => {

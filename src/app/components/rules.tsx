@@ -35,7 +35,7 @@ const Opened = () => (
   </Picture>
 );
 
-export const RULES = [
+const RULES = [
   { title: "Hidden while it runs.", text: "Counts and ranks stay hidden until the day ends, makers included, so nobody wins by being ahead early.", art: <Sealed /> },
   { title: "Your own order.", text: "Everyone gets a different shuffle, so no slot is worth buying.", art: <Shuffled /> },
   { title: "Opened at the end.", text: "After the day ends, results open with every vote counted by how much it can be trusted.", art: <Opened /> },

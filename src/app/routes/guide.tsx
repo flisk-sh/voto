@@ -4,7 +4,6 @@ import { useLoaderData } from "react-router";
 import { GUIDE_CSS } from "../../../theme/guide-css";
 import { MAX_DAYS_AHEAD, MIN_DAYS_AHEAD } from "../../domain/launch/rules";
 import { Page } from "../components/page";
-import { RULES } from "../components/rules";
 import type { Me } from "../context";
 import { type BadgeText, badgeSvg } from "../lib/badge-svg";
 
@@ -18,8 +17,6 @@ const Small = ({ children }: { children: ReactNode }) => <p className="guide-sma
 const B = ({ children }: { children: ReactNode }) => <strong>{children}</strong>;
 const A = ({ href, children }: { href: string; children: ReactNode }) => <a className="guide-link" href={href}>{children}</a>;
 const H3 = ({ children }: { children: ReactNode }) => <h3 className="voto-name guide-h3">{children}</h3>;
-/** One step in the story of the made-up launch that runs through the guide. */
-const Story = ({ children }: { children: ReactNode }) => <p className="guide-story"><b>Nina's launch.</b> {children}</p>;
 
 function Points({ items, numbered }: { items: { key: string; body: ReactNode }[]; numbered?: boolean }) {
   const Tag = numbered ? "ol" : "ul";
@@ -200,41 +197,18 @@ export const QUESTIONS: { id: string; q: string; a: ReactNode }[] = [
 
 export const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
   {
-    id: "short-version",
-    title: "The short version",
-    body: (
-      <>
-        <P>A launch is one day, and most of what decides it happens before that day. These six steps are the whole job. The rest of this guide explains each one.</P>
-        <Points
-          numbered
-          items={[
-            { key: "day", body: <><B>Pick a day you can be online.</B> It has to be {MIN_DAYS_AHEAD} to {MAX_DAYS_AHEAD} days ahead. One to two weeks gives you time to prepare.</> },
-            { key: "link", body: <><B>Paste one link.</B> Voto reads your page and fills in the form. Check every field before you submit.</> },
-            { key: "tagline", body: <><B>Spend your time on the tagline.</B> With no vote counts to copy, people choose by reading.</> },
-            { key: "badge", body: <><B>Tell people before the day.</B> If you like, put the badge on your website. It is optional.</> },
-            { key: "share", body: <><B>Share your listing link all day,</B> in many places, and ask people to look. Never buy, trade or script votes.</> },
-            { key: "after", body: <><B>Come back after the reveal,</B> read your private results and use the rank you earned.</> },
-          ]}
-        />
-        <Story>In this guide you will follow Nina, who made Crumb, an app that plans dinners from what is in your fridge. She has 60 users and has never launched anything. Nina, Crumb and their numbers are made up. The rules of Voto are real.</Story>
-      </>
-    ),
-  },
-  {
     id: "how-voto-differs",
     title: "Why a Voto launch needs a different plan",
     body: (
       <>
-        <P>On most launch boards the first hour decides the day. The early leader sits on top, so more people see it, so it gets more votes. Makers learn to gather a crowd at midnight and push.</P>
+        <P>When a board shows its ranking during the day, the leader sits on top, so more people see it, so it gets more votes. Makers learn to gather a crowd early and push.</P>
         <P>Voto takes that race away. Three rules change how you should plan.</P>
-        <div className="guide-rules">{RULES.slice(0, 2).map((r) => <div key={r.title}>{r.art}</div>)}</div>
         <H3>1. Votes are sealed</H3>
         <P>Until the day ends, Voto shows vote counts and ranks to nobody: not to voters, not to you, not to its own Moderators. A slow morning cannot hurt you, because nobody knows it was slow.</P>
         <H3>2. Everyone sees a different order</H3>
         <P>The board is shuffled for each person and keeps that order for them all day. There is no top slot to win or buy. Someone will see you first and someone will see you last, so your listing has to work in any position.</P>
         <H3>3. Votes count by trust</H3>
-        <P>Not every vote weighs the same. Here are two products at the end of a day:</P>
-        <TrustFigure />
+        <P>Not every vote weighs the same. A vote from an established account counts in full, one from a new account counts a little, and a bot counts nothing. The exact weights are not public.</P>
         <P>The score you see at the end is the sum of that trust, shown as a whole number. Your own vote is accepted, but it adds nothing.</P>
         <P>Put together: a rush at midnight gains you nothing, and a hundred new accounts gain you very little. What works is a clear listing and a steady day of telling real people about it.</P>
       </>
@@ -257,7 +231,6 @@ export const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
             { key: "crowd", body: <><B>Do you want an easy rank or an award?</B> On a quiet day it is easier to come first. But awards for a day are given only when at least 10 products launched on it. The same goes for a week or a month.</> },
           ]}
         />
-        <Story>Nina wants an award, but she also has a job. She picks a Tuesday that she can take off, 12 days ahead. That gives her two weekends to prepare.</Story>
         <P>Changed your mind? You can move the day until two days before it, from <A href="/me/launches">My launches</A>.</P>
         <p className="guide-note"><B>A product launches once.</B> A second launch needs a real change to the product and a Moderator's approval. If you are not ready, wait. The board will be there next week.</p>
       </>
@@ -276,7 +249,6 @@ export const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
         <P>You can leave it empty, but a good one is what makes people stop. Say what the product does for someone, in words they would use. Then read it to a person who has never seen it and ask what the product is. If they cannot tell you, write it again.</P>
         <Facts label="Tagline examples" heads={{ id: "Vague", good: "Clear", why: "What changed" }} rows={TAGLINES} />
         <Small>These products are made up, to show the difference.</Small>
-        <Story>Her first try is “Smart cooking, reinvented”. She reads it to her brother, who asks if it is an oven. The next one is “Plan a week of dinners from what is in your fridge”. He asks where he can get it.</Story>
         <P>If the imported tagline ends with “…”, your page description was too long and was cut. Write a new one.</P>
         <H3>The logo: check it</H3>
         <P>The import takes the picture your page shows when it is shared. That is often a wide banner, which is hard to read in a small square. Put the address of a square icon in “Logo address” instead.</P>
@@ -342,7 +314,6 @@ export const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
           ]}
         />
         <P>Votes lock at 22:00 Pacific. Send your last message a few hours before that, not a few minutes.</P>
-        <Story>At 9 in the morning Nina writes to her 60 users. At noon someone finds that the app does not know oat milk. She fixes it, says so in public, and that post is shared more than her first one. In the evening she writes once more, for people in America. She has no idea how she is doing, so she goes to bed.</Story>
       </>
     ),
   },
@@ -386,7 +357,6 @@ export const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
         <P>You see more. Open <A href="/me/launches">My launches</A> and press Results: it shows how many votes you received and how many votes' worth did not count, in three groups.</P>
         <Facts label="Votes that did not count" heads={{ id: "Group", what: "What it means", todo: "What to do" }} rows={RESULT_LINES} />
         <P>A score lower than your number of votes is normal. It does not mean that you did something wrong. It means that some of your voters are new here.</P>
-        <Story>Nina received 41 votes, and 9 votes' worth did not count, all from low-trust accounts. Those are her friends who joined GitHub that day. Her score is 32 and her rank is 4.</Story>
         <P>For 3 days, Moderators can still correct a day if they prove that votes were automated or organized. Then the result is final, and the top 3 of the day get their awards if at least 10 products launched. Weeks and months get awards in the same way. Wait for the final result before you print it on anything.</P>
       </>
     ),
@@ -397,7 +367,6 @@ export const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
     body: (
       <>
         <P>The rank is one number. The people who tried your product are worth more.</P>
-        <Story>Fourth place wins no award. But 30 strangers tried Crumb, and 11 of them asked for a shopping list. On Wednesday Nina starts to build it.</Story>
         <Points
           items={[
             { key: "thank", body: <><B>Say thank you, and share the result,</B> whatever it is. “We came 7th, and here is what we learned” is a post people want to read.</> },
@@ -430,68 +399,124 @@ export const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
   },
 ];
 
-/** The chapter being read, for the contents beside the text. Null until the browser knows. */
-function useChapter(): string | null {
-  const [id, setId] = useState<string | null>(null);
+const art = (name: string) => `/assets/guide/${name}.svg`;
+
+interface Scene { id: string; title: string; site: string; there: string; thereArt: string; here: string; hereArt: string }
+/** Each scene is told twice: elsewhere on the left, Voto on the right. What it says about another site is on that site's own pages (SOURCES). */
+const SCENES: Scene[] = [
+  { id: "door", title: "The door", site: "BetaList", there: "Every submission is paid.", thereArt: "Crumb waits at a closed barrier in front of a ticket booth.", here: "Launching is free.", hereArt: "Crumb runs through an open door with friends." },
+  { id: "stage", title: "The stage", site: "Product Hunt", there: "Its team picks which launches are featured on the homepage.", thereArt: "Two products stand in a spotlight. Crumb waits behind a rope.", here: "Every launch is on the front page on its day. Only spam is stopped.", hereArt: "Five products share one stage, Crumb in the middle." },
+  { id: "day", title: "The day", site: "Product Hunt", there: "Votes are hidden for the first 4 hours. Then everyone sees who is ahead.", thereArt: "A clock with 4 hours covered and a podium in the open part. Crumb stands below it.", here: "Votes stay hidden until the day is over. Crumb can sleep.", hereArt: "A clock covered all the way round, with a sealed envelope in it. Crumb is asleep." },
+  { id: "place", title: "The best place", site: "Product Hunt and TrustMRR", there: "Ads run inside Product Hunt's leaderboard. A sponsor spot on TrustMRR costs from $399 for 7 days.", thereArt: "The top row of a list has a price tag. Crumb holds one coin.", here: "No launch can buy a place. Everyone sees the board in their own order.", hereArt: "Three people see the same three products in three different orders." },
+  { id: "counts", title: "What counts", site: "TrustMRR", there: "Startups show their revenue, read from their payment provider.", thereArt: "Products stand on piles of coins. Crumb has no pile.", here: "People vote for what they like. Crumb has no revenue yet, and can still win.", hereArt: "Crumb is cheered by a crowd, under a row of hearts." },
+];
+
+const STEPS: { id: string; title: string; text: ReactNode; alt: string }[] = [
+  { id: "link", title: "Paste one link", text: <>Voto reads your website and fills in the form. You check it. All you need is a GitHub account.</>, alt: "A browser window with the address of Crumb in it." },
+  { id: "day", title: "Pick your day", text: <>Any day from {MIN_DAYS_AHEAD} to {MAX_DAYS_AHEAD} days ahead. Choose one when you can answer people.</>, alt: "A calendar with one day marked." },
+  { id: "tell", title: "Tell people", text: <>Give them the date and your link. You can put a badge on your website too, but you do not have to.</>, alt: "Crumb talks into a big megaphone." },
+  { id: "live", title: "Be there", text: <>Your launch goes live at 00:01 Pacific Time. Answer every question, and post again when the next part of the world wakes up.</>, alt: "Crumb talks to visitors while the sun moves across the sky." },
+  { id: "after", title: "Use what you learned", text: <>Read your private results, thank people, and build what most of them asked for.</>, alt: "Crumb points at the next item on a list." },
+];
+
+const SOURCES = [
+  { href: "https://betalist.com/help", text: "BetaList: all submissions are paid" },
+  { href: "https://help.producthunt.com/en/articles/9883485-product-hunt-featuring-guidelines", text: "Product Hunt: who is featured" },
+  { href: "https://www.producthunt.com", text: "Product Hunt: votes hidden for 4 hours" },
+  { href: "https://help.producthunt.com/en/articles/7950405-ad-campaigns", text: "Product Hunt: ads" },
+  { href: "https://trustmrr.com/faq", text: "TrustMRR: revenue and sponsor spots" },
+];
+
+/** A link can lead into a closed chapter; not every browser opens it by itself. */
+function useOpenLinkedChapter() {
   useEffect(() => {
-    if (typeof IntersectionObserver === "undefined") return;
-    const seen = new IntersectionObserver((entries) => { for (const e of entries) if (e.isIntersecting) setId(e.target.id); }, { rootMargin: "-15% 0px -80% 0px" });
-    for (const s of SECTIONS) { const el = document.getElementById(s.id); if (el) seen.observe(el); }
-    return () => seen.disconnect();
+    const open = () => {
+      const target = document.getElementById(window.location.hash.slice(1));
+      const chapter = target?.closest("details");
+      if (target && chapter && !chapter.open) { chapter.open = true; target.scrollIntoView(); }
+    };
+    open();
+    window.addEventListener("hashchange", open);
+    return () => window.removeEventListener("hashchange", open);
   }, []);
-  return id;
 }
 
-/** SCR-15. The launch guide: the first questions, then one long read, the same for everybody. All of it can be read without a script. */
-export function GuideView({ me }: { me: Me | null }) {
-  const chapter = useChapter();
-  return (
-    <Page
-      me={me}
-      current="/guide"
-      hero={
-        <div className="voto-hero guide-hero">
-          <div className="voto-inner">
-            <h1 className="voto-title">How to launch on Voto</h1>
-            <p className="voto-lead">Twelve quick answers first. Then the full story of a good launch, from picking a day to reading your results.</p>
-            <div className="voto-hero-actions">
-              <Button label="Launch your product" href="/submit" variant="primary" size="lg" />
-              <Button label="Read the full guide" href="#short-version" variant="secondary" size="lg" />
-            </div>
-          </div>
+/** The story of one launch, from edge to edge of the page. */
+const Story = () => (
+  <div className="guide">
+    <style dangerouslySetInnerHTML={{ __html: GUIDE_CSS }} />
+    <header className="guide-open">
+      <h1 className="voto-title">One launch day, two worlds</h1>
+      <p className="voto-lead">Meet Crumb, a small product with no budget and no crowd. Follow it through a launch: other sites first, then Voto.</p>
+      <div className="voto-hero-actions">
+        <Button label="Launch your product" href="/submit" variant="primary" size="lg" />
+        <Button label="Quick answers" href="#questions" variant="secondary" size="lg" />
+      </div>
+    </header>
+    <img className="guide-wide" src={art("hero")} width={1600} height={640} alt="On the left, at night, Crumb looks up at a podium with other products on it. On the right, in the sun, Crumb cheers next to a ballot box." />
+    {SCENES.map((s) => (
+      <section key={s.id} className="guide-scene" data-scene={s.id} aria-labelledby={`scene-${s.id}`}>
+        <h2 className="voto-title" id={`scene-${s.id}`}>{s.title}</h2>
+        <div className="guide-half" data-side="there">
+          <p><b>{s.site}</b>{s.there}</p>
+          <img src={art(`${s.id}-elsewhere`)} width={640} height={520} loading="lazy" alt={s.thereArt} />
         </div>
-      }
-    >
-      <style dangerouslySetInnerHTML={{ __html: GUIDE_CSS }} />
-      <div className="voto-inner guide">
+        <div className="guide-half" data-side="here">
+          <p><b>Voto</b>{s.here}</p>
+          <img src={art(`${s.id}-voto`)} width={640} height={520} loading="lazy" alt={s.hereArt} />
+        </div>
+      </section>
+    ))}
+    <section className="guide-reveal" aria-labelledby="scene-reveal">
+      <div>
+        <h2 className="voto-title" id="scene-reveal">The box opens</h2>
+        <p className="voto-lead">The day ends in California, and everyone sees the ranks at once. Now it counts who voted, not only how many.</p>
+      </div>
+      <img className="guide-wide" src={art("reveal")} width={1600} height={640} loading="lazy" alt="Ballots fly out of the box while Crumb and the other products cheer." />
+      <TrustFigure />
+    </section>
+    <h2 className="voto-title guide-turn" id="steps">Now it is your turn</h2>
+    {STEPS.map((s, i) => (
+      <section key={s.id} className="guide-step" data-step={s.id} aria-labelledby={`step-${s.id}`}>
+        <img src={art(`step-${s.id}`)} width={640} height={520} loading="lazy" alt={s.alt} />
+        <div><b>{i + 1}</b><h3 className="voto-title" id={`step-${s.id}`}>{s.title}</h3><p>{s.text}</p></div>
+      </section>
+    ))}
+  </div>
+);
+
+/** SCR-15. The launch guide: a story in pictures, then the first questions, then chapters to open. All of it can be read without a script. */
+export function GuideView({ me }: { me: Me | null }) {
+  useOpenLinkedChapter();
+  return (
+    <Page me={me} current="/guide" hero={<Story />}>
+      <div className="voto-inner guide guide-rest">
         <section id="questions" aria-labelledby="questions-title">
           <h2 className="voto-h2" id="questions-title">Twelve questions makers ask first</h2>
           <div className="guide-questions">
             {QUESTIONS.map((x) => <div key={x.id} id={x.id}><h3 className="voto-name">{x.q}</h3><p>{x.a}</p></div>)}
           </div>
         </section>
-        <div className="guide-body">
-          <nav aria-label="In this guide">
-            <b>The full guide</b>
-            <ol>{SECTIONS.map((s) => <li key={s.id}><a href={`#${s.id}`} aria-current={s.id === chapter ? "true" : undefined}>{s.title}</a></li>)}</ol>
-          </nav>
-          <article>
+        <section aria-labelledby="details-title">
+          <h2 className="voto-h2" id="details-title">The details, when you need them</h2>
+          <div className="guide-chapters">
             {SECTIONS.map((s) => (
-              <section key={s.id} id={s.id} aria-labelledby={`${s.id}-title`}>
-                <h2 className="voto-h2" id={`${s.id}-title`}>{s.title}</h2>
-                {s.body}
-              </section>
+              <details key={s.id}>
+                <summary>{s.title}</summary>
+                <div id={s.id}>{s.body}</div>
+              </details>
             ))}
-            <section className="guide-end">
-              <h2 className="voto-h2">Your turn</h2>
-              <P>Paste your link and see what Voto fills in. Nothing is submitted until you say so.</P>
-              <div className="voto-hero-actions">
-                <Button label="Launch your product" href="/submit" variant="primary" size="lg" />
-                <Button label="See today's launches" href="/" variant="secondary" size="lg" />
-              </div>
-            </section>
-          </article>
-        </div>
+          </div>
+        </section>
+        <section className="guide-end">
+          <h2 className="voto-h2">Crumb is made up. Your product is not.</h2>
+          <P>Paste your link and see what Voto fills in. Nothing is submitted until you say so.</P>
+          <div className="voto-hero-actions">
+            <Button label="Launch your product" href="/submit" variant="primary" size="lg" />
+            <Button label="See today's launches" href="/" variant="secondary" size="lg" />
+          </div>
+          <p className="guide-small">What this page says about other sites was checked on their own pages on December 27, 2026. Product Hunt also weighs votes, so a vote there is not always one point. {SOURCES.map((x, i) => <span key={x.href}>{i ? " · " : ""}<a className="guide-link" href={x.href} rel="noopener noreferrer nofollow">{x.text}</a></span>)}</p>
+        </section>
       </div>
     </Page>
   );

@@ -304,18 +304,22 @@ Sources of the states: spec §5 ACs, `sad.md` §6 branches, and the error codes 
 
 ### SCR-15 — Launch guide
 
-`/guide`, added 2026-12-26, rebuilt 2026-12-27. For makers. Open to everyone, linked from the top navigation, the submit page and the
-invitations, and listed in the sitemap. From top to bottom:
+`/guide`, added 2026-12-26, told in pictures since 2026-12-27. For makers. Open to everyone, linked from the top navigation, the submit
+page and the invitations, and listed in the sitemap. From top to bottom:
 
-- **Twelve questions makers ask first.** Each answer has its own address, such as `/guide#badge`, and is highlighted when a link leads
-  to it. Emails link to these, so an id never changes once it is live.
-- **The long read**, from picking a day to the day after, with its contents beside the text on a wide screen. A made-up launch (Nina and
-  Crumb, said to be made up) runs through it, and each picture sits next to the text it explains. The badge pictures are drawn by the
-  same code as the real badge (`src/app/lib/badge-svg.ts`).
-- **A checklist** whose ticks are kept in the reader's own browser (`localStorage`), never on Voto.
+- **The story.** Crumb, a made-up product, goes through one launch in five scenes. Each scene is drawn twice: another launch site on the
+  left, in the dark, and Voto on the right, in a colour of the brand (on a phone, one above the other). Then the box opens, and five more
+  pictures show the reader's own launch. A scene has a picture and one or two sentences, never a paragraph.
+- **What it says about other sites** has to be on their own pages. The links and the date of the check are at the foot of the page
+  (`SOURCES`); check them again before changing a scene.
+- **Twelve questions makers ask first.** Each answer has its own address, such as `/guide#badge`. Emails link to these, so an id never
+  changes once it is live.
+- **The details**, as chapters that open on a press or when a link leads into them. The last one is a checklist whose ticks are kept in the
+  reader's own browser (`localStorage`), never on Voto.
 
-All of it can be read without a script. Only the "Copy" buttons, the checklist and the marked chapter in the contents need one. Its styles
-are in `theme/guide-css.ts` and are sent with this page only.
+The pictures are drawn in code (`scripts/guide-art.ts`), with one cast, and written to `public/assets/guide/` by `build:assets`. They are
+files and not inline SVG, so they cost no CPU when the page is rendered and load only when the reader comes near. All of the page can be
+read without a script. Its styles are in `theme/guide-css.ts` and are sent with this page only.
 
 The running text is plain HTML styled by the theme, not one Astryx component per sentence: rendering it with `Text` and `ListItem`
 took about twice the CPU, over the 10 ms a page gets on the free plan. The rules it states are checked against the code in

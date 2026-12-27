@@ -40,8 +40,9 @@ export function Page({ me, banner, current, hero, children }: PageProps) {
   const links = navLinks(me);
   const who = me ? (
     <HStack gap={2} vAlign="center">
-      {/* The shared Flisk bar reads the GitHub login from this element to draw its profile menu (flisk.si assets/bar.js, ACCOUNT). */}
-      <span data-flisk-login="" data-account={me.account.id} hidden>{me.account.display_name}</span>
+      {/* The shared Flisk bar reads the GitHub login from this element to draw its profile menu (flisk.si assets/bar.js, ACCOUNT)
+          and sends data-flisk-as back as ?as= with its Log out, so an old tab signs nobody else out (src/worker.ts). */}
+      <span data-flisk-login="" data-account={me.account.id} data-flisk-as={me.account.id} hidden>{me.account.display_name}</span>
       {me.unread_notices > 0 ? <Badge label={`${me.unread_notices} new`} variant="warning" /> : null}
       <DropdownMenu
         button={{ label: me.account.display_name, variant: "ghost", icon: <Avatar src={me.account.avatar_url ?? undefined} name={me.account.display_name} size="sm" /> }}

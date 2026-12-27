@@ -35,6 +35,13 @@ describe("a tab from before a switch", () => {
     expect(out.status).toBe(409);
     expect(out.headers.getSetCookie()).toEqual([]);
   });
+  test("the shared bar's Log out leaves the other account signed in, and still signs its own out", async () => {
+    const ada = await signIn("ada", 1);
+    const ben = await signIn("ben", 2);
+    const old = await send("POST", `/sign-out?as=${ada.id}`, ben.cookie);
+    expect([old.status, old.headers.get("location"), old.headers.getSetCookie()]).toEqual([303, "/", []]);
+    for (const path of [`/sign-out?as=${ben.id}`, "/sign-out"]) expect((await send("POST", path, ben.cookie)).headers.get("set-cookie")).toContain("Max-Age=0");
+  });
   test("its own page, and a page from before this check, go on", async () => {
     const ben = await signIn("ben", 2);
     expect((await send("GET", "/api/v1/me/launches", ben.cookie, ben.id)).status).toBe(200);

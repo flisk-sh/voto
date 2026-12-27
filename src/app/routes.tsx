@@ -1,4 +1,4 @@
-import { badgeLoader, boardLoader, claimLoader, guideLoader, listingLoader, modCaseLoader, modQueueLoader, myLaunchesLoader, myResultsLoader, noticeLoader, reportLoader, resultsLoader, signInLoader, submitFormLoader, submitLinkLoader } from "./loaders";
+import { badgeLoader, boardLoader, claimFinderLoader, claimLoader, guideLoader, listingLoader, modCaseLoader, modQueueLoader, myLaunchesLoader, myResultsLoader, noticeLoader, reportLoader, resultsLoader, signInLoader, submitFormLoader, submitLinkLoader } from "./loaders";
 import { routeComponents } from "./route-components";
 
 const loaders: Record<string, unknown> = {
@@ -9,3 +9,6 @@ const loaders: Record<string, unknown> = {
 
 /** The page routes with their server loaders (the browser bundle uses route-components.tsx, which has none). */
 export const pageRoutes = routeComponents.map((r) => ({ ...r, loader: loaders[r.id] as never }));
+
+/** Addresses that only lead to a page: the browser bundle never needs them. */
+export const redirectRoutes = [{ id: "CLAIM_FINDER", path: "/claim", loader: claimFinderLoader as never }];

@@ -6,7 +6,7 @@ import { choosePartner, type PartnerCard } from "../adapters/ads/client";
 import { CLAIM_TTL_MS } from "../api/claims";
 import { dailyOrderKey } from "../api/results";
 import { addDays, ptDay } from "../domain/launch/calendar";
-import { isSharedHost } from "../domain/launch/product-key";
+import { isSharedHost, productKey } from "../domain/launch/product-key";
 import { canMoveDay } from "../domain/launch/rules";
 import type { ListedProduct } from "./components/listed";
 import { api, type LoaderArgs, loadMe } from "./context";
@@ -255,6 +255,19 @@ export async function claimLoader({ request, context, params }: LoaderArgs): Pro
   const open = await context.deps.repos.listings.pendingClaim(id, me.account.id);
   if (open && context.deps.now() - open.created_at < CLAIM_TTL_MS) return { ...base, code: open.code, claimId: open.id, state: "default" };
   return { ...base, state: "default" };
+}
+
+/**
+ * `/claim?site=<website>`: one link for every invitation (ADR-0019). A listed product opens its claim page, any other website the
+ * launch form with the link filled in. It only leads to a page on Voto, and it proves and changes nothing.
+ */
+export async function claimFinderLoader({ request, context }: LoaderArgs): Promise<Response> {
+  const site = new URL(request.url).searchParams.get("site")?.trim() ?? "";
+  if (!isPastedLink(site)) return redirect("/submit");
+  const link = asUrl(site);
+  const key = isSharedHost(link) ? null : productKey(link, null); // a page on a shared host is no product's own website
+  const listing = key ? await context.deps.repos.listings.getByProductKey(key) : null;
+  return redirect(listing ? `/claim/${listing.id}` : `/submit?link=${encodeURIComponent(link)}`);
 }
 
 /** SCR-12. Not a Moderator: the API answers mod.forbidden and the page shows nothing about the queue (AC-17). */

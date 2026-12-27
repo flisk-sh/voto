@@ -138,6 +138,10 @@ The seed job reads Ranker's website-only products 20 at a time. If it is `dead`:
 
 `src/data/catalog.ts` holds them (ADR-0016). The seed job saves 20 a tick under `job_run` (job `seed`, key `CATALOG_KEY`) and skips products already known. To add products, add them there and change `CATALOG_KEY`. To remove one that is still unclaimed, delete it there, then delete its `mention`, `claim`, `price_check`, `listing_plan` and `listing` rows, in that order. To fill the site without waiting for the schedule, run the `tick` workflow by hand once per 20 products.
 
+## Links for invitations
+
+Use `https://voto.flisk.si/claim?site=<website>` for every maker. It opens the claim page when Voto lists the product, and the launch form with the website filled in when it does not (ADR-0019). `/claim/<listing id>` works for a listed product too. Neither link proves anything: the maker still puts the claim code on their website.
+
 ## Google sign-in gap
 
 login.flisk.si offers GitHub only, and the shared sign-in file has no other provider, so Voto has a GitHub button only (accepted deviation from AC-06, sad.md section 11). When Google is ready in the login repository, the shared file has to learn it first; then add the button back on `/sign-in`.

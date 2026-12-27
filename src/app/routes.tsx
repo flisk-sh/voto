@@ -1,3 +1,4 @@
+import { RouteError } from "./components/route-error";
 import { badgeLoader, boardLoader, claimFinderLoader, claimLoader, guideLoader, listingLoader, modCaseLoader, modQueueLoader, myLaunchesLoader, myResultsLoader, noticeLoader, reportLoader, resultsLoader, signInLoader, submitFormLoader, submitLinkLoader } from "./loaders";
 import { routeComponents } from "./route-components";
 
@@ -11,4 +12,4 @@ const loaders: Record<string, unknown> = {
 export const pageRoutes = routeComponents.map((r) => ({ ...r, loader: loaders[r.id] as never }));
 
 /** Addresses that only lead to a page: the browser bundle never needs them. */
-export const redirectRoutes = [{ id: "CLAIM_FINDER", path: "/claim", loader: claimFinderLoader as never }];
+export const redirectRoutes = [{ id: "CLAIM_FINDER", path: "/claim", loader: claimFinderLoader as never, ErrorBoundary: RouteError }];

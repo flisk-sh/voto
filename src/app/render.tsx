@@ -11,7 +11,7 @@ import type { Deps } from "./deps";
 import { headFor, headTags } from "./head";
 import { pageRoutes, redirectRoutes } from "./routes";
 
-const handler = createStaticHandler([...pageRoutes, ...redirectRoutes, { id: "NOT_FOUND", path: "*", Component: NotFoundPage }]);
+const handler = createStaticHandler([...pageRoutes, ...redirectRoutes, { id: "NOT_FOUND", path: "*", Component: NotFoundPage, ErrorBoundary: NotFoundPage }]);
 const themeCss = (() => {
   const o = generateThemeCSS(votoTheme);
   return o.prose + o.component;

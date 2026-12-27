@@ -32,6 +32,7 @@ export const ERROR_MESSAGES = {
   "vote.detail_expired": "Vote detail is kept for 30 days after the launch day.",
   "vote.locked": "Votes for today locked at 22:00 Pacific Time.",
   "vote.not_found": "You have no vote on this launch.",
+  "vote.paused": "Voting is paused for now. Please try again later.",
 } as const;
 
 export type ErrorCode = keyof typeof ERROR_MESSAGES;
@@ -74,6 +75,7 @@ export const ERROR_STATUS: Record<ErrorCode, number> = {
   "vote.detail_expired": 410,
   "vote.locked": 409,
   "vote.not_found": 404,
+  "vote.paused": 503,
 };
 
 /** A domain outcome carried as a value, never thrown across a boundary except by routes. */

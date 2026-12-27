@@ -17,7 +17,8 @@ The free plan allows 5 cron triggers per account and this account has used them 
 
 - Setup: choose a random token of at least 32 characters, set it as the Worker secret `TICK_TOKEN` (`wrangler secret put TICK_TOKEN`) and as the GitHub repository secret `VOTO_TICK_TOKEN` (repository Settings, Secrets and variables, Actions). Both must be the same value.
 - GitHub skips most of the workflow's scheduled runs. That is fine while the clock runs: one run in a day is enough to start it again. After a deploy that adds or repairs the clock, start the workflow once by hand.
-- The answer of a tick is in the workflow's log. `clock_error` means Cloudflare refused the clock and the tick ran without it. "Exceeded allowed rows read or written in Durable Objects free tier" means the whole account used up its daily allowance: votes are refused too, until 00:00 UTC. Look in Cloudflare, Workers & Pages, Durable Objects, for the app that uses it up.
+- The answer of a tick is in the workflow's log. `clock_error` means Cloudflare refused the clock and the tick ran without it. "Exceeded allowed rows read or written in Durable Objects free tier" means the whole account used up its daily allowance: votes are refused too, until 00:00 UTC. Look in Cloudflare, Workers & Pages, Durable Objects, for the app that uses it up. GEL's hourly watch opens an issue in flisk-sh/gel at half of the limit.
+- Voto stops its own votes before that: `vote.paused` at its share of rows, `rate.limited` for one voter with more than 200 changes in an hour (ADR-0018, `src/adapters/dayvotes/row-share.ts`).
 - GitHub turns off scheduled workflows in a repository after 60 days with no commits. Push a commit, or run the workflow by hand (`workflow_dispatch`), to wake it.
 - If a Cloudflare cron slot is ever free, put `[triggers] crons = ["*/5 * * * *"]` back in `wrangler.toml`; the Worker handles both.
 

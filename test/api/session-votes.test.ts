@@ -183,3 +183,25 @@ describe("seal and speed", () => {
     expect(times[Math.floor(times.length * 0.95)]).toBeLessThan(300);
   });
 });
+
+describe("the vote storage refuses (ADR-0018)", () => {
+  test("Cloudflare's limit and Voto's own share are 503 vote.paused, too many changes are 429", async () => {
+    const l = await liveLaunch(w);
+    const { cookie } = await w.signIn();
+    const real = console.error; console.error = () => {};
+    const over = async () => { throw new Error("Exceeded allowed rows read or written in Durable Objects free tier."); };
+    try {
+      for (const [answer, status, code] of [
+        [over, 503, "vote.paused"],
+        [async () => ({ kind: "refused", why: "paused" }), 503, "vote.paused"],
+        [async () => ({ kind: "refused", why: "too_many" }), 429, "rate.limited"],
+      ] as const) {
+        Object.assign(w.deps.dayVotes, { cast: answer, takeBack: answer });
+        expect(await expectContract("castVote", await w.call("PUT", `/api/v1/launches/${l.launchId}/vote`, { cookie, body: { turnstile_token: "t" } }), status)).toMatchObject({ code });
+        expect(await expectContract("takeBackVote", await w.call("DELETE", `/api/v1/launches/${l.launchId}/vote`, { cookie }), status)).toMatchObject({ code });
+      }
+      Object.assign(w.deps.dayVotes, { myVotes: over });
+      await expectContract("listMyVotes", await w.call("GET", `/api/v1/days/${l.day}/my-votes`, { cookie }), 503);
+    } finally { console.error = real; }
+  });
+});

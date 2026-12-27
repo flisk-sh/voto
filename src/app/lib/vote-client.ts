@@ -25,6 +25,12 @@ export function arrivalHost(doc: { referrer?: string } | undefined = (globalThis
 }
 const firstArrival = arrivalHost();
 
+/** Refusals where trying again at once cannot help. */
+const REFUSED: Record<string, string> = {
+  "vote.paused": "Voting is paused for now, so this change was not saved. Please try again later.",
+  "rate.limited": "You changed your votes many times in a short while. Please wait an hour and try again.",
+};
+
 /** Cast a vote from the browser (AC-03, AC-05, AC-06). */
 export async function castVote(launchId: string, f: typeof fetch = fetch, arrival: string = firstArrival): Promise<VoteOutcome> {
   const token = await browserCheckToken();
@@ -37,6 +43,7 @@ export async function castVote(launchId: string, f: typeof fetch = fetch, arriva
   if (res.status === 401) return { kind: "signed_out" };
   if (c === "vote.locked") return { kind: "locked" };
   if (c === "vote.already_voted") return { kind: "voted" };
+  if (REFUSED[c]) return { kind: "error", message: REFUSED[c] };
   return { kind: "error", message: c === "account.banned" ? "This account cannot vote. See your notices." : "The vote could not be saved. Please try again." };
 }
 
@@ -46,5 +53,6 @@ export async function takeBackVote(launchId: string, f: typeof fetch = fetch): P
   const c = await code(res);
   if (res.status === 401) return { kind: "signed_out" };
   if (c === "vote.locked") return { kind: "locked" };
+  if (REFUSED[c]) return { kind: "error", message: REFUSED[c] };
   return { kind: "error", message: "The vote could not be taken back. Please try again." };
 }

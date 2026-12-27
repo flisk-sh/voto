@@ -27,3 +27,9 @@ CREATE TABLE IF NOT EXISTS vote_score (
   cluster_id TEXT,
   PRIMARY KEY (launch_id, voter_id)
 );
+CREATE TABLE IF NOT EXISTS row_use (
+  id           INTEGER PRIMARY KEY CHECK (id = 1),
+  utc_day      TEXT NOT NULL,
+  rows_read    INTEGER NOT NULL,
+  rows_written INTEGER NOT NULL
+);

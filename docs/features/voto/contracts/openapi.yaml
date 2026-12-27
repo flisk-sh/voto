@@ -342,6 +342,15 @@ paths:
                 - 0193a7c0-0000-7000-8000-000000000020
         '401':
           $ref: '#/components/responses/AuthRequired'
+        '503':
+          description: Voting is paused (the daily storage allowance is used up)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: vote.paused
+                message: Voting is paused for now. Please try again later.
       description: Which of the day's launches I voted for (did-I-vote). Never a count.
   /api/v1/launches/{launch_id}/vote:
     put:
@@ -397,6 +406,24 @@ paths:
                   value:
                     code: launch.not_live
                     message: This launch is not live today.
+        '429':
+          description: More than 200 vote changes in an hour
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: rate.limited
+                message: You have done this many times in a short while. Please wait a little and try again.
+        '503':
+          description: Voting is paused (the daily storage allowance is used up)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: vote.paused
+                message: Voting is paused for now. Please try again later.
       description: Cast my vote for a live launch (US-02).
     delete:
       tags:
@@ -428,6 +455,24 @@ paths:
               example:
                 code: vote.locked
                 message: Votes for today locked at 22:00 Pacific Time.
+        '429':
+          description: More than 200 vote changes in an hour
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: rate.limited
+                message: You have done this many times in a short while. Please wait a little and try again.
+        '503':
+          description: Voting is paused (the daily storage allowance is used up)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: vote.paused
+                message: Voting is paused for now. Please try again later.
       description: Take my vote back before the vote lock (US-02).
   /api/v1/imports:
     post:

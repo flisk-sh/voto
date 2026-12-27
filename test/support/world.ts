@@ -50,7 +50,7 @@ export function createWorld(start = liveAt("2026-12-10") + 3600_000) {
         const db = new Database(":memory:");
         const sql = { exec: (q: string, ...b: unknown[]) => { const rows = db.query(q).all(...(b as any[])) as any[]; return { toArray: () => rows }; } };
         dayDbs.set(id, db);
-        objs.set(id, new DayVotes({ storage: { sql, setAlarm: async (a) => void (alarms.get(id) ?? alarms.set(id, []).get(id)!).push(a) } }, dayEnv, () => clock.now));
+        objs.set(id, new DayVotes({ storage: { sql, getAlarm: async () => alarms.get(id)?.at(-1) ?? null, setAlarm: async (a) => void (alarms.get(id) ?? alarms.set(id, []).get(id)!).push(a) } }, dayEnv, () => clock.now));
       }
       return native({ fetch: (req: Request) => objs.get(id)!.fetch(req) });
     },

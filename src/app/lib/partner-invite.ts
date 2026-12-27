@@ -10,8 +10,12 @@ export function partnerInvite(website: string | null | undefined, name: string):
     return null;
   }
   const host = site.hostname;
-  if (site.protocol !== "https:" || (/(^|\.)flisk\.(si|sh)$/.test(host) && !/^[a-z0-9-]+\.app\.flisk\.si$/.test(host))) return null;
-  return `${PARTNERS}?${new URLSearchParams({ url: site.href, name })}`;
+  if (site.protocol !== "https:" || site.port || site.username || site.password || (/(^|\.)flisk\.(si|sh)$/.test(host) && !/^[a-z0-9-]+\.app\.flisk\.si$/.test(host))) return null;
+  // The exchange's sign-in keeps the page to come back to only up to 600 characters. A long name is left out before that.
+  const full = new URL(`${PARTNERS}?${new URLSearchParams({ url: site.href, name })}`);
+  if (full.pathname.length + full.search.length <= 600) return full.href;
+  const short = new URL(`${PARTNERS}?${new URLSearchParams({ url: site.href })}`);
+  return short.pathname.length + short.search.length <= 600 ? short.href : null;
 }
 
 export const PARTNER_INVITE_LABEL = "Show it on Flisk sites too";

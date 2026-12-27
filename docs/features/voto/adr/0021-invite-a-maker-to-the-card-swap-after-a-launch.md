@@ -15,4 +15,5 @@ The free card swap at partners.flisk.si works but has almost no partners. A make
 ## Consequences
 
 - A link only: no request between the two services, and no email.
-- If 30 days bring no partner from Voto, take the button away and ask makers why.
+- The button also shows after an edit and on a launch that waits for a Moderator. The exchange has its own review of every card.
+- Nothing records where a partner came from. After 30 days, compare the new sites on the exchange's Review page with Voto's listings; if none came from Voto, take the button away and ask makers why.

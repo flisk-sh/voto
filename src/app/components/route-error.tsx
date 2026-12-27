@@ -5,7 +5,10 @@ import { Page } from "./page";
 /** A route that threw or answered 404 shows a plain page, never the router's developer error screen (review major 28). */
 export function RouteError() {
   const error = useRouteError();
-  const missing = !error || (isRouteErrorResponse(error) && error.status === 404); // no error at all: the catch-all route
+  return <ErrorPage missing={isRouteErrorResponse(error) && error.status === 404} />;
+}
+
+function ErrorPage({ missing }: { missing: boolean }) {
   return (
     <Page me={null}>
       <Layout
@@ -23,7 +26,7 @@ export function RouteError() {
   );
 }
 
-/** The catch-all route: any path that is not a page. */
+/** The catch-all route: any path that is not a page, whatever the request asks of it (a POST there arrives as a router error). */
 export function NotFoundPage() {
-  return <RouteError />;
+  return <ErrorPage missing />;
 }

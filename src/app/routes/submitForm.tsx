@@ -8,6 +8,7 @@ import { ProductLogo } from "../components/product-logo";
 import type { Me } from "../context";
 import { labelOf } from "../lib/labels";
 import { asUrl, CATEGORIES, dayRange, type FormValues, importListing, isPaid, KINDS, type Period, PLATFORMS, PRICING_MODELS, submittedMessage, takeImportAsked, toFacts, toSubmit, validateForm } from "../lib/listing-form";
+import { PARTNER_INVITE_LABEL, PARTNER_INVITE_TEXT, partnerInvite } from "../lib/partner-invite";
 import { formatPtDay } from "../lib/time";
 
 export type SubmitFormState = "default" | "import_ready" | "importing" | "imported" | "import_failed" | "import_limited" | "field_errors" | "already_launched" | "submitting" | "live_edit" | "day_move_closed" | "price_update" | "submitted";
@@ -234,8 +235,10 @@ export function SubmitFormView(v: SubmitFormViewProps) {
 
 /** What was sent, in place of the form: a second press of the submit button would only be refused. */
 function SubmittedCard({ values }: { values: FormValues }) {
+  const invite = partnerInvite(asUrl(values.website_url), values.name.trim());
   return (
     <Card padding={6}>
+      <VStack gap={4}>
       <HStack gap={4} vAlign="center">
         <ProductLogo src={asUrl(values.logo_url)} name={values.name} />
         <VStack gap={1}>
@@ -244,6 +247,13 @@ function SubmittedCard({ values }: { values: FormValues }) {
           <Text color="secondary" size="sm">You can change the listing, or get the badge for your site, in My launches.</Text>
         </VStack>
       </HStack>
+      {invite ? (
+        <VStack gap={2} hAlign="start">
+          <Text color="secondary" size="sm">{PARTNER_INVITE_TEXT}</Text>
+          <Button label={PARTNER_INVITE_LABEL} href={invite} variant="secondary" />
+        </VStack>
+      ) : null}
+      </VStack>
     </Card>
   );
 }

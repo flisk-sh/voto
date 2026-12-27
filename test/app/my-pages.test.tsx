@@ -27,6 +27,14 @@ describe("SCR-07 My launches", () => {
     for (const state of ["scheduled", "live", "revealed"]) expect(html(<MyLaunchesView state="default" me={me} rows={[row({ state })]} />)).toContain('href="/me/launches/l1/badge"');
     for (const state of ["flagged", "rejected", "pulled"]) expect(html(<MyLaunchesView state="default" me={me} rows={[row({ state })]} />)).not.toContain("/badge");
   });
+  test("a launched product is invited to the card swap, with its address filled in (ADR-0021)", async () => {
+    const w = createWorld();
+    const l = await liveLaunch(w);
+    w.d1.raw.run("update listing set website_url = ? where id = ?", ["https://acme.example.com/", l.listingId]);
+    expect((await page(w, "/me/launches", l.maker.cookie)).html).toContain("https://partners.flisk.si/new?url=https%3A%2F%2Facme.example.com%2F");
+    for (const state of ["flagged", "rejected", "pulled"])
+      expect(html(<MyLaunchesView state="default" me={me} rows={[row({ state, website_url: "https://acme.example.com/" })]} />)).not.toContain("partners.flisk.si");
+  });
   test("flagged: waiting for a Moderator, and it does not go live (AC-11)", () => {
     const t = text(html(<MyLaunchesView state="default" me={me} rows={[row({ state: "flagged" })]} />));
     expect(t).toContain("Waiting for a Moderator");

@@ -117,6 +117,11 @@ describe("SCR-06 states", () => {
     expect(text(h)).toContain("Submitted. Your launch is on Dec 20, 2026.");
     expect(h).toContain('href="/me/launches"');
   });
+  test("submitted: an invitation to the card swap for a product with its own website (ADR-0021)", () => {
+    const h = html(<SubmitFormView {...base} state="submitted" values={{ ...filled, website_url: "https://acme.example.com/" }} />);
+    expect(text(h)).toContain("Show it on Flisk sites too");
+    expect(h).toContain("https://partners.flisk.si/new?url=https%3A%2F%2Facme.example.com%2F");
+  });
   test("already_launched: an unclaimed listing offers to claim it (AC-09, AC-30)", () => {
     const h = html(<SubmitFormView {...base} state="already_launched" values={filled} already={{ listingId: "p1", unclaimed: true }} />);
     expect(text(h)).toContain("Voto already made a listing for this product.");

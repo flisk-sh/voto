@@ -6,10 +6,11 @@ import { d1RevealPorts } from "../d1/reveal-ports";
 import { type CastInput, type CastResult, DayVotesStore, type Guarded, type ScoreRow, type TakeBackResult } from "./day-votes";
 import { rescoreDay } from "./rescore";
 import { runReveal } from "./reveal";
+import { RowShare } from "./row-share";
 
 /** The state a Durable Object is constructed with (the part this class uses). */
 export interface DOState {
-  storage: { sql: { exec(q: string, ...b: unknown[]): { toArray(): any[] } }; setAlarm(at: number): Promise<void> };
+  storage: { sql: { exec(q: string, ...b: unknown[]): { toArray(): any[] } }; getAlarm?(): Promise<number | null>; setAlarm(at: number): Promise<void> };
   id?: { name?: string };
 }
 
@@ -23,6 +24,9 @@ type Op =
   | { op: "rearm"; day: string }
   | { op: "rescore"; day: string; zeroed: { launch_id: string; voter_ids: string[]; reason?: "automated" | "coordinated" }[]; note: string };
 
+/** Voto stops before it uses up what the whole account shares: `paused` until the next UTC day, `too_many` for one voter this hour. */
+export type Refused = { kind: "refused"; why: "paused" | "too_many" };
+
 /** What a correction answers: done, or the reason it was refused (a revealed day only, inside the window). */
 export type RescoreResult = { kind: "corrected" } | { kind: "refused"; code: "day.sealed" | "day.final" };
 
@@ -35,26 +39,42 @@ export interface RevealEnv { DB?: D1Like; TRUST_RULES?: string }
 export class DayVotes {
   #store: DayVotesStore | null = null;
   #day: string | null = null;
+  #share: RowShare;
   constructor(
     readonly state: DOState,
     readonly env?: unknown,
     private now: () => number = () => Date.now(),
-  ) {}
+  ) {
+    this.#share = new RowShare(state.storage.sql, now);
+  }
 
   #open(day: string): DayVotesStore {
     if (!this.#store || this.#day !== day) {
-      this.#store = new DayVotesStore(this.state.storage.sql, day, this.now);
+      this.#store = new DayVotesStore(this.#share, day, this.now);
+      this.#share.load();
       this.#day = day;
     }
     return this.#store;
   }
   async #rearm(store: DayVotesStore) {
-    await this.state.storage.setAlarm(store.nextAlarmAt());
+    const at = store.nextAlarmAt();
+    if ((await this.state.storage.getAlarm?.()) === at) return; // setting it again would write a row for every vote
+    await this.state.storage.setAlarm(at);
+  }
+
+  /** Votes and looks at one's own votes stop at the day's share. Scoring and Moderators go on: they are few, and a day must open. */
+  #refuse(body: Op): Refused | null {
+    if (body.op !== "cast" && body.op !== "takeBack" && body.op !== "myVotes") return null;
+    if (this.#share.spent()) return { kind: "refused", why: "paused" };
+    if (body.op === "myVotes") return null;
+    return this.#share.allowChange(body.op === "cast" ? body.input.voter.id : body.voter_id) ? null : { kind: "refused", why: "too_many" };
   }
 
   async fetch(request: Request): Promise<Response> {
     const body = (await request.json()) as Op;
     const store = this.#open(body.day);
+    const refused = this.#refuse(body);
+    if (refused) return Response.json(refused);
     let out: CastResult | TakeBackResult | string[] | Guarded<unknown> | RescoreResult | RearmResult;
     switch (body.op) {
       case "cast":
@@ -101,6 +121,7 @@ export class DayVotes {
       default:
         return new Response("unknown operation", { status: 400 });
     }
+    this.#share.save();
     return Response.json(out);
   }
 

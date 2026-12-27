@@ -1,4 +1,4 @@
-import type { RearmResult, RescoreResult } from "./DayVotes";
+import type { RearmResult, Refused, RescoreResult } from "./DayVotes";
 import type { CastInput, CastResult, Guarded, ScoreRow, TakeBackResult } from "./day-votes";
 
 export interface DOStubLike { fetch(req: Request): Promise<Response> }
@@ -10,11 +10,12 @@ export class DayVotesClient {
   async #call<T>(day: string, body: object): Promise<T> {
     const stub = this.ns.get(this.ns.idFromName(day));
     const res = await stub.fetch(new Request("https://day-votes.internal/", { method: "POST", body: JSON.stringify({ day, ...body }) }));
+    if (!res.ok) throw new Error(`the vote storage answered ${res.status}`);
     return (await res.json()) as T;
   }
-  cast(day: string, input: CastInput) { return this.#call<CastResult>(day, { op: "cast", input }); }
-  takeBack(day: string, voterId: string, launchId: string) { return this.#call<TakeBackResult>(day, { op: "takeBack", voter_id: voterId, launch_id: launchId }); }
-  myVotes(day: string, voterId: string) { return this.#call<string[]>(day, { op: "myVotes", voter_id: voterId }); }
+  cast(day: string, input: CastInput) { return this.#call<CastResult | Refused>(day, { op: "cast", input }); }
+  takeBack(day: string, voterId: string, launchId: string) { return this.#call<TakeBackResult | Refused>(day, { op: "takeBack", voter_id: voterId, launch_id: launchId }); }
+  myVotes(day: string, voterId: string) { return this.#call<string[] | Refused>(day, { op: "myVotes", voter_id: voterId }); }
   votes(day: string, launchId: string) { return this.#call<Guarded<Record<string, unknown>>>(day, { op: "votes", launch_id: launchId }); }
   /** Re-score a revealed day with the proven voters at zero (AC-22). */
   rescore(day: string, zeroed: { launch_id: string; voter_ids: string[]; reason?: "automated" | "coordinated" }[], note: string) { return this.#call<RescoreResult>(day, { op: "rescore", zeroed, note }); }

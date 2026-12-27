@@ -90,9 +90,13 @@ export function matchRoute(method: string, pathname: string) {
     const m = c.re.exec(pathname);
     if (!m) continue;
     const params: Record<string, string> = {};
-    c.names.forEach((n, i) => {
-      params[n] = decodeURIComponent(m[i + 1]);
-    });
+    try {
+      c.names.forEach((n, i) => {
+        params[n] = decodeURIComponent(m[i + 1]);
+      });
+    } catch {
+      return null; // a broken %-sequence names nothing: a missing page, not a crash
+    }
     return { route: c.route, params };
   }
   return null;

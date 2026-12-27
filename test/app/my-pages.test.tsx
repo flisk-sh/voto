@@ -32,11 +32,12 @@ describe("SCR-07 My launches", () => {
     expect(t).toContain("Waiting for a Moderator");
     expect(t).toContain("It does not go live until a Moderator approves it.");
   });
-  test("rejected: the reason and Fix it once (AC-11b)", () => {
+  test("rejected: the reason, a way to edit and Send for review again (AC-11b)", () => {
     const t = text(html(<MyLaunchesView state="default" me={me} rows={[row({ state: "rejected", reject_reason: "The website does not load." })]} />));
     expect(t).toContain("Not approved");
     expect(t).toContain("Reason: The website does not load.");
-    expect(t).toContain("Fix it once");
+    expect(t).toContain("Edit");
+    expect(t).toContain("Send for review again");
   });
   test("live and revealed rows", () => {
     expect(stateLine(row({ state: "live" })).label).toBe("Live");

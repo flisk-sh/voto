@@ -1588,7 +1588,7 @@ components:
             $ref: '#/components/schemas/Error'
           example:
             code: auth.required
-            message: Sign in with GitHub or Google to continue.
+            message: Sign in with GitHub to continue.
     AccountSwitched:
       description: The page (header x-flisk-account) shows another account than the session. Every call that reads the session can answer this.
       content:

@@ -2,6 +2,7 @@ import { Avatar, Badge, Banner, Button, Card, EmptyState, HStack, InfoTip, Item,
 import { useState } from "react";
 import { useLoaderData } from "react-router";
 import { tintOf } from "../../../theme/brand-css";
+import { liveAt } from "../../domain/launch/calendar";
 import { Page } from "../components/page";
 import { ProductLogo } from "../components/product-logo";
 import { VoteButton, type VoteState } from "../components/vote-button";
@@ -41,6 +42,8 @@ export interface ListingViewProps extends Omit<ListingLoaderData, "now" | "lockA
   state: ListingState;
   onVote?: () => void | Promise<void>;
   onTakeBack?: () => void | Promise<void>;
+  /** The launch waits for its day: say when the vote opens, because Makers share this page before it. */
+  opensSoon?: boolean;
   /** A page-level problem from a vote attempt (Banner, never a Toast). */
   voteError?: string | null;
 }
@@ -153,6 +156,7 @@ function listingBanner(v: ListingViewProps, listingId: string, unclaimed: boolea
   if (v.voteError) return <Banner status="error" title={v.voteError} />;
   if (unclaimed)
     return <Banner status="info" title="Nobody has claimed this listing yet." description="It can be read but it does not launch and takes no votes until its owner proves they run the website." endContent={<Button label="Claim this listing" href={`/claim/${listingId}`} />} />;
+  if (v.opensSoon && v.launch) return <Banner status="info" title={`Voting opens on ${formatPtDay(v.launch.day)} at 00:01 Pacific Time.`} description="Come back that day to vote for this launch." />;
   if (v.state === "locked") return <Banner status="warning" title="Votes for today locked at 22:00 Pacific Time." description="Results open after the day ends at 24:00 PT." />;
   if (v.state === "already_voted") return <Banner status="info" title="You already voted for this launch." description="Your vote is sealed. You can take it back until 22:00 PT." />;
   if (v.state === "voted") return <Banner status="info" title="Vote sealed." description="Your vote opens with all others after the day ends." />;
@@ -276,6 +280,7 @@ export default function ListingRoute() {
       voted={voted}
       state={state}
       voteError={error}
+      opensSoon={data.launch?.state === "scheduled" && data.now < liveAt(data.launch.day)}
       onVote={async () => {
         if (voted) return setAlready(true);
         apply(await castVote(launchId), true);

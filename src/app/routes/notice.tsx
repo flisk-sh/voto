@@ -35,8 +35,8 @@ export function NoticeView(v: NoticeViewProps) {
   const ban = v.notices.find((n) => n.kind === "ban");
   const banned = v.state === "default" || v.state === "appeal_sent" || v.state === "appeal_open";
   const banner =
-    v.state === "appeal_sent" ? <Banner status="success" title="Your appeal was sent." description="A Moderator will look at it. You will hear the outcome by email and here." />
-    : v.state === "appeal_open" ? <Banner status="info" title="Your appeal is waiting for a Moderator." description="One appeal at a time. You will hear the outcome by email and here." />
+    v.state === "appeal_sent" ? <Banner status="success" title="Your appeal was sent." description="A Moderator will look at it. You will read the outcome here." />
+    : v.state === "appeal_open" ? <Banner status="info" title="Your appeal is waiting for a Moderator." description="One appeal at a time. You will read the outcome here." />
     : v.state === "default" ? <Banner status="error" title="Your account is banned." description="You cannot sign in to vote or submit. You can appeal below." />
     : undefined;
   return (

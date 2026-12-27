@@ -35,9 +35,10 @@ const attr = (tag: string, name: string) => new RegExp(`\\b${name}\\s*=\\s*(?:"(
  * a line of /.well-known/voto.txt. Code that merely appears in the page text proves nothing, because a comment or a reflected search
  * result can print anything (review lap 2, R28; AC-30).
  */
-export async function claimProofFound(deps: Deps, listing: Pick<ListingRow, "website_url">, code: string): Promise<boolean> {
+export async function claimProof(deps: Deps, listing: Pick<ListingRow, "website_url">, code: string): Promise<"found" | "missing" | "unreadable"> {
   const home = await ownSitePage(deps, listing);
-  if (home !== null && (home.match(/<meta\b[^>]*>/gi) ?? []).some((tag) => attr(tag, "name")?.toLowerCase() === "voto-claim" && attr(tag, "content") === code)) return true;
+  if (home !== null && (home.match(/<meta\b[^>]*>/gi) ?? []).some((tag) => attr(tag, "name")?.toLowerCase() === "voto-claim" && attr(tag, "content") === code)) return "found";
   const file = await ownSitePage(deps, listing, "/.well-known/voto.txt");
-  return file?.split(/\r?\n/).some((line) => line.trim() === code) ?? false;
+  if (file?.split(/\r?\n/).some((line) => line.trim() === code)) return "found";
+  return home === null ? "unreadable" : "missing"; // a home page nobody could read is not a home page without the code
 }

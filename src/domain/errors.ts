@@ -2,7 +2,7 @@
 export const ERROR_MESSAGES = {
   "account.banned": "This account is banned. See your notices to appeal.",
   "account.switched": "You switched to another account in another tab, so nothing was changed. Reload this page.",
-  "auth.required": "Sign in with GitHub or Google to continue.",
+  "auth.required": "Sign in with GitHub to continue.",
   "badge.not_found": "We could not find the Voto badge on the site yet. Try again after publishing it.",
   "ban.appeal_open": "An appeal for this ban is already waiting for a Moderator.",
   "ban.evidence_required": "A ban needs recorded evidence that the Maker organized the votes.",

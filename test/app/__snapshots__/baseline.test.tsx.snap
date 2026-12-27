@@ -32,7 +32,7 @@ exports[`markup baseline SCR-03 listing, a voter, the launch is live 1`] = `
 <div>
 <div data-direction="horizontal" data-gap="2">
 <div data-direction="horizontal" data-gap="2">
-<span data-flisk-login="" hidden="">Ada</span>
+<span data-flisk-login="" data-account="a1" hidden="">Ada</span>
 <button type="button" data-variant="ghost" data-size="md" data-elevation="none" data-astryx-pressable="" aria-haspopup="menu" aria-expanded="false" aria-controls="_R_3f5b_" data-astryx-edge-comp="">
 <span>
 <span>
@@ -527,7 +527,7 @@ exports[`markup baseline SCR-01 board, a voter who voted, after the lock 1`] = `
 <div>
 <div data-direction="horizontal" data-gap="2">
 <div data-direction="horizontal" data-gap="2">
-<span data-flisk-login="" hidden="">Ada</span>
+<span data-flisk-login="" data-account="a1" hidden="">Ada</span>
 <button type="button" data-variant="ghost" data-size="md" data-elevation="none" data-astryx-pressable="" aria-haspopup="menu" aria-expanded="false" aria-controls="_R_3f5b_" data-astryx-edge-comp="">
 <span>
 <span>
@@ -882,7 +882,7 @@ exports[`markup baseline SCR-07 my launches 1`] = `
 <div>
 <div data-direction="horizontal" data-gap="2">
 <div data-direction="horizontal" data-gap="2">
-<span data-flisk-login="" hidden="">Ada</span>
+<span data-flisk-login="" data-account="a1" hidden="">Ada</span>
 <button type="button" data-variant="ghost" data-size="md" data-elevation="none" data-astryx-pressable="" aria-haspopup="menu" aria-expanded="false" aria-controls="_R_3f5b_" data-astryx-edge-comp="">
 <span>
 <span>

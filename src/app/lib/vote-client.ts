@@ -27,6 +27,7 @@ const firstArrival = arrivalHost();
 
 /** Refusals where trying again at once cannot help. */
 const REFUSED: Record<string, string> = {
+  "account.switched": "You switched to another account in another tab, so this vote was not saved. Reload this page.",
   "vote.paused": "Voting is paused for now, so this change was not saved. Please try again later.",
   "rate.limited": "You changed your votes many times in a short while. Please wait an hour and try again.",
 };

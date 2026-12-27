@@ -1,13 +1,20 @@
 import type { AccountRow } from "../adapters/d1/types";
 import { auth, GITHUB, sessionEnv } from "../adapters/login/session";
+import { ACCOUNT_HEADER } from "../app/lib/account-header";
 import { Outcome } from "../domain/errors";
 import { assertNotBanned } from "../domain/moderation/ban";
 import type { Ctx } from "./types";
 
-/** The signed-in account, or null. A banned account is still returned; callers decide. */
+/**
+ * The signed-in account, or null. A banned account is still returned; callers decide. A tab that was opened as another account
+ * than the one switched to later is refused, so it shows and changes nothing (flisk-sh/connectors ADR 0133, rule 3).
+ */
 export async function sessionAccount(ctx: Ctx): Promise<AccountRow | null> {
   const user = await auth.read(ctx.request, sessionEnv(ctx.deps.config), ctx.deps.now());
-  return user ? await ctx.deps.repos.accounts.getByProvider(GITHUB, String(user.id)) : null;
+  const account = user ? await ctx.deps.repos.accounts.getByProvider(GITHUB, String(user.id)) : null;
+  const shown = ctx.request.headers.get(ACCOUNT_HEADER);
+  if (account && shown && shown !== account.id) throw new Outcome("account.switched");
+  return account;
 }
 
 /** Sign-in required; a banned account is refused unless `allowBanned` (it must reach its notices and appeal). */

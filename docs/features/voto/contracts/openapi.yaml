@@ -59,6 +59,8 @@ paths:
           description: Signed out, cookie cleared
         '401':
           $ref: '#/components/responses/AuthRequired'
+        '409':
+          $ref: '#/components/responses/AccountSwitched'
       description: Sign out.
   /api/v1/me:
     get:
@@ -84,6 +86,8 @@ paths:
                 is_moderator: false
         '401':
           $ref: '#/components/responses/AuthRequired'
+        '409':
+          $ref: '#/components/responses/AccountSwitched'
       description: The signed-in account.
   /api/v1/me/notices:
     get:
@@ -1585,6 +1589,15 @@ components:
           example:
             code: auth.required
             message: Sign in with GitHub or Google to continue.
+    AccountSwitched:
+      description: The page (header x-flisk-account) shows another account than the session. Every call that reads the session can answer this.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: account.switched
+            message: You switched to another account in another tab, so nothing was changed. Reload this page.
     Banned:
       description: The account is banned
       content:

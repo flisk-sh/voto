@@ -55,8 +55,8 @@ describe("worker shell", () => {
 });
 
 describe("error outcomes", () => {
-  test("registers the 33 codes with plain-language messages", () => {
-    expect(ERROR_CODES.length).toBe(33);
+  test("registers the 34 codes with plain-language messages", () => {
+    expect(ERROR_CODES.length).toBe(34);
     for (const c of ERROR_CODES) expect(errorMessage(c).length).toBeGreaterThan(10);
   });
   test("every code used in openapi examples is registered", () => {

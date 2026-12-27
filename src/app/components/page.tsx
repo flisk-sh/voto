@@ -21,6 +21,9 @@ const LINKS = [
   { href: "/guide", label: "Guide" },
 ];
 
+/** Opens the account picker of login.flisk.si. The person stays signed in until the other sign-in is complete. */
+const SWITCH = "/auth/start?switch=1";
+
 function navLinks(me: Me | null) {
   return [...LINKS, ...(me ? [{ href: "/me/launches", label: "My launches" }] : []), ...(me?.is_moderator ? [{ href: "/mod", label: "Review queue" }] : [])];
 }
@@ -38,7 +41,7 @@ export function Page({ me, banner, current, hero, children }: PageProps) {
   const who = me ? (
     <HStack gap={2} vAlign="center">
       {/* The shared Flisk bar reads the GitHub login from this element to draw its profile menu (flisk.si assets/bar.js, ACCOUNT). */}
-      <span data-flisk-login="" hidden>{me.account.display_name}</span>
+      <span data-flisk-login="" data-account={me.account.id} hidden>{me.account.display_name}</span>
       {me.unread_notices > 0 ? <Badge label={`${me.unread_notices} new`} variant="warning" /> : null}
       <DropdownMenu
         button={{ label: me.account.display_name, variant: "ghost", icon: <Avatar src={me.account.avatar_url ?? undefined} name={me.account.display_name} size="sm" /> }}
@@ -48,6 +51,7 @@ export function Page({ me, banner, current, hero, children }: PageProps) {
         <DropdownMenuItem label="Notices" description={me.unread_notices > 0 ? `${me.unread_notices} new` : undefined} href="/me/notice" />
         <DropdownMenuItem label="My launches" href="/me/launches" />
         <DropdownMenuDivider />
+        <DropdownMenuItem label="Switch account" href={SWITCH} />
         <DropdownMenuItem label="Sign out" onClick={() => void signOut()} />
       </DropdownMenu>
     </HStack>
@@ -83,6 +87,7 @@ export function Page({ me, banner, current, hero, children }: PageProps) {
               <TopNavItem key={l.href} href={l.href} label={l.label} isSelected={l.href === current} />
             ))}
             <Button label="Launch a product" href="/submit" variant="primary" />
+            {me ? <Button label="Switch account" href={SWITCH} variant="secondary" /> : null}
             {me ? <Button label="Sign out" variant="secondary" onClick={() => void signOut()} /> : null}
           </VStack>
           </MobileNav>

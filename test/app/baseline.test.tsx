@@ -2,8 +2,8 @@
 // generated class names removed, so a change to what a screen says or contains shows up in review. It does not compare pixels; it does not
 // check any layout width: the 320 and 375 px layouts have not been checked in a real browser by this test.
 import { describe, expect, test } from "bun:test";
-import { badgeSvg } from "../../src/api/badge";
 import type { Me } from "../../src/app/context";
+import { badgeSvg } from "../../src/app/lib/badge-svg";
 import { type BoardData, BoardView } from "../../src/app/routes/board";
 import { type DayResultsData, ResultsView } from "../../src/app/routes/dayResults";
 import { type ListingData, ListingView } from "../../src/app/routes/listing";

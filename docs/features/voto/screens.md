@@ -304,9 +304,18 @@ Sources of the states: spec §5 ACs, `sad.md` §6 branches, and the error codes 
 
 ### SCR-15 — Launch guide
 
-`/guide`, added 2026-12-26. One long page of text for makers, from picking a day to reading the results. Open to everyone, linked
-from the top navigation and the submit page, and listed in the sitemap. It has one state and needs no script to read; only the
-"Copy" buttons of the example messages do.
+`/guide`, added 2026-12-26, rebuilt 2026-12-27. For makers. Open to everyone, linked from the top navigation, the submit page and the
+invitations, and listed in the sitemap. From top to bottom:
+
+- **Twelve questions makers ask first.** Each answer has its own address, such as `/guide#badge`, and is highlighted when a link leads
+  to it. Emails link to these, so an id never changes once it is live.
+- **The long read**, from picking a day to the day after, with its contents beside the text on a wide screen. A made-up launch (Nina and
+  Crumb, said to be made up) runs through it, and each picture sits next to the text it explains. The badge pictures are drawn by the
+  same code as the real badge (`src/app/lib/badge-svg.ts`).
+- **A checklist** whose ticks are kept in the reader's own browser (`localStorage`), never on Voto.
+
+All of it can be read without a script. Only the "Copy" buttons, the checklist and the marked chapter in the contents need one. Its styles
+are in `theme/guide-css.ts` and are sent with this page only.
 
 The running text is plain HTML styled by the theme, not one Astryx component per sentence: rendering it with `Text` and `ListItem`
 took about twice the CPU, over the 10 ms a page gets on the free plan. The rules it states are checked against the code in

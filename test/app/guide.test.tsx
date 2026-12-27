@@ -1,7 +1,7 @@
 // The launch guide (SCR-15): readable by anyone, and its numbers are the ones the code uses.
 import { beforeEach, describe, expect, test } from "bun:test";
 import { CLAIM_TTL_MS } from "../../src/api/claims";
-import { SECTIONS, TIMES } from "../../src/app/routes/guide";
+import { AWAKE, QUESTIONS, SECTIONS, TIMES } from "../../src/app/routes/guide";
 import { dayEndsAt, liveAt, voteLockAt } from "../../src/domain/launch/calendar";
 import { MAX_DAYS_AHEAD, MIN_DAYS_AHEAD } from "../../src/domain/launch/rules";
 import { validateListing } from "../../src/domain/listing/validate";
@@ -36,6 +36,37 @@ describe("SCR-15 launch guide", () => {
       expect(d.errors).toEqual([]);
       d.close();
     }
+  });
+
+  test("each first question has its own address, and the heading counts them right", async () => {
+    const p = await page(w, "/guide");
+    const ids = [...QUESTIONS, ...SECTIONS].map((x) => x.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const x of QUESTIONS) expect(p.html, x.id).toContain(`id="${x.id}"`);
+    for (const [, id] of p.html.matchAll(/href="#([^"]+)"/g)) expect(p.html, id).toContain(`id="${id}"`);
+    expect(QUESTIONS.length).toBe(12); // "Twelve questions"
+    expect(p.text).toContain("No, the badge is optional.");
+  });
+
+  test("the picture of the day shows 08:00 to 22:00 in each city", () => {
+    const start = Date.UTC(2027, 0, 12, 8); // midnight Pacific in winter
+    for (const a of AWAKE)
+      for (let half = 0; half < 48; half++) {
+        const [h, m] = new Intl.DateTimeFormat("en-GB", { timeZone: a.zone, hourCycle: "h23", hour: "2-digit", minute: "2-digit" }).format(start + half * 1_800_000).split(":").map(Number);
+        const local = h! + m! / 60;
+        expect(a.hours.some(([from, to]) => half / 2 >= from && half / 2 < to), `${a.place} at ${half / 2}`).toBe(local >= 8 && local < 22);
+      }
+  });
+
+  test("ticks on the checklist are there again on the next visit", async () => {
+    const d = await openPage(w, "/guide");
+    await d.settle();
+    const box = d.doc.querySelector<HTMLInputElement>(".guide-check input")!;
+    box.click();
+    await d.settle();
+    expect(box.checked).toBe(true);
+    expect(d.win.localStorage.getItem("voto-guide-done")).toContain("A stranger understands the tagline.");
+    d.close();
   });
 
   test("the times in the table are the ones the launch day uses", () => {

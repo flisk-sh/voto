@@ -3,7 +3,7 @@ import { Outcome } from "../domain/errors";
 import { claimTransition } from "../domain/listing/claim";
 import { requireAccount } from "./auth";
 import { iso, isUuid, ok } from "./http";
-import { claimProofFound } from "./proof";
+import { claimProof } from "./proof";
 import type { Handler } from "./types";
 
 /** Not set by any document: a claim code stays valid for 7 days, then the claim is expired. */
@@ -39,7 +39,8 @@ export const handlers: Record<string, Handler> = {
     }
     const listing = (await ctx.deps.repos.listings.get(claim.listing_id))!;
     if (listing.maker_id !== null && listing.maker_id !== account.id) throw new Outcome("listing.already_claimed");
-    if (!(await claimProofFound(ctx.deps, listing, claim.code))) throw new Outcome("claim.proof_missing");
+    const proof = await claimProof(ctx.deps, listing, claim.code);
+    if (proof !== "found") throw new Outcome("claim.proof_missing", proof === "unreadable" ? { unreadable: true } : undefined);
     if (!(await ctx.deps.repos.listings.setMaker(listing.id, account.id, now))) throw new Outcome("listing.already_claimed"); // somebody proved it first
     await ctx.deps.repos.listings.setClaimState(claim.id, "claimed", now);
     await ctx.deps.repos.notices.add({ account_id: account.id, kind: "claimed", subject_id: listing.id, body: `You are now the Maker of ${listing.name}.` }, now);

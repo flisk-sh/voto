@@ -48,7 +48,7 @@ export const handlers: Record<string, Handler> = {
     const f = body.listing;
     if (!f || typeof f !== "object") throw fail({ listing: "Send the listing facts." });
     const now = ctx.deps.now();
-    const problems: Record<string, string> = validateListing(f); // checks every type itself, never throws
+    const problems: Record<string, string> = validateListing(f, ptDay(now)); // checks every type itself, never throws
     const day = body.day ?? "";
     if (!validLaunchDay(ptDay(now), day)) problems.day = "Pick a launch day from 2 to 60 days ahead.";
     const key = productKey(f.website_url, f.app_store_url);
@@ -95,9 +95,9 @@ export const handlers: Record<string, Handler> = {
       offer: listing.offer_text && listing.offer_ends_on ? { text: listing.offer_text, ends_on: listing.offer_ends_on } : null, pricing_url: listing.pricing_url,
       refunds: listing.refunds, source_repo: listing.source_repo, ...patch,
     };
-    const problems = validateListing(merged);
-    if (Object.keys(problems).length) throw fail(problems);
     const now = ctx.deps.now();
+    const problems = validateListing(merged, "offer" in patch ? ptDay(now) : undefined); // an offer that ended since it was saved blocks no other change
+    if (Object.keys(problems).length) throw fail(problems);
     // Changing the website or the app store page changes what the product is: recompute its identity (AC-09).
     const newKey = productKey(merged.website_url, merged.app_store_url);
     const newStoreKey = appStoreKey(merged.app_store_url);
@@ -106,6 +106,8 @@ export const handlers: Record<string, Handler> = {
       const other = await ctx.deps.repos.listings.getByAnyKey(newKey, newStoreKey, listing.id);
       if (other) throw new Outcome(other.maker_id === null ? "listing.unclaimed" : "product.already_launched", { listing_id: other.id }, 409);
     }
+    // The spam check ran on the address that was submitted: a new one must pass it too, or an edit would be the way around a Moderator (AC-11).
+    if (newKey !== listing.product_key && (await spamReason(merged, ctx.deps))) throw fail({ website_url: "Use your product's own website, not a shortened link or a site that a Moderator refused." });
     const { plans, offer, ...rest } = patch;
     const fields: Record<string, unknown> = { ...rest, product_key: newKey, app_store_key: newStoreKey };
     if ("name" in patch || "tagline" in patch) fields.tagline = storedTagline(merged.name, merged.tagline);

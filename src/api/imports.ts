@@ -22,6 +22,20 @@ const isFetchableLink = (url: string): boolean => {
     return false;
   }
 };
+const PERIOD_WORD = { month: "monthly", year: "yearly", once: "one-time" } as const;
+/** A listing holds one plan per name and currency, and many pages call the monthly and the yearly plan the same: name them apart. */
+export function distinctPlans(plans: Plan[]): Plan[] {
+  const unique = plans.filter((p, i) => plans.findIndex((q) => q.name === p.name && q.currency === p.currency && q.amount_minor === p.amount_minor && q.billing_period === p.billing_period) === i);
+  const taken = new Set<string>();
+  return unique.map((p) => {
+    const twins = unique.filter((q) => q.name === p.name && q.currency === p.currency);
+    const word = new Set(twins.map((q) => q.billing_period)).size === twins.length && twins.length > 1 ? ` ${PERIOD_WORD[p.billing_period]}` : "";
+    let name = word ? `${p.name.slice(0, 40 - word.length)}${word}` : p.name;
+    for (let n = 2; taken.has(`${name}|${p.currency}`); n++) name = `${p.name.slice(0, 37)} ${n}`;
+    taken.add(`${name}|${p.currency}`);
+    return { ...p, name };
+  });
+}
 const unreadable = (url: string) => new Outcome("import.unreadable", { website_url: url });
 
 export const handlers: Record<string, Handler> = {
@@ -72,7 +86,7 @@ export const handlers: Record<string, Handler> = {
           : (() => { const p = structuredPlans(pricing.text); return p.length ? { source: "structured" as const, plans: p } : null; })();
         if (read?.plans.length) {
           price_source = read.source;
-          put("plans", read.plans);
+          put("plans", distinctPlans(read.plans).slice(0, 10));
           put("pricing_model", read.plans.some((p) => p.billing_period !== "once") ? "subscription" : "one_time");
           put("pricing_url", pricing.url);
         }

@@ -172,7 +172,7 @@ Sources of the states: spec §5 ACs, `sad.md` §6 branches, and the error codes 
 
 | State | Trigger / condition | Components | Source-ref |
 |---|---|---|---|
-| default | Rows show each launch's state: Live, Scheduled (goes live 00:01 PT, AC-07), Waiting for a Moderator (AC-11), Not approved with reason + Fix it once (AC-11b), Revealed | TabList, List / Item, StatusDot, Badge, Thumbnail, Timestamp, Button | scr07-my-launches · State=default |
+| default | Rows show each launch's state: Live, Scheduled (goes live 00:01 PT, AC-07), Waiting for a Moderator (AC-11), Not approved with reason + Edit and Send for review again (AC-11b), Revealed, and claimed products that have no launch yet | TabList, List / Item, StatusDot, Badge, Thumbnail, Timestamp, Button | scr07-my-launches · State=default |
 | price_changed | A listing's price changed: ask to update (AC-19) | Banner (warning), Button | scr07-my-launches · State=price_changed |
 | empty | No listings yet | EmptyState, Button | scr07-my-launches · State=empty |
 | loading | List request in flight | Skeleton | scr07-my-launches · State=loading |
@@ -181,7 +181,7 @@ Sources of the states: spec §5 ACs, `sad.md` §6 branches, and the error codes 
 ```text
 | My launches          [All | Scheduled | Live | Past]   |
 | ● Inkwell      Scheduled · goes live Dec 20 00:01 PT   |
-| ● Ferro Dial   Not approved: site does not load [Fix]  |
+| ● Ferro Dial   Not approved: site does not load [Edit] [Send]  |
 | ● Tallyroom    Waiting for a Moderator                 |
 ```
 

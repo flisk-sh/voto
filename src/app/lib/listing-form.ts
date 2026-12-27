@@ -89,7 +89,7 @@ export const toSubmit = (v: FormValues) => ({ listing: toListing(v), day: v.day 
 /** Every field that needs fixing, each with its reason, in one pass (AC-08). Keys follow the API: `plans[0].amount_minor`, `offer.ends_on`, `day`. */
 export function validateForm(v: FormValues, today: string, opts: { withDay?: boolean } = { withDay: true }): FieldProblems {
   const l = toListing(v);
-  const problems = validateListing({ ...(l as unknown as ListingInput), pricing_model: (v.pricing_model || "free") as PricingModel });
+  const problems = validateListing({ ...(l as unknown as ListingInput), pricing_model: (v.pricing_model || "free") as PricingModel }, today);
   if (!v.pricing_model) problems.pricing_model = "Pick how the product is priced.";
   if (!v.category.trim()) problems.category = "Pick a category.";
   if (!v.platforms.length) problems.platforms = "Pick at least one platform.";
@@ -107,7 +107,9 @@ export function validateForm(v: FormValues, today: string, opts: { withDay?: boo
 export const dayRange = (today: string) => ({ min: addDays(today, MIN_DAYS_AHEAD), max: addDays(today, MAX_DAYS_AHEAD) });
 
 /** What a person reads after a successful submit (AC-07). */
-export const submittedMessage = (dayLabel: string) => `Submitted. Your launch is on ${dayLabel} and goes live at 00:01 Pacific Time that day.`;
+export const submittedMessage = (dayLabel: string, held = false) => held
+  ? `Submitted. A Moderator checks this launch first. If it is approved before ${dayLabel}, it goes live that day.`
+  : `Submitted. Your launch is on ${dayLabel} and goes live at 00:01 Pacific Time that day.`;
 
 /** Is this text a link a person could have pasted (SCR-05 invalid state)? */
 export function isPastedLink(text: string): boolean {

@@ -28,6 +28,7 @@ export function VoteButton({ state, signInHref, onVote, onTakeBack, size = "md",
   const voted = state === "voted";
   const toggle = (
     <ToggleButton
+      className={voted ? undefined : "voto-cast"}
       label={voted ? "Sealed" : "Vote"}
       icon={voted ? <LockIcon /> : undefined}
       size={size}

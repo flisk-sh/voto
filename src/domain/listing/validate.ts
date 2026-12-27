@@ -27,8 +27,14 @@ const httpUrl = (v: unknown): boolean => {
   }
 };
 
-/** Every field is checked for its type first, so a wrong type is a named field problem and never a throw (AC-08). */
-export function validateListing(input: ListingInput): FieldProblems {
+/** Ten million in a currency with cents: above it a price is a slip of the keyboard. */
+export const MAX_AMOUNT_MINOR = 1_000_000_000;
+
+/**
+ * Every field is checked for its type first, so a wrong type is a named field problem and never a throw (AC-08).
+ * `today` (a PT day): also refuse an offer that has already ended, which no page would ever show (AC-20).
+ */
+export function validateListing(input: ListingInput, today?: string): FieldProblems {
   const p: FieldProblems = {};
   const i = (input ?? {}) as Record<string, any>;
   const len = (v: unknown) => (isStr(v) ? v.trim().length : 0);
@@ -50,10 +56,18 @@ export function validateListing(input: ListingInput): FieldProblems {
   else if (plans.length > 10) p.plans = "Add at most 10 plans.";
   else {
     if (PAID.includes(i.pricing_model) && plans.length === 0) p.plans = "A paid product needs at least one plan with a price.";
+    const seen = new Set<string>();
     plans.forEach((raw, n) => {
       const pl = (raw ?? {}) as Record<string, any>;
       if (!isStr(pl.name) || len(pl.name) < 1 || pl.name.length > 40) p[`plans[${n}].name`] = "A plan name must be 1 to 40 characters.";
+      else {
+        // the database keeps one plan per name and currency: the common case is a monthly and a yearly "Pro"
+        const key = `${pl.name.trim()}|${pl.currency}`;
+        if (seen.has(key)) p[`plans[${n}].name`] = "Two plans have this name. Name them apart, such as Pro monthly and Pro yearly.";
+        seen.add(key);
+      }
       if (!Number.isInteger(pl.amount_minor) || pl.amount_minor < 0) p[`plans[${n}].amount_minor`] = "A price cannot be negative.";
+      else if (pl.amount_minor > MAX_AMOUNT_MINOR) p[`plans[${n}].amount_minor`] = "That price is too high. Check the number.";
       else if (PAID.includes(i.pricing_model) && pl.amount_minor === 0) p[`plans[${n}].amount_minor`] = "A paid plan needs a price above 0.";
       if (!isStr(pl.currency) || !/^[A-Z]{3}$/.test(pl.currency)) p[`plans[${n}].currency`] = "Use a 3-letter currency code such as USD.";
       if (!PERIODS.includes(pl.billing_period)) p[`plans[${n}].billing_period`] = "Pick once, per month or per year.";
@@ -64,6 +78,7 @@ export function validateListing(input: ListingInput): FieldProblems {
     if (typeof o !== "object" || !isStr(o.text) || o.text.length > 140) p["offer.text"] = "The offer text can be at most 140 characters.";
     if (typeof o !== "object" || !isStr(o.ends_on) || !/^\d{4}-\d{2}-\d{2}$/.test(o.ends_on) || Number.isNaN(Date.parse(o.ends_on)))
       p["offer.ends_on"] = "A launch offer needs an end date.";
+    else if (today && o.ends_on < today) p["offer.ends_on"] = "This offer has already ended. Pick a later end date.";
   }
   return p;
 }

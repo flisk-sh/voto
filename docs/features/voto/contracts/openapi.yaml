@@ -1584,7 +1584,7 @@ components:
             $ref: '#/components/schemas/Error'
           example:
             code: auth.required
-            message: Sign in with GitHub or Google to continue.
+            message: Sign in with GitHub to continue.
     Banned:
       description: The account is banned
       content:

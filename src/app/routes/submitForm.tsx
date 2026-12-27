@@ -32,6 +32,8 @@ export interface SubmitFormViewProps {
   onChange?: (v: FormValues) => void;
   /** Field name (API keys) -> reason. */
   problems?: Record<string, string>;
+  /** An existing listing is being changed: the button saves, it does not launch. */
+  saves?: boolean;
   /** Names of the fields filled from the link. */
   imported?: string[];
   already?: { listingId: string; unclaimed: boolean } | null;
@@ -117,7 +119,7 @@ export function SubmitFormView(v: SubmitFormViewProps) {
         padding={6}
         content={
           <VStack gap={4}>
-            <Heading level={1}>{live || priceOnly || v.state === "day_move_closed" ? "Edit your listing" : "Your listing"}</Heading>
+            <Heading level={1}>{v.saves || live || priceOnly || v.state === "day_move_closed" ? "Edit your listing" : "Your listing"}</Heading>
             {v.state === "already_launched" && v.already && !v.already.unclaimed ? (
               <Card padding={4}>
                 <VStack gap={3}>
@@ -219,7 +221,7 @@ export function SubmitFormView(v: SubmitFormViewProps) {
                   </Card>
                 ) : null}
                 <HStack gap={2}>
-                  <Button label="Submit for launch" variant="primary" isLoading={submitting} onClick={v.onSubmit} />
+                  <Button label={v.saves ? "Save changes" : "Submit for launch"} variant="primary" isLoading={submitting} onClick={v.onSubmit} />
                 </HStack>
               </VStack>
             </FormLayout>}
@@ -304,10 +306,16 @@ export default function SubmitFormRoute() {
   const [relaunchError, setRelaunchError] = useState<string | null>(null);
   const live = state === "live_edit" || state === "price_update";
   const edit = data.edit?.canLaunch ? null : data.edit; // a first launch is sent as a submit, with its day
-  const problems = touched ? { ...validateForm(values, data.today, { withDay: !live && !edit }), ...serverProblems } : serverProblems;
+  // The day is sent on its own, and only when the person may still move it and did.
+  const [savedDay, setSavedDay] = useState(data.values.day);
+  const dayOpen = !!edit?.launchId && !edit.dayLocked && !live;
+  const withDay = edit ? dayOpen : !live;
+  const problems = touched ? { ...validateForm(values, data.today, { withDay }), ...serverProblems } : serverProblems;
   const send = async (url: string, method: string, body: unknown) => {
-    const res = await fetch(url, { method, headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
-    return { res, json: (await res.json().catch(() => ({}))) as { code?: string; message?: string; details?: { fields?: Record<string, string>; listing_id?: string } } };
+    // a lost connection is an answer too: the button must not wait forever with a full form behind it
+    const res = await fetch(url, { method, headers: { "content-type": "application/json" }, body: JSON.stringify(body) })
+      .catch(() => Response.json({ message: "Voto did not answer. Check your connection and try again. Nothing you typed is lost." }, { status: 503 }));
+    return { res, json: (await res.json().catch(() => ({}))) as { code?: string; message?: string; launch?: { state?: string }; details?: { fields?: Record<string, string>; listing_id?: string } } };
   };
   // The submit button is a long way below the message at the top, so after each answer the page goes to the first field to fix, or to the message.
   const answerRef = useRef<HTMLDivElement>(null);
@@ -325,22 +333,31 @@ export default function SubmitFormRoute() {
   const sendForm = async () => {
     setTouched(true);
     setServerProblems({});
-    if (Object.keys(validateForm(values, data.today, { withDay: !live && !edit })).length) return setState(edit ? state : "field_errors");
+    setMessage(null);
+    if (Object.keys(validateForm(values, data.today, { withDay })).length) return setState(edit && !dayOpen ? state : "field_errors");
     const before = state;
     setState("submitting");
+    // The day first: when it is refused nothing was saved yet, and the person reads why instead of "Listing saved."
+    if (edit?.launchId && dayOpen && values.day !== savedDay) {
+      const moved = await send(`/api/v1/launches/${edit.launchId}`, "PATCH", { day: values.day });
+      if (!moved.res.ok) {
+        setServerProblems(moved.json.details?.fields ?? { day: moved.json.message ?? "The launch day could not be moved. Please try again." });
+        return setState("field_errors");
+      }
+      setSavedDay(values.day);
+    }
     const { res, json } = edit
       ? await send(`/api/v1/listings/${edit.listingId}`, "PATCH", live ? toFacts(values) : { ...toSubmit(values).listing })
       : await send("/api/v1/listings", "POST", toSubmit(values));
     if (res.ok) {
-      if (edit && !live && edit.launchId && values.day) await send(`/api/v1/launches/${edit.launchId}`, "PATCH", { day: values.day });
       // Stay on the page: a toast would vanish with the page change before anyone read it (review 43).
-      setMessage(edit ? "Listing saved." : submittedMessage(formatPtDay(values.day)));
+      setMessage(edit ? "Listing saved." : submittedMessage(formatPtDay(values.day), json.launch?.state === "flagged"));
       return setState("submitted");
     }
     setState(before === "submitting" ? "default" : before);
     if (json.code === "validation.failed") {
       setServerProblems(json.details?.fields ?? {});
-      return setState("field_errors");
+      return setState(edit && !dayOpen ? before : "field_errors"); // a closed day stays closed
     }
     if (json.code === "product.already_launched" || json.code === "listing.unclaimed") {
       setAlready({ listingId: json.details?.listing_id ?? "", unclaimed: json.code === "listing.unclaimed" });
@@ -359,6 +376,7 @@ export default function SubmitFormRoute() {
       values={values}
       onChange={setValues}
       problems={problems}
+      saves={!!edit}
       imported={imported}
       already={already}
       message={message}

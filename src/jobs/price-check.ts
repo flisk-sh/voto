@@ -10,9 +10,10 @@ export const PRICE_CHECK_BATCH = 20;
 export const PRICE_READ_TRIES = 2;
 export const PRICE_BACKOFF_MS = 10 * 60_000;
 
-/** AC-19: every plan the listing names must be on the page with the same price, currency and period. Extra tiers on the page are not a change. */
-export function pricesDiffer(listing: Plan[], found: Plan[]): boolean {
-  return listing.some((p) => !found.some((f) => f.currency === p.currency && f.amount_minor === p.amount_minor && f.billing_period === p.billing_period));
+/** AC-19: every plan the listing names must be on the page with the same price, currency and period. Extra tiers on the page are not a change.
+ * Structured data does not say how often a price is paid (it is read as monthly), so there the period is not compared: a yearly or one-time price that matches is no change. */
+export function pricesDiffer(listing: Plan[], found: Plan[], source: "structured" | "ai" = "ai"): boolean {
+  return listing.some((p) => !found.some((f) => f.currency === p.currency && f.amount_minor === p.amount_minor && (source === "structured" || f.billing_period === p.billing_period)));
 }
 
 async function check(ctx: JobCtx, l: ListingRow, week: string) {
@@ -32,7 +33,7 @@ async function check(ctx: JobCtx, l: ListingRow, week: string) {
     await deps.repos.listings.setPriceState(l.id, { ...state, failed_price_reads: 0 }, now, now);
     return;
   }
-  const outcome = pricesDiffer(l.plans, read.plans) ? "changed" : "match";
+  const outcome = pricesDiffer(l.plans, read.plans, read.source) ? "changed" : "match";
   const next = nextPriceState(state, { outcome }, ptDay(now));
   await deps.repos.listings.recordPriceCheck({ listing_id: l.id, week, outcome, source: read.source, found: outcome === "changed" ? read.plans : null }, now);
   await deps.repos.listings.setPriceState(l.id, next, now, now);

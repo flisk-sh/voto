@@ -5,7 +5,7 @@ import { Page } from "../components/page";
 import { ProductHeading } from "../components/product-heading";
 import type { Me } from "../context";
 
-export type ClaimState = "default" | "checking" | "claimed" | "proof_missing" | "already_claimed" | "banned" | "yours";
+export type ClaimState = "default" | "checking" | "claimed" | "proof_missing" | "unreadable" | "expired" | "failed" | "already_claimed" | "banned" | "yours";
 export interface ClaimLoaderData { me: Me; listingId: string; name: string; logoUrl?: string | null; code: string | null; claimId: string | null; state: "default" | "already_claimed" | "banned" | "yours"; badgeCode: string }
 
 export interface ClaimViewProps {
@@ -27,6 +27,12 @@ function claimBanner(v: ClaimViewProps) {
       return <Banner status="success" title="You are now the Maker of this listing." endContent={<Button label="Edit and launch it" href={`/submit/form?listing=${v.listingId}`} />} />;
     case "proof_missing":
       return <Banner status="warning" title="We could not find the claim code on your site yet." description="Put it in a meta tag on your home page or in /.well-known/voto.txt, then try again." endContent={<Button label="Try again" onClick={v.onCheck} />} />;
+    case "unreadable":
+      return <Banner status="warning" title="We could not read your home page." description="It may refuse automated visits, answer slowly, be larger than 1 MB or send visitors to another address. Put the code in /.well-known/voto.txt instead, then try again." endContent={<Button label="Try again" onClick={v.onCheck} />} />;
+    case "expired":
+      return <Banner status="warning" title="This claim code ran out after 7 days." description="Start the claim again to get a new code." />;
+    case "failed":
+      return <Banner status="error" title="That did not work." description="Check your connection and try again." />;
     case "already_claimed":
       return <Banner status="info" title="This listing already has a Maker." description="If this is your product, contact us and we will look at it." />;
     case "yours":
@@ -80,10 +86,27 @@ export function ClaimView(v: ClaimViewProps) {
 }
 
 /** What the page shows when the server refuses a claim step: a claim someone else holds, a banned account, or whatever fits the step. */
-function claimFailure(code: string | undefined, otherwise: ClaimState): ClaimState {
-  if (code === "listing.already_claimed") return "already_claimed";
-  if (code === "account.banned") return "banned";
-  return otherwise;
+export function claimFailure(answer: { code?: string; details?: { expired?: boolean; unreadable?: boolean } }): ClaimState {
+  if (answer.code === "listing.already_claimed") return "already_claimed";
+  if (answer.code === "account.banned") return "banned";
+  if (answer.code !== "claim.proof_missing") return "failed";
+  if (answer.details?.expired) return "expired";
+  return answer.details?.unreadable ? "unreadable" : "proof_missing";
+}
+
+/** A claim step sent to the server. No answer at all (a lost connection) is a failed step, never a page that waits forever. */
+async function step(url: string): Promise<{ ok: true; body: { id: string; code: string } } | { ok: false; state: ClaimState }> {
+  try {
+    const res = await fetch(url, { method: "POST", headers: { "content-type": "application/json" } });
+    if (res.status === 401) {
+      window.location.assign(`/sign-in?next=${encodeURIComponent(window.location.pathname)}`);
+      return { ok: false, state: "default" };
+    }
+    const body = (await res.json()) as { id: string; code: string };
+    return res.ok ? { ok: true, body } : { ok: false, state: claimFailure(body as Parameters<typeof claimFailure>[0]) };
+  } catch {
+    return { ok: false, state: "failed" };
+  }
 }
 
 export default function ClaimRoute() {
@@ -100,21 +123,17 @@ export default function ClaimRoute() {
       code={claim.code}
       badgeCode={d.badgeCode}
       onStart={async () => {
-        const res = await fetch(`/api/v1/listings/${d.listingId}/claims`, { method: "POST" });
-        if (res.ok) {
-          const c = (await res.json()) as { id: string; code: string };
-          return setClaim({ id: c.id, code: c.code });
-        }
-        const code = ((await res.json().catch(() => ({}))) as { code?: string }).code;
-        setState(claimFailure(code, state));
+        const out = await step(`/api/v1/listings/${d.listingId}/claims`);
+        if (!out.ok) return setState(out.state);
+        setClaim({ id: out.body.id, code: out.body.code });
+        setState("default");
       }}
       onCheck={async () => {
         if (!claim.id) return;
         setState("checking");
-        const res = await fetch(`/api/v1/claims/${claim.id}/check`, { method: "POST", headers: { "content-type": "application/json" } });
-        if (res.ok) return setState("claimed");
-        const code = ((await res.json().catch(() => ({}))) as { code?: string }).code;
-        setState(claimFailure(code, "proof_missing"));
+        const out = await step(`/api/v1/claims/${claim.id}/check`);
+        if (!out.ok && out.state === "expired") setClaim({ id: null, code: null }); // the page offers to start again
+        setState(out.ok ? "claimed" : out.state);
       }}
     />
   );

@@ -37,7 +37,7 @@ describe("markup baseline", () => {
   };
   test("SCR-02 results, a corrected final day with an award", () => expect(bare(html(<ResultsView me={null} results={result} />))).toMatchSnapshot());
   test("the badge image, sealed and revealed with an award", () => {
-    expect(badgeSvg(["Launching on Voto", "Results after the day ends"])).toMatchSnapshot();
-    expect(badgeSvg(["#1 on Voto, Dec 8, 2026", "Day award 1"])).toMatchSnapshot();
+    expect(badgeSvg({ small: "Launching today on" })).toMatchSnapshot();
+    expect(badgeSvg({ small: "Voto award, Dec 8, 2026", big: "#1 of the day", award: true })).toMatchSnapshot();
   });
 });

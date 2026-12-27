@@ -79,7 +79,7 @@ describe("the day's share of storage rows", () => {
   });
   test("a storage that answers an error is an error, not an empty answer", async () => {
     const client = new DayVotesClient({ idFromName: (n) => n, get: () => ({ fetch: async () => new Response("{}", { status: 500 }) }) });
-    expect(client.myVotes(DAY, "v1")).rejects.toThrow("the vote storage answered 500");
+    await expect(client.myVotes(DAY, "v1")).rejects.toThrow("the vote storage answered 500");
   });
   test("no question a visitor can cause walks through a whole table", async () => {
     const { s, db, client, vote } = day();

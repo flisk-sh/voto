@@ -179,7 +179,10 @@ export async function myLaunchesLoader({ request, context }: LoaderArgs): Promis
   const rows = items.map((i) => ({ ...i.launch, listing_name: i.listing_name, logo_url: logos.get(i.launch.listing_id) ?? null, needs_day: i.launch.state === "scheduled" && (dayStates.get(i.launch.day) ?? "scheduled") !== "scheduled" }));
   const tab = new URL(request.url).searchParams.get("tab");
   const changed: MyLaunchesLoaderData["changed"] = mine.filter((l) => l.price_status === "changed").map((l) => ({ listing_id: l.id, name: l.name }));
-  return { me, rows, changed, tab: (["scheduled", "live", "past"].includes(tab ?? "") ? tab : "all") as Tab };
+  // a claimed product with no launch yet is on no other page of its Maker: without it here a claim looks lost
+  const launched = new Set(items.map((i) => i.launch.listing_id));
+  const waiting = mine.filter((l) => l.origin === "seed" && !launched.has(l.id)).map((l) => ({ listing_id: l.id, name: l.name, logo_url: l.logo_url }));
+  return { me, rows, waiting, changed, tab: (["scheduled", "live", "past"].includes(tab ?? "") ? tab : "all") as Tab };
 }
 
 /** SCR-08. Sealed days show nothing; the Maker also gets the not-counted totals from the API, anyone else gets the public view (AC-15, AC-16). */

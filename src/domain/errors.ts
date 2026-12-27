@@ -1,7 +1,7 @@
 // Named domain outcomes (sad.md section 8, Errors). Routes turn these into plain-language bodies.
 export const ERROR_MESSAGES = {
   "account.banned": "This account is banned. See your notices to appeal.",
-  "auth.required": "Sign in with GitHub or Google to continue.",
+  "auth.required": "Sign in with GitHub to continue.",
   "badge.not_found": "We could not find the Voto badge on the site yet. Try again after publishing it.",
   "ban.appeal_open": "An appeal for this ban is already waiting for a Moderator.",
   "ban.evidence_required": "A ban needs recorded evidence that the Maker organized the votes.",

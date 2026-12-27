@@ -100,7 +100,7 @@ describe("castVote (AC-03 to AC-06, AC-03b)", () => {
     const { launchId, day } = await liveLaunch(w);
     const body = await expectContract("castVote", await w.call("PUT", `/api/v1/launches/${launchId}/vote`, { body: { turnstile_token: "ok" } }), 401);
     expect(body.code).toBe("auth.required");
-    expect(body.message).toMatch(/GitHub or Google/);
+    expect(body.message).toMatch(/Sign in with GitHub/);
     expect(w.dayDbs.size === 0 || (w.dayDbs.get(day)!.query("select count(*) c from vote").get() as any).c === 0).toBe(true);
   });
   test("a banned account is 403 account.banned and nothing is recorded", async () => {

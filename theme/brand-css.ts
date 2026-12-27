@@ -57,6 +57,8 @@ export const BRAND_CSS = [
   ".voto-line{margin:0;font-size:16px;line-height:1.45;color:var(--color-text-primary);text-wrap:pretty}",
   ".voto-meta{margin:0;font-size:14px;line-height:1.5;color:var(--color-text-secondary)}",
   ".voto-vote{position:relative;z-index:1}",
+  // an open vote is the main action of the page, so it looks like the primary button (Astryx draws a toggle that is off as plain text)
+  `${own('.voto-cast:not(:disabled):not([aria-disabled="true"])')}{background-color:var(--color-accent);color:var(--color-on-accent)}`,
   // the open place after the last launch
   ".voto-open{display:grid;place-items:center;align-content:center;gap:12px;height:200px;border-radius:20px;border:2px dashed var(--color-border-emphasized);box-sizing:border-box;color:var(--color-text-secondary)}",
   // it never starts a line of its own on a wide screen

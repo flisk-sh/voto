@@ -7,14 +7,15 @@ beforeEach(() => {
   w = createWorld();
 });
 
-const words = (svg: string) => [...svg.matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map((m) => m[1]).join(" ");
+/** Everything the badge says: the visible lines, and the label, which also reads out the drawn "voto". */
+const words = (svg: string) => [...svg.matchAll(/<text[^>]*>([^<]*)<\/text>|aria-label="([^"]*)"/g)].map((m) => m[1] ?? m[2]).join(" ");
 
 describe("the badge says only what is true for the launch's state (AC-27, review 21)", () => {
   test("scheduled for another day: it names that day, not today", async () => {
     const { listingId } = await liveLaunch(w, { day: "2026-12-20", state: "scheduled" });
     const t = words(await (await w.call("GET", `/badge/${listingId}.svg`)).text());
     expect(t).toContain("Launching on");
-    expect(t).toContain("2026-12-20");
+    expect(t).toContain("Dec 20, 2026");
     expect(t).not.toContain("today");
   });
   for (const state of ["flagged", "rejected", "pulled"]) {
@@ -46,8 +47,8 @@ describe("getBadge (AC-27)", () => {
     const svg = await res.text();
     expect(svg).toContain("Launching today");
     expect(svg).toContain('width="220" height="48"');
-    const text = [...svg.matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map((m) => m[1]).join(" ");
-    expect(text).not.toMatch(/rank|\d/i); // visible words only: no count, no rank, no number at all
+    expect(words(svg)).toContain("Launching today on Voto");
+    expect(words(svg)).not.toMatch(/rank|\d/i); // visible words only: no count, no rank, no number at all
   });
   test("revealed day: shows the final rank and date", async () => {
     const { listingId, launchId, day } = await liveLaunch(w);
@@ -55,7 +56,8 @@ describe("getBadge (AC-27)", () => {
     await w.repos.launches.writeResults(day, [{ launch_id: launchId, rank: 2, score: 5, votes_received: 7, nc_automated: 0, nc_coordinated: 0, nc_low_trust: 0, rules_version: "t" }], w.clock.now);
     const svg = await (await w.call("GET", `/badge/${listingId}.svg`)).text();
     expect(svg).toContain("Rank #2");
-    expect(svg).toContain(day);
+    expect(day).toBe("2026-12-10");
+    expect(svg).toContain("Dec 10, 2026");
   });
   test("N15: a relaunch waiting for the Maker to pick its day does not take over the badge: it keeps the rank of the launch that happened", async () => {
     const { listingId, launchId, day, maker } = await liveLaunch(w);
@@ -73,7 +75,9 @@ describe("getBadge (AC-27)", () => {
     w.d1.raw.run("update launch_day set state = 'final' where day = ?", [day]);
     await w.repos.launches.writeResults(day, [{ launch_id: launchId, rank: 1, score: 5, votes_received: 7, nc_automated: 0, nc_coordinated: 0, nc_low_trust: 0, rules_version: "t" }], w.clock.now);
     await w.repos.launches.issueAward({ launch_id: launchId, period_kind: "day", period_key: day, place: 1 }, w.clock.now);
-    expect(await (await w.call("GET", `/badge/${listingId}.svg`)).text()).toContain("award");
+    const t = words(await (await w.call("GET", `/badge/${listingId}.svg`)).text());
+    expect(t).toContain("Voto award, Dec 10, 2026");
+    expect(t).toContain("#1 of the day");
   });
   test("the sealed and revealed images are cached apart", async () => {
     const { listingId, day } = await liveLaunch(w);

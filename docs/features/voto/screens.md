@@ -322,7 +322,9 @@ took about twice the CPU, over the 10 ms a page gets on the free plan. The rules
 | error / empty | N/A: an image on someone else's page. An unknown listing returns `badge.not_found` to the badge endpoint, and the image shows nothing | — | — |
 
 The badge is an SVG image that Voto serves at `/badge/{listing_id}.svg`, 220 × 48. It is not an
-Astryx component and runs no Voto code on the Maker's site. The rest of the EXT-01 frame is a
+Astryx component and runs no Voto code on the Maker's site. It carries the front page's sun rays
+and ballot box, with "voto" drawn as outlines because an image cannot load our font; an award turns
+it dark with gold letters. Every state keeps the size, so a badge already on a site changes by itself. The rest of the EXT-01 frame is a
 made-up product site, drawn only to show the badge in place.
 
 ## New components

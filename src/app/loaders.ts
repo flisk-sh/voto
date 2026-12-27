@@ -176,7 +176,8 @@ export async function myLaunchesLoader({ request, context }: LoaderArgs): Promis
   // one read of the Maker's listings, not one request per listing (free plan: 50 subrequests per invocation): their logos and changed prices
   const mine = await context.deps.repos.listings.listByMaker(me.account.id);
   const logos = new Map(mine.map((l) => [l.id, l.logo_url]));
-  const rows = items.map((i) => ({ ...i.launch, listing_name: i.listing_name, logo_url: logos.get(i.launch.listing_id) ?? null, needs_day: i.launch.state === "scheduled" && (dayStates.get(i.launch.day) ?? "scheduled") !== "scheduled" }));
+  const sites = new Map(mine.map((l) => [l.id, l.website_url]));
+  const rows = items.map((i) => ({ ...i.launch, listing_name: i.listing_name, logo_url: logos.get(i.launch.listing_id) ?? null, website_url: sites.get(i.launch.listing_id) ?? null, needs_day: i.launch.state === "scheduled" && (dayStates.get(i.launch.day) ?? "scheduled") !== "scheduled" }));
   const tab = new URL(request.url).searchParams.get("tab");
   const changed: MyLaunchesLoaderData["changed"] = mine.filter((l) => l.price_status === "changed").map((l) => ({ listing_id: l.id, name: l.name }));
   // a claimed product with no launch yet is on no other page of its Maker: without it here a claim looks lost

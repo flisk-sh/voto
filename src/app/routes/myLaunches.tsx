@@ -4,9 +4,10 @@ import { liveAt } from "../../domain/launch/calendar";
 import { Page } from "../components/page";
 import { ProductLogo } from "../components/product-logo";
 import type { Me } from "../context";
+import { PARTNER_INVITE_LABEL, partnerInvite } from "../lib/partner-invite";
 import { formatPt, formatPtDay } from "../lib/time";
 
-export interface MyLaunchRow { id: string; listing_id: string; day: string; state: string; is_relaunch: boolean; reject_reason: string | null; listing_name: string; logo_url?: string | null; /** Waiting on a day that already started without it: the Maker picks a new one. */ needs_day?: boolean }
+export interface MyLaunchRow { id: string; listing_id: string; day: string; state: string; is_relaunch: boolean; reject_reason: string | null; listing_name: string; logo_url?: string | null; website_url?: string | null; /** Waiting on a day that already started without it: the Maker picks a new one. */ needs_day?: boolean }
 /** A listing the person claimed and has not launched yet. */
 export interface WaitingListing { listing_id: string; name: string; logo_url: string | null }
 export interface MyLaunchesLoaderData { me: Me; rows: MyLaunchRow[]; waiting: WaitingListing[]; tab: Tab; changed: { listing_id: string; name: string }[] }
@@ -43,6 +44,8 @@ export interface MyLaunchesViewProps {
 }
 
 function RowActions({ r, onFix }: { r: MyLaunchRow; onFix?: (launchId: string) => void | Promise<void> }) {
+  const launched = r.state === "scheduled" || r.state === "live" || r.state === "revealed";
+  const invite = launched ? partnerInvite(r.website_url, r.listing_name) : null;
   return (
     <HStack gap={2} wrap="wrap">
       {r.state === "rejected" ? <Button label="Edit" size="sm" variant="secondary" href={`/submit/form?listing=${r.listing_id}`} /> : null}
@@ -50,6 +53,7 @@ function RowActions({ r, onFix }: { r: MyLaunchRow; onFix?: (launchId: string) =
       {r.state === "revealed" || r.state === "live" || r.state === "pulled" ? <Button label="Results" size="sm" variant="secondary" href={`/me/launches/${r.id}/results`} /> : null}
       {r.state === "scheduled" || r.state === "live" || r.state === "revealed" ? <Button label="Badge" size="sm" variant="secondary" href={`/me/launches/${r.id}/badge`} /> : null}
       {r.state === "scheduled" || r.state === "flagged" ? <Button label={r.needs_day ? "Pick a day" : "Edit"} size="sm" variant="secondary" href={`/submit/form?listing=${r.listing_id}`} /> : null}
+      {invite ? <Button label={PARTNER_INVITE_LABEL} size="sm" variant="secondary" href={invite} /> : null}
     </HStack>
   );
 }

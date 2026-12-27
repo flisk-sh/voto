@@ -34,6 +34,11 @@ describe("route table", () => {
     expect(matchRoute("GET", "/badge/xyz.svg")?.params).toEqual({ listing_id: "xyz" });
     expect(matchRoute("GET", "/nope")).toBeNull();
   });
+  // Scanners send these all day. Decoding one throws, and on 2026-12-27 that crashed the Worker (ADR 0020).
+  test("a broken %-sequence in any path parameter names nothing, and never throws", () => {
+    for (const r of routeTable.filter((r) => r.path.includes("{")))
+      expect(matchRoute(r.method, r.path.replace(/\{[^}]+\}/g, "%E0%A4%A")), r.path).toBeNull();
+  });
 });
 
 describe("worker shell", () => {

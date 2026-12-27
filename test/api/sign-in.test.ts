@@ -60,10 +60,25 @@ describe("sign-in through login.flisk.si", () => {
     const before = Date.now();
     await done(s.back, await loginToken({ id: 12 }), s.state);
     expect((await w.repos.accounts.getByProvider("github", "12"))!.provider_created_at).toBeGreaterThanOrEqual(before);
-    // a second sign-in does not move the date the account was made with
+    // a second sign-in does not move the date forward, with a later date or with none
     s = await start();
     await done(s.back, await loginToken({ id: 11, created_at: "2024-01-01T00:00:00Z" }), s.state);
+    s = await start();
+    await done(s.back, await loginToken({ id: 11 }), s.state);
     expect((await w.repos.accounts.getByProvider("github", "11"))!.provider_created_at).toBe(created);
+  });
+  test("an account made before login sent GitHub's date gets the real one at the next sign-in", async () => {
+    let s = await start();
+    await done(s.back, await loginToken({ id: 13 }), s.state);
+    const first = (await w.repos.accounts.getByProvider("github", "13"))!;
+    s = await start();
+    await done(s.back, await loginToken({ id: 13, created_at: "2019-03-04T05:06:07Z" }), s.state);
+    const again = (await w.repos.accounts.getByProvider("github", "13"))!;
+    expect(again.id).toBe(first.id);
+    expect(again.provider_created_at).toBe(Date.parse("2019-03-04T05:06:07Z"));
+    s = await start();
+    await done(s.back, await loginToken({ id: 13 }), s.state);
+    expect((await w.repos.accounts.getByProvider("github", "13"))!.provider_created_at).toBe(again.provider_created_at);
   });
   test("R11, login CSRF: a link with somebody else's token and no state from this browser signs nobody in", async () => {
     const { back } = await start();

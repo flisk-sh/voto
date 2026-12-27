@@ -25,7 +25,7 @@ export const GITHUB = "github";
 
 /**
  * A person who just came back from the login. Without GitHub's creation date for the account, trust rests on Voto activity (age 0),
- * as before. The date is only used when the account row is made: a later sign-in does not change it.
+ * as before. A later sign-in can only move the stored date back (accounts.ts), for an account made before login sent the date.
  */
 export function identityOf(person: Person, now: number): LoginIdentity {
   const created = person.createdAt ? Date.parse(person.createdAt) : Number.NaN;

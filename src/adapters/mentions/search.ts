@@ -6,7 +6,8 @@ export interface FoundMention { source: "hacker_news" | "bluesky"; author: strin
 export type SourceRead = { kind: "ok"; items: FoundMention[] } | { kind: "unavailable" };
 
 export const hnUrl = (q: string) => `https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=10&query=${encodeURIComponent(q)}`;
-export const bskyUrl = (q: string) => `https://public.api.bsky.app/xrpc/app.bsky.feed.searchPosts?limit=10&sort=latest&q=${encodeURIComponent(q)}`;
+// api.bsky.app, not public.api.bsky.app: the public host answers 403 to every search (145 of 145 calls on 2026-12-26). flisk-sh/ranker uses this host too.
+export const bskyUrl = (q: string) => `https://api.bsky.app/xrpc/app.bsky.feed.searchPosts?limit=10&sort=latest&q=${encodeURIComponent(q)}`;
 const clip = (s: unknown, n: number) => (typeof s === "string" && s.trim() ? s.trim().slice(0, n) : null);
 
 export async function searchHackerNews(f: GuardedFetcher, q: string): Promise<SourceRead> {

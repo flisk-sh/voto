@@ -141,6 +141,9 @@ describe("mentions (AC-29)", () => {
     await mentions(again);
     expect(again.fetcher.used()).toBe(0);
   });
+  test("Bluesky is searched on the host that answers without a sign-in", () => {
+    expect(new URL(bskyUrl("voto.flisk.si")).host).toBe("api.bsky.app"); // public.api.bsky.app refuses searchPosts with a 403
+  });
   test("a later hour searches again; a post already saved is skipped", async () => {
     const l = await liveLaunch(w);
     w.pages[hnUrl(host(l.listingId))] = JSON.stringify({ hits: [hn("1", w.clock.now - 5000)] });

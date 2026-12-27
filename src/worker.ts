@@ -1,5 +1,5 @@
 import { DayVotes } from "./adapters/dayvotes/DayVotes";
-import { auth, identityOf, sessionEnv } from "./adapters/login/session";
+import { auth, GITHUB, identityOf, sessionEnv } from "./adapters/login/session";
 import { matchRoute } from "./api/routes";
 import { buildDeps, type Deps } from "./app/deps";
 import { renderPage } from "./app/render";
@@ -67,10 +67,17 @@ async function tickAllowed(request: Request, env: unknown): Promise<boolean> {
 /**
  * The sign-out the shared Flisk bar replays: a same-origin form POST (flisk.si assets/bar.js). It clears the HttpOnly session cookie
  * and goes back to the board. A POST from another site is refused, so no other page can sign a person out.
+ * A page that was opened as one account does not sign out another that was switched to later: it goes to the board, which shows who is
+ * signed in now (flisk-sh/connectors ADR 0133, rule 3).
  */
-function signOutForm(request: Request, env: unknown): Response {
-  const session = sessionEnv(makeDeps(env).config);
+async function signOutForm(request: Request, env: unknown): Promise<Response> {
+  const deps = makeDeps(env);
+  const session = sessionEnv(deps.config);
   if (!auth.fromOurPages(request, session)) return errorResponse("resource.not_found");
+  const shown = new URL(request.url).searchParams.get("as");
+  const user = shown ? await auth.read(request, session, deps.now()) : null;
+  const account = user ? await deps.repos.accounts.getByProvider(GITHUB, String(user.id)) : null;
+  if (account && account.id !== shown) return new Response(null, { status: 303, headers: { location: "/", "cache-control": "no-store" } });
   return new Response(null, { status: 303, headers: { location: "/", "set-cookie": auth.signOut(session), "cache-control": "no-store" } });
 }
 

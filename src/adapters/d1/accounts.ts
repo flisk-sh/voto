@@ -4,10 +4,14 @@ import type { AccountRow, NoticeRow } from "./types";
 
 export function accountsRepo(db: D1Like) {
   return {
+    /**
+     * The earlier creation date wins: an account made before login sent the date holds its first sign-in day, and the next
+     * sign-in corrects it. A sign-in without a date comes in as now, so it never replaces a real one.
+     */
     async upsertFromLogin(a: { id?: string; provider: string; provider_user_id: string; provider_created_at: number; display_name: string; avatar_url?: string | null; email?: string | null }, now: number): Promise<AccountRow> {
       await exec(db, `insert into account (id, provider, provider_user_id, provider_created_at, display_name, avatar_url, email, created_at, updated_at)
         values (?, ?, ?, ?, ?, ?, ?, ?, ?)
-        on conflict (provider, provider_user_id) do update set display_name = excluded.display_name, avatar_url = excluded.avatar_url, email = coalesce(excluded.email, email), updated_at = excluded.updated_at`,
+        on conflict (provider, provider_user_id) do update set display_name = excluded.display_name, avatar_url = excluded.avatar_url, email = coalesce(excluded.email, email), provider_created_at = min(provider_created_at, excluded.provider_created_at), updated_at = excluded.updated_at`,
         a.id ?? uuidv7(now), a.provider, a.provider_user_id, a.provider_created_at, a.display_name, a.avatar_url ?? null, a.email ?? null, now, now);
       return (await one<AccountRow>(db, "select * from account where provider = ? and provider_user_id = ?", a.provider, a.provider_user_id))!;
     },

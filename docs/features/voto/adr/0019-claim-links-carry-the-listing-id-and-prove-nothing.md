@@ -1,5 +1,5 @@
 ---
-status: Proposed
+status: Accepted
 owner: "odykyi"
 updated_at: "2026-12-27"
 ticket: "voto"
@@ -7,7 +7,7 @@ ticket: "voto"
 
 # 0019 — Claim links carry the listing ID and prove nothing
 
-- **Status:** Proposed. Accepted when the owner merges it
+- **Status:** Accepted by the owner on 2026-12-27
 - **Date:** 2026-12-27
 - **Deciders:** odykyi (asked for claim links with an ID), with Claude for the details
 
@@ -34,7 +34,7 @@ Option 1.
 
 1. **The claim link is `https://voto.flisk.si/claim/<listing id>`,** with the ID the listing already has. No second ID is made.
 2. **The link proves nothing.** The ID is public. Whoever opens the link still signs in and puts the claim code on the website (AC-30).
-3. **A finder, `/claim?site=<website>`, picks the page** (to build):
+3. **A finder, `/claim?site=<website>`, picks the page:**
 
    | The website | Opens |
    | --- | --- |
@@ -54,7 +54,6 @@ Option 1.
 - Anyone can ask the finder whether a website is listed. Listings are public, so this tells nothing new.
 - Voto does not know who opened an invitation. Counting that needs an ID per invitation and a decision of its own.
 - Not changed here: a product without a listing can be submitted by anyone who is signed in, without proof.
-- Until the finder is built, use `/claim/<listing id>` for a listed product and `/submit?link=<website>` for the others.
 
 ## Links
 

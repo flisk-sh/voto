@@ -9,9 +9,9 @@ import { DeviceHint, isPhone } from "./components/device";
 import { NotFoundPage } from "./components/route-error";
 import type { Deps } from "./deps";
 import { headFor, headTags } from "./head";
-import { pageRoutes } from "./routes";
+import { pageRoutes, redirectRoutes } from "./routes";
 
-const handler = createStaticHandler([...pageRoutes, { id: "NOT_FOUND", path: "*", Component: NotFoundPage }]);
+const handler = createStaticHandler([...pageRoutes, ...redirectRoutes, { id: "NOT_FOUND", path: "*", Component: NotFoundPage }]);
 const themeCss = (() => {
   const o = generateThemeCSS(votoTheme);
   return o.prose + o.component;

@@ -96,6 +96,7 @@ describe("SCR-09 and SCR-10 through the loaders", () => {
     } as any, w.clock.now);
     return id;
   };
+  const find = (site: string) => page(w, `/claim?site=${encodeURIComponent(site)}`);
   test("signed out goes to sign-in", async () => {
     const id = await seeded();
     expect((await page(w, `/claim/${id}`)).status).toBe(302);
@@ -145,6 +146,23 @@ describe("SCR-09 and SCR-10 through the loaders", () => {
     await w.call("POST", "/api/v1/mod/bans", { cookie: mod.cookie, body: { case_id: caseId, launch_id: a.launchId, evidence: "organized" } });
     const id = await seeded();
     expect((await page(w, `/claim/${id}`, a.maker.cookie)).text).toContain("Your account is banned, so it cannot claim listings.");
+  });
+  test("the finder opens the claim page of a listed website, however it is written (ADR-0019)", async () => {
+    const id = await seeded();
+    const own = (await w.repos.listings.get(id))!.website_url!;
+    const host = new URL(own).hostname;
+    for (const site of [own, host, `www.${host}`, `http://${host}/pricing?a=1`]) {
+      const res = await find(site);
+      expect(res.status, site).toBe(302);
+      expect(res.headers.get("location"), site).toBe(`/claim/${id}`);
+    }
+  });
+  test("the finder opens the launch form for a website that is not listed or is on a shared host", async () => {
+    expect((await find("https://new.example/a?b=1&c=2")).headers.get("location")).toBe(`/submit?link=${encodeURIComponent("https://new.example/a?b=1&c=2")}`);
+    expect((await find("github.com/a/b")).headers.get("location")).toBe(`/submit?link=${encodeURIComponent("https://github.com/a/b")}`);
+  });
+  test("the finder never leaves Voto: no website, or no web address, opens the plain launch page", async () => {
+    for (const site of ["", "  ", "kiri", "javascript:alert(1)", "//"]) expect((await find(site)).headers.get("location"), site).toBe("/submit");
   });
   test("an unknown listing is 404", async () => {
     const v = await w.signIn();

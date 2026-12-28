@@ -5,6 +5,7 @@ import type { D1Like } from "../adapters/d1/db";
 import { uuidv7 } from "../adapters/d1/ids";
 import { createRepos, type Repos } from "../adapters/d1/repos";
 import { DayVotesClient } from "../adapters/dayvotes/client";
+import { gate } from "../adapters/ethics/gate";
 import { createGuardedFetcher, type GuardedFetcher } from "../adapters/fetcher/guarded-fetch";
 import { type MailKind, sendMail } from "../adapters/mail/send";
 import { counted, Meter, meteredCache, meteredD1, meteredNamespace } from "../adapters/meter";
@@ -41,6 +42,8 @@ export interface Deps {
   /** A fresh guarded fetcher per request or job tick: the outside-call budget is per run. */
   fetcher(): GuardedFetcher;
   ai: AiLike | null;
+  /** Is one of these addresses blocked for all of Flisk (connectors ADR 0174)? */
+  blocked(addresses: (string | null | undefined)[]): Promise<boolean>;
   verifyTurnstile(token: string): Promise<{ ok: boolean }>;
   sendMail(m: { to: string; kind: MailKind; subject: string; body: string }): Promise<{ sent: boolean }>;
   /** Re-scores a revealed day (T13). Wired to the Day votes object. */
@@ -103,6 +106,7 @@ export function buildDeps(env: Env, now: () => number = Date.now): Deps {
     snapshots,
     partners: adsUrl ? () => readPartnerCards(adsUrl, snapshots, counted(meter, (url: string, init: RequestInit) => fetch(url, init))) : undefined,
     fetcher: () => createGuardedFetcher({ meter }),
+    blocked: gate(counted(meter, (url: string, init?: RequestInit) => fetch(url, init))),
     ai: env.AI ?? null,
     verifyTurnstile: counted(meter, (token: string) => verifyTurnstile(token, config.turnstileSecret)),
     sendMail: counted(meter, (m: Parameters<Deps["sendMail"]>[0]) => sendMail(m, { key: config.emailKey, from: config.emailFrom })),

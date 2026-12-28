@@ -59,6 +59,7 @@ export function createWorld(start = liveAt("2026-12-10") + 3600_000) {
     clock, d1, repos, dayEnv, meter, dayMeter, objs, dayDbs, alarms,
     pages: {} as Record<string, string | FetchResult>,
     turnstileOk: true,
+    blocked: [] as string[],
     mail: fakeMail(),
     cache: memoryCache(),
     ai: null as null | { run: () => Promise<{ response: string }> },
@@ -75,6 +76,7 @@ export function createWorld(start = liveAt("2026-12-10") + 3600_000) {
     meter,
     usage: counted(meter, async () => ({ requests: 0, d1_reads: 0 })), // a source is present by default; tests of "no source" clear it
     fetcher: () => (w.fetcherFor = fakeFetcher(w.pages, meter)),
+    blocked: async (addresses) => addresses.some((a) => a && w.blocked.includes(new URL(a).hostname)),
     get ai() { return w.ai as any; },
     verifyTurnstile: counted(meter, async () => ({ ok: w.turnstileOk })),
     sendMail: counted(meter, (m: Parameters<Deps["sendMail"]>[0]) => w.mail.send(m)),

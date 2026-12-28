@@ -27,6 +27,11 @@ function toRow(id: string, makerId: string, f: ListingInput, key: string): Listi
   };
 }
 
+/** From a place that is blocked for all of Flisk: refused, and the answer gives no reason. */
+async function refuseBlocked(ctx: Ctx, f: ListingInput) {
+  if (await ctx.deps.blocked([f.website_url, f.app_store_url, f.source_repo, f.pricing_url])) throw fail({ website_url: "This product cannot be listed on Voto." });
+}
+
 async function ownedListing(ctx: Ctx, accountId: string) {
   const listing = isUuid(ctx.params.listing_id) ? await ctx.deps.repos.listings.get(ctx.params.listing_id) : null;
   if (!listing) throw new Outcome("resource.not_found");
@@ -63,6 +68,7 @@ export const handlers: Record<string, Handler> = {
     if (Object.keys(problems).length) throw fail(problems);
     if (!key) throw fail({ website_url: "Give a website or an app store page." });
 
+    await refuseBlocked(ctx, f);
     const known = await ctx.deps.repos.listings.getByAnyKey(key, appStoreKey(f.app_store_url)); // AC-09, AC-30: the website host or the app store page
     // A claimed listing that never had a launch (Voto listed it itself) gets its first one here. A pulled or rejected launch counts as one, so this is no way around a Moderator.
     const first = known?.maker_id === account.id && !(await ctx.deps.repos.launches.getByListing(known.id)).length ? known : null;
@@ -106,6 +112,7 @@ export const handlers: Record<string, Handler> = {
     const now = ctx.deps.now();
     const problems = validateListing(merged, "offer" in patch ? ptDay(now) : undefined); // an offer that ended since it was saved blocks no other change
     if (Object.keys(problems).length) throw fail(problems);
+    await refuseBlocked(ctx, merged);
     // Changing the website or the app store page changes what the product is: recompute its identity (AC-09).
     const newKey = productKey(merged.website_url, merged.app_store_url);
     const newStoreKey = appStoreKey(merged.app_store_url);

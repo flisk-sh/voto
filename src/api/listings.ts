@@ -41,6 +41,14 @@ async function ownedLaunch(ctx: Ctx, accountId: string) {
   return launch;
 }
 
+/** The answer for a product that another listing holds. It says what the form may offer next: only its Maker, and only after results, can ask for a relaunch. */
+async function alreadyListed(ctx: Ctx, other: { id: string; maker_id: string | null }, accountId: string): Promise<Outcome> {
+  if (other.maker_id === null) return new Outcome("listing.unclaimed", { listing_id: other.id }, 409);
+  const mine = other.maker_id === accountId;
+  const launches = mine ? (await ctx.deps.repos.launches.getByListing(other.id)).filter((l) => l.state !== "pulled" && l.state !== "rejected") : [];
+  return new Outcome("product.already_launched", { listing_id: other.id, mine, relaunch: launches[0]?.state === "revealed" }, 409);
+}
+
 export const handlers: Record<string, Handler> = {
   submitListing: async (ctx) => {
     const account = await requireAccount(ctx);
@@ -58,13 +66,7 @@ export const handlers: Record<string, Handler> = {
     const known = await ctx.deps.repos.listings.getByAnyKey(key, appStoreKey(f.app_store_url)); // AC-09, AC-30: the website host or the app store page
     // A claimed listing that never had a launch (Voto listed it itself) gets its first one here. A pulled or rejected launch counts as one, so this is no way around a Moderator.
     const first = known?.maker_id === account.id && !(await ctx.deps.repos.launches.getByListing(known.id)).length ? known : null;
-    if (known && !first) {
-      if (known.maker_id === null) throw new Outcome("listing.unclaimed", { listing_id: known.id }, 409);
-      // What the form may offer next: only the Maker, and only after results, can ask for a relaunch.
-      const mine = known.maker_id === account.id;
-      const launches = mine ? (await ctx.deps.repos.launches.getByListing(known.id)).filter((l) => l.state !== "pulled" && l.state !== "rejected") : [];
-      throw new Outcome("product.already_launched", { listing_id: known.id, mine, relaunch: launches[0]?.state === "revealed" }, 409);
-    }
+    if (known && !first) throw await alreadyListed(ctx, known, account.id);
     if ((await ctx.deps.repos.launches.countByMakerAndDay(account.id, day)) >= MAX_SUBMISSIONS_PER_DAY)
       throw fail({ day: `You can submit at most ${MAX_SUBMISSIONS_PER_DAY} products for one launch day.` });
 
@@ -74,7 +76,7 @@ export const handlers: Record<string, Handler> = {
     const row = toRow(listingId, account.id, f, key);
     if (first) {
       const other = await ctx.deps.repos.listings.getByAnyKey(key, row.app_store_key ?? null, first.id);
-      if (other) throw new Outcome(other.maker_id === null ? "listing.unclaimed" : "product.already_launched", { listing_id: other.id }, 409);
+      if (other) throw await alreadyListed(ctx, other, account.id);
       await ctx.deps.repos.listings.update(first.id, row, row.plans ?? [], now);
       await ctx.deps.snapshots.dropListing(first.id);
     }

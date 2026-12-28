@@ -34,3 +34,5 @@ ticket: "voto"
 
 - One more cached outside call on the board, in the subrequest meter. No new request for a visitor except the picture.
 - With partners present, a page render reads the day's products once more from D1. Snapshots keep that to about one a minute in each location.
+
+Update (2026-12-28): a paid card says "Sponsored" and does not say that nobody paid for it ([partners ADR 0023](https://github.com/flisk-sh/partners/blob/main/docs/adr/0023-ads-you-paid-for-and-pay-to-be-shown.md)).

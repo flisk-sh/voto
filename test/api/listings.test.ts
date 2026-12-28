@@ -23,6 +23,15 @@ describe("submitListing (AC-07, AC-08, AC-09, AC-11)", () => {
     expect(body.listing.locked).toBe(false);
     expect((await w.repos.launches.getDay("2026-12-15"))!.launch_count).toBe(1);
   });
+  test("a product from a blocked place is refused without a reason, when it is new and when it is changed", async () => {
+    const m = await w.signIn();
+    w.blocked = ["bad.example.test"];
+    const refused = async (r: Response, op: string) => expect((await expectContract(op, r, 422)).details.fields).toEqual({ website_url: "This product cannot be listed on Voto." });
+    await refused(await submit(m.cookie, { website_url: "https://bad.example.test" }), "submitListing");
+    await refused(await submit(m.cookie, { source_repo: "https://bad.example.test/x" }), "submitListing");
+    const { listing } = await expectContract("submitListing", await submit(m.cookie), 201);
+    await refused(await w.call("PATCH", `/api/v1/listings/${listing.id}`, { cookie: m.cookie, body: { website_url: "https://bad.example.test" } }), "updateListing");
+  });
   test("the tagline is optional: a listing without one says so everywhere, also after its name changes", async () => {
     const m = await w.signIn();
     for (const [i, tagline] of [undefined, null, "", "  "].entries()) {

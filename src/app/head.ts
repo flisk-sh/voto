@@ -2,6 +2,7 @@
 export interface Head { title: string; description: string; /** Pages that belong to one person are kept out of search results. */ noindex: boolean }
 
 const SITE = "Voto";
+const SHARE_IMAGE = "https://voto.flisk.si/og.png";
 const DEFAULT_DESCRIPTION = "Voto is a daily launch board for products: everybody votes in secret and the results open after the day ends.";
 const tagline = (s: unknown) => (typeof s === "string" && s.trim() ? s.trim().slice(0, 160) : DEFAULT_DESCRIPTION);
 
@@ -10,7 +11,7 @@ export function headFor(routeId: string | undefined, data: unknown, found = true
   const d = (data ?? {}) as { listing?: { name?: string; tagline?: string }; results?: { day?: string } };
   if (!found) return { title: `Page not found | ${SITE}`, description: DEFAULT_DESCRIPTION, noindex: true };
   switch (routeId) {
-    case "SCR-01": return { title: `Today's launches | ${SITE}`, description: "Products launching on Voto today. Votes stay sealed until the day ends.", noindex: false };
+    case "SCR-01": return { title: `Today's launches | Flisk ${SITE}`, description: "Products launching on Voto today. Votes stay sealed until the day ends.", noindex: false };
     case "SCR-02": return { title: `Results for ${d.results?.day ?? "a past day"} | ${SITE}`, description: "The ranked results of a Voto launch day, opened after the day ended.", noindex: false };
     case "SCR-03": return { title: `${d.listing?.name ?? "A product"} on ${SITE}`, description: tagline(d.listing?.tagline), noindex: false };
     case "SCR-04": return { title: `Sign in | ${SITE}`, description: DEFAULT_DESCRIPTION, noindex: true };
@@ -23,7 +24,7 @@ export function headFor(routeId: string | undefined, data: unknown, found = true
     case "SCR-12": case "SCR-13": return { title: `Review queue | ${SITE}`, description: DEFAULT_DESCRIPTION, noindex: true };
     case "SCR-14": return { title: `Notices | ${SITE}`, description: DEFAULT_DESCRIPTION, noindex: true };
     case "SCR-15": return { title: `How to launch on ${SITE}: the complete guide`, description: "Pick a day, write a clear listing, share it fairly and read your results: how to run a product launch on Voto from start to finish.", noindex: false };
-    default: return { title: SITE, description: DEFAULT_DESCRIPTION, noindex: false };
+    default: return { title: `Flisk ${SITE}`, description: DEFAULT_DESCRIPTION, noindex: false };
   }
 }
 
@@ -44,5 +45,8 @@ export function headTags(h: Head, url: string): string {
     `<meta property="og:title" content="${esc(h.title)}">`,
     `<meta property="og:description" content="${esc(h.description)}">`,
     `<meta property="og:url" content="${esc(url)}">`,
+    `<meta property="og:image" content="${SHARE_IMAGE}">`,
+    `<meta property="og:image:width" content="1200">`,
+    `<meta property="og:image:height" content="630">`,
   ].join("");
 }

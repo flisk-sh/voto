@@ -58,7 +58,13 @@ export const handlers: Record<string, Handler> = {
     const known = await ctx.deps.repos.listings.getByAnyKey(key, appStoreKey(f.app_store_url)); // AC-09, AC-30: the website host or the app store page
     // A claimed listing that never had a launch (Voto listed it itself) gets its first one here. A pulled or rejected launch counts as one, so this is no way around a Moderator.
     const first = known?.maker_id === account.id && !(await ctx.deps.repos.launches.getByListing(known.id)).length ? known : null;
-    if (known && !first) throw new Outcome(known.maker_id === null ? "listing.unclaimed" : "product.already_launched", { listing_id: known.id }, 409);
+    if (known && !first) {
+      if (known.maker_id === null) throw new Outcome("listing.unclaimed", { listing_id: known.id }, 409);
+      // What the form may offer next: only the Maker, and only after results, can ask for a relaunch.
+      const mine = known.maker_id === account.id;
+      const launches = mine ? (await ctx.deps.repos.launches.getByListing(known.id)).filter((l) => l.state !== "pulled" && l.state !== "rejected") : [];
+      throw new Outcome("product.already_launched", { listing_id: known.id, mine, relaunch: launches[0]?.state === "revealed" }, 409);
+    }
     if ((await ctx.deps.repos.launches.countByMakerAndDay(account.id, day)) >= MAX_SUBMISSIONS_PER_DAY)
       throw fail({ day: `You can submit at most ${MAX_SUBMISSIONS_PER_DAY} products for one launch day.` });
 

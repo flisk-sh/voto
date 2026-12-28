@@ -37,7 +37,7 @@ export interface SubmitFormViewProps {
   saves?: boolean;
   /** Names of the fields filled from the link. */
   imported?: string[];
-  already?: { listingId: string; unclaimed: boolean } | null;
+  already?: Already | null;
   onSubmit?: () => void;
   /** Sends the relaunch request with what changed (AC-09). */
   onRelaunch?: () => void;
@@ -52,6 +52,19 @@ export interface SubmitFormViewProps {
   onImport?: () => void;
   /** The box around the message at the top, which the page moves to after a submit: the button is a long scroll below it. */
   answerRef?: Ref<HTMLDivElement>;
+}
+
+/** The product that is on Voto already. mine and relaunch are unknown (undefined) when another step found it. */
+export interface Already { listingId: string; unclaimed: boolean; mine?: boolean; relaunch?: boolean }
+
+/** A relaunch is offered only where asking for one can succeed. */
+const canRelaunch = (a: Already) => !a.unclaimed && a.mine !== false && a.relaunch !== false;
+
+function alreadyWords(a: Already): string {
+  if (a.unclaimed) return "Claim it by putting a claim code on your website.";
+  if (a.mine === false) return "Someone else launched it.";
+  if (a.mine && a.relaunch === false) return "You have submitted it already. You find it in My launches.";
+  return "After a material change you can ask a Moderator for a relaunch.";
 }
 
 const asOptions = (codes: string[]) => codes.map((value) => ({ value, label: labelOf(value) }));
@@ -78,10 +91,11 @@ function formBanner(v: SubmitFormViewProps, p: Record<string, string>, live: boo
       <Banner
         status="error"
         title={v.already.unclaimed ? "Voto already made a listing for this product." : "A product launches once on Voto."}
-        description={v.already.unclaimed ? "Claim it by putting a claim code on your website." : "After a material change you can ask a Moderator for a relaunch."}
+        description={alreadyWords(v.already)}
         endContent={
           <HStack gap={2} wrap="wrap">
             {v.already.unclaimed ? <Button label="Claim it" href={`/claim/${v.already.listingId}`} /> : null}
+            {v.already.mine && v.already.relaunch === false ? <Button label="See my launches" href="/me/launches" /> : null}
             <Button label="See the listing" variant="secondary" href={`/listings/${v.already.listingId}`} />
           </HStack>
         }
@@ -121,7 +135,7 @@ export function SubmitFormView(v: SubmitFormViewProps) {
         content={
           <VStack gap={4}>
             <Heading level={1}>{v.saves || live || priceOnly || v.state === "day_move_closed" ? "Edit your listing" : "Your listing"}</Heading>
-            {v.state === "already_launched" && v.already && !v.already.unclaimed ? (
+            {v.state === "already_launched" && v.already && canRelaunch(v.already) ? (
               <Card padding={4}>
                 <VStack gap={3}>
                   {v.relaunchSent ? (
@@ -310,7 +324,7 @@ export default function SubmitFormRoute() {
   const [touched, setTouched] = useState(false);
   const [serverProblems, setServerProblems] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<string | null>(null);
-  const [already, setAlready] = useState<{ listingId: string; unclaimed: boolean } | null>(null);
+  const [already, setAlready] = useState<Already | null>(null);
   const [relaunchNote, setRelaunchNote] = useState("");
   const [relaunchSent, setRelaunchSent] = useState(false);
   const [relaunchError, setRelaunchError] = useState<string | null>(null);
@@ -325,7 +339,7 @@ export default function SubmitFormRoute() {
     // a lost connection is an answer too: the button must not wait forever with a full form behind it
     const res = await fetch(url, { method, headers: { "content-type": "application/json" }, body: JSON.stringify(body) })
       .catch(() => Response.json({ message: "Voto did not answer. Check your connection and try again. Nothing you typed is lost." }, { status: 503 }));
-    return { res, json: (await res.json().catch(() => ({}))) as { code?: string; message?: string; launch?: { state?: string }; details?: { fields?: Record<string, string>; listing_id?: string } } };
+    return { res, json: (await res.json().catch(() => ({}))) as { code?: string; message?: string; launch?: { state?: string }; details?: { fields?: Record<string, string>; listing_id?: string; mine?: boolean; relaunch?: boolean } } };
   };
   // The submit button is a long way below the message at the top, so after each answer the page goes to the first field to fix, or to the message.
   const answerRef = useRef<HTMLDivElement>(null);
@@ -370,7 +384,7 @@ export default function SubmitFormRoute() {
       return setState(edit && !dayOpen ? before : "field_errors"); // a closed day stays closed
     }
     if (json.code === "product.already_launched" || json.code === "listing.unclaimed") {
-      setAlready({ listingId: json.details?.listing_id ?? "", unclaimed: json.code === "listing.unclaimed" });
+      setAlready({ listingId: json.details?.listing_id ?? "", unclaimed: json.code === "listing.unclaimed", mine: json.details?.mine, relaunch: json.details?.relaunch });
       return setState("already_launched");
     }
     if (json.code === "launch.day_move_closed") return setState("day_move_closed");

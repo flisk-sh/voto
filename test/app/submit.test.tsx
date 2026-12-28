@@ -128,6 +128,13 @@ describe("SCR-06 states", () => {
     expect(h).toContain('href="/claim/p1"');
     expect(text(h)).not.toContain("Ask for a relaunch");
   });
+  test("already_launched: no relaunch is offered where asking would fail", () => {
+    const view = (mine: boolean) => html(<SubmitFormView {...base} state="already_launched" values={filled} already={{ listingId: "p1", unclaimed: false, mine, relaunch: false }} />);
+    expect(text(view(true))).toContain("You have submitted it already.");
+    expect(view(true)).toContain('href="/me/launches"');
+    expect(text(view(false))).toContain("Someone else launched it.");
+    for (const mine of [true, false]) expect(text(view(mine))).not.toContain("Ask for a relaunch");
+  });
   test("submitting: the submit button is loading", () => {
     expect(html(<SubmitFormView {...base} state="submitting" values={filled} />)).toMatch(/Submit for launch/);
   });

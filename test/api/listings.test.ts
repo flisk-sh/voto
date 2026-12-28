@@ -65,6 +65,8 @@ describe("submitListing (AC-07, AC-08, AC-09, AC-11)", () => {
       const body = await expectContract("submitListing", await submit(who.cookie, { website_url: "https://www.TestProduct.example.test/other" }), 409);
       expect(body.code).toBe("product.already_launched");
       expect(body.details.listing_id).toBe(first.listing.id);
+      // No relaunch before the results are out, and never for someone else.
+      expect(body.details).toMatchObject({ mine: who === a, relaunch: false });
     }
   });
   test("AC-09: the same app store page is the same product when there is no website", async () => {

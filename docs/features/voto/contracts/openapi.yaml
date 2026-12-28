@@ -643,6 +643,8 @@ paths:
                     message: This product has already launched on Voto. After a material change you can ask a Moderator for a relaunch.
                     details:
                       listing_id: 0193a7c0-0000-7000-8000-000000000010
+                      mine: true
+                      relaunch: false
                 unclaimed:
                   value:
                     code: listing.unclaimed

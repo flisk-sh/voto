@@ -6,7 +6,7 @@ exports[`SCR-01 as the server sends it: the light page a markup baseline of the 
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Today's launches | Voto</title>
+<title>Today's launches | Flisk Voto</title>
 <meta name="description" content="Products launching on Voto today. Votes stay sealed until the day ends.">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -14,9 +14,12 @@ exports[`SCR-01 as the server sends it: the light page a markup baseline of the 
 <link rel="canonical" href="https://voto.test/">
 <meta property="og:site_name" content="Voto">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Today's launches | Voto">
+<meta property="og:title" content="Today's launches | Flisk Voto">
 <meta property="og:description" content="Products launching on Voto today. Votes stay sealed until the day ends.">
 <meta property="og:url" content="https://voto.test/">
+<meta property="og:image" content="https://voto.flisk.si/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="voto-turnstile-key" content="1x00000000000000000000AA">
 <script defer data-domain="voto.flisk.si" src="https://flisk.sh/a.js">
 </script>

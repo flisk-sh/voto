@@ -1,5 +1,6 @@
 // Each page has its own title, description and Open Graph tags (review lap 3).
 import { beforeEach, describe, expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
 import { headFor } from "../../src/app/head";
 import { page } from "../support/render";
 import { createWorld, liveLaunch, signInModerator, type World } from "../support/world";
@@ -16,7 +17,10 @@ describe("per-route head tags", () => {
     const l = await liveLaunch(w);
     w.d1.raw.run("update listing set name = ?, tagline = ? where id = ?", ['Acme <Notes> & "more"', "Notes that sync", l.listingId]);
     const board = (await page(w, "/")).html;
-    expect(title(board)).toBe("Today&#x27;s launches | Voto".replace("&#x27;", "'"));
+    expect(title(board)).toBe("Today&#x27;s launches | Flisk Voto".replace("&#x27;", "'"));
+    expect(og(board, "image")).toBe("https://voto.flisk.si/og.png");
+    const png = readFileSync(new URL("../../public/og.png", import.meta.url));
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
     const listing = (await page(w, `/listings/${l.listingId}`)).html;
     expect(title(listing)).toBe("Acme &lt;Notes&gt; &amp; &quot;more&quot; on Voto");
     expect(description(listing)).toBe("Notes that sync");

@@ -27,6 +27,12 @@ describe("the partner card under the board", () => {
     expect(box).toMatch(/<a [^>]*href="https:\/\/a\.example\/"[^>]*>(?:(?!<\/a>)[\s\S])*data-whole-card/); // the layer that makes the whole card the link
     expect(html.indexOf("<aside")).toBeGreaterThan(html.indexOf("See yesterday"));
   });
+  test("a paid card says Sponsored, and not that nobody paid", async () => {
+    answer(() => Response.json({ cards: [card("p", { label: "Sponsored" })], own }));
+    const box = aside((await page(w, "/")).html);
+    expect(box).toContain("Sponsored");
+    expect(box).not.toContain("nobody paid");
+  });
   test("a product that launches today gets no card, also with www, and ours shows instead", async () => {
     const l = await liveLaunch(w);
     answer(() => Response.json({ cards: [card("x", { link: `https://www.${l.listingId}.example.test/buy` })], own }));

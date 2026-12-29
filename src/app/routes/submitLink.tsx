@@ -40,6 +40,7 @@ export function SubmitLinkView(v: SubmitLinkViewProps) {
                     label="Link to your product"
                     htmlName="link"
                     type="url"
+                    hasAutoFocus={!v.link}
                     value={v.link}
                     onChange={v.onLinkChange}
                     placeholder="https://"

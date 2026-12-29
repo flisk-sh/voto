@@ -49,6 +49,28 @@ async function listedProducts(deps: LoaderArgs["context"]["deps"]): Promise<List
   }
 }
 
+/** How many products of the same category a product's page shows, and how many of the newest take turns. */
+const SIMILAR_SHOWN = 3;
+const SIMILAR_POOL = 30;
+
+/** Listed products like this one: another set each day, the same for everybody. */
+async function similarProducts(deps: LoaderArgs["context"]["deps"], l: { id: string; category: string }): Promise<ListedProduct[]> {
+  try {
+    const day = ptDay(deps.now());
+    const all = await deps.repos.listings.listUnclaimedIn(l.category, l.id, SIMILAR_POOL);
+    return all.sort((a, b) => dailyOrderKey(day, a.id) - dailyOrderKey(day, b.id)).slice(0, SIMILAR_SHOWN)
+      .map((x) => ({ id: x.id, name: x.name, tagline: x.tagline, category: x.category, logo_url: x.logo_url, from_flisk: x.product_key.endsWith(".flisk.si") }));
+  } catch {
+    return []; // the page never fails because of this list
+  }
+}
+
+/** The Maker's public name and picture (spec §6.1); nothing else of the account leaves the server. */
+async function makerOf(deps: LoaderArgs["context"]["deps"], makerId: string | null): Promise<ListingLoaderData["maker"]> {
+  const a = makerId ? await deps.repos.accounts.get(makerId) : null;
+  return a && a.state === "active" ? { name: a.display_name, avatar_url: a.avatar_url } : null;
+}
+
 /** The one partner card under the board (ADR-0015). The day's products are read only when there is a partner to compare them with. */
 async function boardPartner(deps: LoaderArgs["context"]["deps"]): Promise<PartnerCard | null> {
   try {
@@ -95,15 +117,16 @@ export async function listingLoader({ context, params }: LoaderArgs): Promise<Li
   const id = params.listingId ?? "";
   const [me, res, men] = await Promise.all([loadMe(context), api<ListingData>(context, "GET", `/api/v1/listings/${id}`), api<{ items: MentionData[] }>(context, "GET", `/api/v1/listings/${id}/mentions?limit=10`)]);
   const now = context.deps.now();
-  const empty = { me, listing: null, mentions: [], launch: null, voted: false, result: null, now, lockAt: null };
+  const empty = { me, listing: null, mentions: [], launch: null, voted: false, result: null, now, lockAt: null, maker: null, similar: [] };
   if (res.status !== 200) return data(empty, { status: 404 }) as unknown as ListingLoaderData; // SCR-03's not_found state, with the status a crawler needs (review major 28)
   const launches = await context.deps.repos.launches.getByListing(id);
   const cur = launches.find((l) => l.state !== "rejected" && l.state !== "pulled") ?? null;
   const day = cur ? await api<{ vote_lock_at?: string }>(context, "GET", `/api/v1/days/${cur.day}/board`) : null;
   const votes = me && cur ? await api<{ launch_ids: string[] }>(context, "GET", `/api/v1/days/${cur.day}/my-votes`) : null;
   const rs = cur ? await api<{ rank: number; score: number }>(context, "GET", `/api/v1/launches/${cur.id}/results`) : null;
+  const [maker, similar] = await Promise.all([makerOf(context.deps, res.body.maker_id), similarProducts(context.deps, res.body)]);
   return {
-    me, listing: res.body, mentions: (men.body?.items ?? []).filter((m) => namesProduct(m, res.body.name)), launch: cur ? { id: cur.id, day: cur.day, state: cur.state } : null,
+    maker, similar, me, listing: res.body, mentions: (men.body?.items ?? []).filter((m) => namesProduct(m, res.body.name)), launch: cur ? { id: cur.id, day: cur.day, state: cur.state } : null,
     voted: !!cur && !!votes?.body?.launch_ids?.includes(cur.id), result: rs?.status === 200 ? { rank: rs.body.rank, score: rs.body.score } : null, now, lockAt: day?.body?.vote_lock_at ?? null,
   };
 }

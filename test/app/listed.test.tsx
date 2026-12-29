@@ -96,3 +96,35 @@ describe("listed products on the board", () => {
     expect((await page(w, `/listings/${l.id}`)).text).toContain("Not checked yet");
   });
 });
+
+describe("the foot of a product's page", () => {
+  test("shows the Maker by name and up to three listed products of the same category, never itself", async () => {
+    await fill();
+    const zed = (await w.repos.listings.getByProductKey("zed.dev"))!;
+    const t = (await page(w, `/listings/${zed.id}`)).html;
+    expect(t).toContain("More in Developer tools");
+    expect(t).not.toContain("Made by");
+    const rows = [...t.matchAll(/class="voto-row"[\s\S]*?\/listings\/([0-9a-f-]{36})/g)].map((m) => m[1]);
+    expect(rows).toHaveLength(3);
+    expect(rows).not.toContain(zed.id);
+    const m = await w.signIn({ display_name: "ada-maker" });
+    await w.repos.listings.setMaker(zed.id, m.account.id, w.clock.now);
+    const claimed = (await page(w, `/listings/${zed.id}`)).text;
+    expect(claimed).toContain("Made by");
+    expect(claimed).toContain("ada-maker");
+  });
+});
+
+describe("the picture and the description on a product's page", () => {
+  test("both show when the listing has them, and a listing with neither shows no heading for them", async () => {
+    await fill();
+    const zed = (await w.repos.listings.getByProductKey("zed.dev"))!;
+    expect((await page(w, `/listings/${zed.id}`)).html).not.toContain("What it does");
+    await w.repos.listings.update(zed.id, { picture_url: "https://zed.dev/a b\").png", description: "An editor you share with your team." }, undefined, w.clock.now);
+    const { html, text } = await page(w, `/listings/${zed.id}`);
+    expect(text).toContain("What it does");
+    expect(text).toContain("An editor you share with your team.");
+    expect(html).toContain('class="voto-picture"');
+    expect(html).toContain("a%20b%22).png"); // the address cannot end its own url("...")
+  });
+});

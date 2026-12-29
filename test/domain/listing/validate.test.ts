@@ -159,3 +159,14 @@ describe("validateListing, the gaps the review found (AC-07, AC-08, review major
     expect(bad({ platforms: "web" })).toContain("platforms");
   });
 });
+
+describe("validateListing: picture and description", () => {
+  const base: ListingInput = { name: "Acme", category: "other", kind: "software", platforms: ["web"], pricing_model: "free", website_url: "https://acme.example" };
+  test("a short plain description and a picture link pass", () => {
+    expect(fields({ ...base, description: "Reads 500 files a second. Voting open to teams.", picture_url: "https://acme.example/og.png" })).toEqual([]);
+  });
+  test("a long one, a tally or a bad link is named", () => {
+    for (const description of ["x".repeat(601), "We were #1 on Product Hunt", "Loved by users: 500 votes", 5 as any]) expect(fields({ ...base, description })).toEqual(["description"]);
+    expect(fields({ ...base, picture_url: "javascript:alert(1)" })).toEqual(["picture_url"]);
+  });
+});

@@ -1,4 +1,5 @@
 import { isSharedHost } from "../launch/product-key";
+import { scanMarkup } from "../seal/scan";
 
 export type PricingModel = "free" | "freemium" | "subscription" | "one_time" | "quote";
 export interface PlanInput { name: string; amount_minor: number; currency: string; billing_period: "once" | "month" | "year" }
@@ -7,6 +8,7 @@ export interface ListingInput {
   category: string; kind: string; platforms: string[]; pricing_model: PricingModel; plans?: PlanInput[];
   free_trial_days?: number | null; offer?: { text: string; ends_on: string } | null; pricing_url?: string | null;
   refunds?: string | null; source_repo?: string | null;
+  picture_url?: string | null; description?: string | null;
 }
 /** field path -> plain-language reason (AC-08: every failing field is named at once). */
 export type FieldProblems = Record<string, string>;
@@ -27,6 +29,9 @@ const httpUrl = (v: unknown): boolean => {
   }
 };
 
+export const MAX_DESCRIPTION = 600;
+const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+
 /** Ten million in a currency with cents: above it a price is a slip of the keyboard. */
 export const MAX_AMOUNT_MINOR = 1_000_000_000;
 
@@ -41,12 +46,15 @@ export function validateListing(input: ListingInput, today?: string): FieldProbl
   if (!isStr(i.name) || len(i.name) < 1 || i.name.length > 60) p.name = "Give the product a name of 1 to 60 characters.";
   if (i.tagline != null && (!isStr(i.tagline) || i.tagline.length > 70)) p.tagline = "The tagline can be at most 70 characters.";
   if (!isStr(i.category) || len(i.category) < 1 || i.category.length > 40) p.category = "Pick a category of 1 to 40 characters.";
+  if (i.description != null && (!isStr(i.description) || i.description.length > MAX_DESCRIPTION)) p.description = `The description can be at most ${MAX_DESCRIPTION} characters.`;
+  // a page shown on a sealed day may carry no tally: the daily probe would read "#1" or "500 votes" in it as a leak
+  else if (i.description && scanMarkup(esc(i.description), "description").length) p.description = 'Leave out vote counts, ranks and scores, such as "#1".';
   if (!KINDS.includes(i.kind)) p.kind = "Pick what you are launching: software, app, hardware or service.";
   if (!PRICING_MODELS.includes(i.pricing_model)) p.pricing_model = "Pick how it is priced: free, freemium, subscription, one time or quote.";
   if (i.refunds != null && (!isStr(i.refunds) || i.refunds.length > 200)) p.refunds = "The refund note can be at most 200 characters.";
   if (!Array.isArray(i.platforms) || i.platforms.length < 1 || i.platforms.length > 10 || i.platforms.some((x: unknown) => !isStr(x) || x.trim() === "" || x.length > 30))
     p.platforms = "Pick 1 to 10 platforms.";
-  for (const f of ["website_url", "app_store_url", "logo_url", "pricing_url", "source_repo"] as const)
+  for (const f of ["website_url", "app_store_url", "logo_url", "picture_url", "pricing_url", "source_repo"] as const)
     if (i[f] != null && i[f] !== "" && !httpUrl(i[f])) p[f] = "Use a full link that starts with https://.";
   if (!p.website_url && isSharedHost(i.website_url)) p.website_url = "Use your product's own website, not a page on a code host or store.";
   if (!i.website_url && !i.app_store_url) p.website_url = "Give a website or an app store page.";

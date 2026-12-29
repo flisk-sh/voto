@@ -78,9 +78,16 @@ export const BRAND_CSS = [
   ".voto-product-grid{display:grid;grid-template-columns:auto minmax(0,1fr);gap:32px;align-items:center}",
   `.voto-product-logo{display:grid;place-items:center;width:168px;height:168px;border-radius:36px;background:${BRAND.paper};box-shadow:0 14px 32px #00000024}`,
   `${own(".voto-product .voto-title")}{font-size:56px}`,
-  ".voto-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px}",
+  ".voto-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:48px}",
   ".voto-product-text{display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-width:0;overflow-wrap:anywhere}.voto-product .voto-line{color:inherit}.voto-product .voto-hero-actions{margin-top:12px}",
   ".voto-fact{border-top:2px solid var(--color-text-primary);padding-top:20px;min-width:0;display:grid;gap:16px;align-content:start}",
+  ".voto-story{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:40px;align-items:start}",
+  ".voto-side{display:grid;gap:32px;min-width:0}",
+  ".voto-picture{aspect-ratio:16/10;border-radius:20px;background:var(--color-background-muted) center/cover no-repeat}",
+  ".voto-about{margin:0;font-size:18px;line-height:1.6;white-space:pre-line;overflow-wrap:anywhere}",
+  ".voto-cover{position:relative;overflow:hidden}.voto-shot{position:absolute;inset:0;background:center/cover no-repeat}",
+  // with a picture the logo moves to the corner, on top of it
+  ".voto-shot+span{position:relative;place-self:end start;margin:12px;zoom:.5}",
   ".voto-tile{display:inline-flex;flex:none}",
   ...TINTS.map(tile),
   // on a white tile the letters need no second box
@@ -91,7 +98,7 @@ export const BRAND_CSS = [
     ".voto-page{gap:56px}.voto-box{height:400px;width:480px;margin:-140px 0 0;left:50%;transform:translateX(-50%) scale(.65);transform-origin:bottom center;justify-self:start}" +
     ".voto-h2:not(#\\#):not(#\\#):not(#\\#):not(#\\#):not(#\\#):not(#\\#){font-size:28px}.voto-grid,.voto-rows,.voto-facts{grid-template-columns:minmax(0,1fr)}.voto-grid{gap:24px}.voto-facts{gap:32px}" +
     ".voto-launch{grid-template-columns:72px minmax(0,1fr);grid-template-rows:auto}.voto-cover{height:72px;border-radius:18px}.voto-cover>span{width:52px;height:52px;border-radius:13px;box-shadow:none}.voto-cover>span>span{zoom:.5}.voto-open{height:72px;border-radius:18px}.voto-empty{padding:24px}" +
-    ".voto-product{padding-block:32px}.voto-product-grid{grid-template-columns:minmax(0,1fr);gap:20px}.voto-product-logo{width:112px;height:112px;border-radius:26px}.voto-product-logo>span{zoom:.7}}",
+    ".voto-story{grid-template-columns:minmax(0,1fr);gap:32px}.voto-shot+span{display:none!important}.voto-product{padding-block:32px}.voto-product-grid{grid-template-columns:minmax(0,1fr);gap:20px}.voto-product-logo{width:112px;height:112px;border-radius:26px}.voto-product-logo>span{zoom:.7}}",
   "@media (prefers-reduced-motion:no-preference){.voto-ballot{animation:voto-drop .6s cubic-bezier(.2,.9,.3,1.15) backwards}.voto-ballot:nth-child(2n){animation-delay:.07s}.voto-ballot:nth-child(3n){animation-delay:.14s}@keyframes voto-drop{from{translate:0 -60px;opacity:0}}}",
   "@media (prefers-reduced-motion:reduce){.voto-cover,.voto-cover>span{transition:none!important;transform:none!important}}",
 ].join("");

@@ -5,7 +5,7 @@ import { type FieldProblems, type ListingInput, type PricingModel, validateListi
 export type Period = "once" | "month" | "year";
 export interface PlanValues { name: string; amount: string; currency: string; period: Period }
 export interface FormValues {
-  name: string; tagline: string; website_url: string; app_store_url: string; logo_url: string; category: string; kind: string; platforms: string[];
+  name: string; tagline: string; website_url: string; app_store_url: string; logo_url: string; picture_url: string; description: string; category: string; kind: string; platforms: string[];
   pricing_model: PricingModel | ""; plans: PlanValues[]; free_trial_days: string; offer_text: string; offer_ends_on: string;
   pricing_url: string; refunds: string; source_repo: string; day: string;
 }
@@ -33,7 +33,7 @@ export function asRepoUrl(text: string): string {
 export const isPaid = (m: string) => m === "subscription" || m === "one_time";
 
 export const emptyForm = (): FormValues => ({
-  name: "", tagline: "", website_url: "", app_store_url: "", logo_url: "", category: "", kind: "software", platforms: ["web"], pricing_model: "", plans: [],
+  name: "", tagline: "", website_url: "", app_store_url: "", logo_url: "", picture_url: "", description: "", category: "", kind: "software", platforms: ["web"], pricing_model: "", plans: [],
   free_trial_days: "", offer_text: "", offer_ends_on: "", pricing_url: "", refunds: "", source_repo: "", day: "",
 });
 
@@ -41,7 +41,7 @@ const minorToText = (n: number) => (n % 100 === 0 ? String(n / 100) : (n / 100).
 
 /** Listing fields as the contract carries them (import result, or a loaded listing). */
 export interface FieldsIn {
-  name?: string; tagline?: string; website_url?: string | null; app_store_url?: string | null; logo_url?: string | null; category?: string; kind?: string; platforms?: string[];
+  name?: string; tagline?: string; website_url?: string | null; app_store_url?: string | null; logo_url?: string | null; picture_url?: string | null; description?: string | null; category?: string; kind?: string; platforms?: string[];
   pricing_model?: string; plans?: { name: string; amount_minor: number; currency: string; billing_period: Period }[] | null; free_trial_days?: number | null;
   offer?: { text: string; ends_on: string } | null; pricing_url?: string | null; refunds?: string | null; source_repo?: string | null;
 }
@@ -49,7 +49,7 @@ export interface FieldsIn {
 export function formFromFields(f: FieldsIn, day = ""): FormValues {
   const e = emptyForm();
   return {
-    ...e, name: f.name ?? "", tagline: f.tagline ?? "", website_url: f.website_url ?? "", app_store_url: f.app_store_url ?? "", logo_url: f.logo_url ?? "",
+    ...e, name: f.name ?? "", tagline: f.tagline ?? "", website_url: f.website_url ?? "", app_store_url: f.app_store_url ?? "", logo_url: f.logo_url ?? "", picture_url: f.picture_url ?? "", description: f.description ?? "",
     category: f.category ?? "", kind: f.kind ?? e.kind, platforms: f.platforms ?? e.platforms, pricing_model: (f.pricing_model as PricingModel) ?? "",
     plans: (f.plans ?? []).map((p) => ({ name: p.name, amount: minorToText(p.amount_minor), currency: p.currency, period: p.billing_period })),
     free_trial_days: f.free_trial_days ? String(f.free_trial_days) : "", offer_text: f.offer?.text ?? "", offer_ends_on: f.offer?.ends_on ?? "",
@@ -80,7 +80,7 @@ export function toFacts(v: FormValues) {
 
 export function toListing(v: FormValues) {
   return {
-    name: v.name.trim(), tagline: v.tagline.trim(), website_url: urlOrNull(v.website_url), app_store_url: urlOrNull(v.app_store_url), logo_url: urlOrNull(v.logo_url),
+    name: v.name.trim(), tagline: v.tagline.trim(), website_url: urlOrNull(v.website_url), app_store_url: urlOrNull(v.app_store_url), logo_url: urlOrNull(v.logo_url), picture_url: urlOrNull(v.picture_url), description: orNull(v.description),
     category: v.category.trim(), kind: v.kind, platforms: v.platforms, ...toFacts(v),
   };
 }

@@ -4,7 +4,7 @@ import { uuidv7 } from "./ids";
 import type { ClaimRow, ListingRow, MentionRow, PlanRow } from "./types";
 
 type ListingIn = Omit<ListingRow, "app_store_key" | "plans" | "badge_verified_at" | "price_status" | "price_changed_on" | "last_price_check_at" | "failed_price_reads" | "created_at" | "updated_at"> & { plans?: PlanRow[]; app_store_key?: string | null };
-const EDITABLE = ["product_key", "app_store_key", "name", "tagline", "website_url", "app_store_url", "logo_url", "category", "kind", "pricing_model", "free_trial_days", "offer_text", "offer_ends_on", "pricing_url", "refunds", "source_repo"] as const;
+const EDITABLE = ["product_key", "app_store_key", "name", "tagline", "website_url", "app_store_url", "logo_url", "picture_url", "description", "category", "kind", "pricing_model", "free_trial_days", "offer_text", "offer_ends_on", "pricing_url", "refunds", "source_repo"] as const;
 
 export type { ListingIn };
 
@@ -19,9 +19,9 @@ export const PLAN_ROWS_SQL = "select listing_id, name, amount_minor, currency, b
 /** The statements that insert a listing and its plans, so a submit can add them to one batch. */
 export function listingInsertStmts(db: D1Like, l: ListingIn, now: number) {
   const insert = db.prepare(`insert into listing (id, product_key, app_store_key, maker_id, origin, name, tagline, website_url, app_store_url, logo_url, category, kind, platforms, pricing_model,
-        free_trial_days, offer_text, offer_ends_on, pricing_url, refunds, source_repo, created_at, updated_at) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
+        free_trial_days, offer_text, offer_ends_on, pricing_url, refunds, source_repo, picture_url, description, created_at, updated_at) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
     .bind(l.id, l.product_key, l.app_store_key ?? null, l.maker_id, l.origin, l.name, l.tagline, l.website_url, l.app_store_url, l.logo_url, l.category, l.kind, JSON.stringify(l.platforms), l.pricing_model,
-      l.free_trial_days, l.offer_text, l.offer_ends_on, l.pricing_url, l.refunds, l.source_repo, now, now);
+      l.free_trial_days, l.offer_text, l.offer_ends_on, l.pricing_url, l.refunds, l.source_repo, l.picture_url ?? null, l.description ?? null, now, now);
   const plans = (l.plans ?? []).map((p, i) =>
     db.prepare("insert into listing_plan (id, listing_id, name, amount_minor, currency, billing_period, position, created_at, updated_at) values (?, ?, ?, ?, ?, ?, ?, ?, ?)")
       .bind(uuidv7(now), l.id, p.name, p.amount_minor, p.currency, p.billing_period, i, now, now));
@@ -101,6 +101,8 @@ export function listingsRepo(db: D1Like) {
     },
     /** The newest listings Voto made that nobody has claimed: the products the board shows under the launches (ADR-0016). */
     listUnclaimed: (limit: number) => loadMany("select * from listing where origin = 'seed' and maker_id is null order by id desc limit ?", limit),
+    /** Unclaimed listings of one category, for the foot of a product's page. */
+    listUnclaimedIn: (category: string, exceptId: string, limit: number) => loadMany("select * from listing where origin = 'seed' and maker_id is null and category = ? and id != ? order by id desc limit ?", category, exceptId, limit),
     getByProductKey: (key: string) => loadOne("select * from listing where product_key = ?", key),
     /** A product is known by its website host and by its app store page: either one matches (AC-09). */
     async getByAnyKey(key: string, appStoreKey: string | null, exceptId?: string) {

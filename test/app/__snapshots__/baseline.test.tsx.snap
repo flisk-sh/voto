@@ -136,7 +136,7 @@ exports[`markup baseline SCR-03 listing, a voter, the launch is live 1`] = `
 <div>
 <h2>Links</h2>
 <div data-columns="single" data-orientation="vertical">
-<dl id="_R_jalab_">
+<dl id="_R_19alab_">
 <dt>Website</dt>
 <dd>
 <a rel="noopener noreferrer nofollow ugc" data-astryx-pressable="" data-color="accent" href="https://example.test/path">
@@ -155,7 +155,7 @@ exports[`markup baseline SCR-03 listing, a voter, the launch is live 1`] = `
 <div>
 <h2>Price</h2>
 <div data-columns="single" data-orientation="vertical">
-<dl id="_R_lalab_">
+<dl id="_R_1dalab_">
 <dt>Pricing</dt>
 <dd>Paid</dd>
 <dt>Pro</dt>

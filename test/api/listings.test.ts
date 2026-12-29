@@ -316,3 +316,13 @@ describe("a claimed listing gets its first launch (AC-30, ADR-0016)", () => {
     expect(await w.repos.listings.get(id)).toEqual(before);
   });
 });
+
+describe("picture and description", () => {
+  test("are saved, returned in the contract's shape, changed and cleared", async () => {
+    const m = await w.signIn();
+    const made = await expectContract("submitListing", await submit(m.cookie, { picture_url: "https://acme.example.test/shot.png", description: "  Keeps notes.\nSyncs them.  " }), 201);
+    expect(made.listing).toMatchObject({ picture_url: "https://acme.example.test/shot.png", description: "Keeps notes.\nSyncs them." });
+    const changed = await expectContract("updateListing", await w.call("PATCH", `/api/v1/listings/${made.listing.id}`, { cookie: m.cookie, body: { description: "" } }), 200);
+    expect(changed).toMatchObject({ picture_url: "https://acme.example.test/shot.png", description: null });
+  });
+});

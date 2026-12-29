@@ -15,6 +15,7 @@ export interface LaunchCardData {
   pricing_model: string;
   price_summary: string;
   logo_url?: string | null;
+  picture_url?: string | null;
   stars_frozen?: number | null;
 }
 

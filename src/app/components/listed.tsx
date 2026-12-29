@@ -24,18 +24,25 @@ export function Listed({ products, deferRows }: { products: ListedProduct[]; /**
         ) : (
           <div className="voto-rows">
             {products.map((p) => (
-              <article key={p.id} className="voto-row">
-                <ProductLogo src={p.logo_url} name={p.name} />
-                <div>
-                  <h3 className="voto-name"><a href={`/listings/${p.id}`}>{p.name}</a></h3>
-                  <p className="voto-line">{p.tagline}</p>
-                  <p className="voto-meta">{labelOf(p.category)}{p.from_flisk ? <> <Badge label="From Flisk" variant="neutral" /></> : null}</p>
-                </div>
-              </article>
+              <ListedRow key={p.id} product={p} />
             ))}
           </div>
         )}
       </VStack>
     </section>
+  );
+}
+
+/** One product Voto lists, as an open row: also used at the foot of a product's page. */
+export function ListedRow({ product: p }: { product: ListedProduct }) {
+  return (
+    <article className="voto-row">
+      <ProductLogo src={p.logo_url} name={p.name} />
+      <div>
+        <h3 className="voto-name"><a href={`/listings/${p.id}`}>{p.name}</a></h3>
+        <p className="voto-line">{p.tagline}</p>
+        <p className="voto-meta">{labelOf(p.category)}{p.from_flisk ? <> <Badge label="From Flisk" variant="neutral" /></> : null}</p>
+      </div>
+    </article>
   );
 }

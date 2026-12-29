@@ -1,4 +1,5 @@
 import { type Plan, readPrices, structuredPlans } from "../adapters/ai/price-reader";
+import { scanMarkup } from "../domain/seal/scan";
 import { Outcome } from "../domain/errors";
 import { isSharedHost } from "../domain/launch/product-key";
 import { requireAccount } from "./auth";
@@ -67,6 +68,9 @@ export const handlers: Record<string, Handler> = {
     if (facts.name) put("name", facts.name);
     if (facts.tagline) put("tagline", facts.tagline);
     if (facts.logo_url) put("logo_url", facts.logo_url);
+    if (facts.picture_url) put("picture_url", facts.picture_url);
+    // a description with a rank or a count in it would only come back as a field to fix
+    if (facts.description && !scanMarkup(facts.description.replace(/</g, "&lt;"), "import").length) put("description", facts.description);
     put("platforms", src.platforms);
     put("kind", src.listingKind);
     if (src.kind === "app_store" || src.kind === "play_store") put("app_store_url", page.url);

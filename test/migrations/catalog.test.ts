@@ -17,20 +17,20 @@ const launch = (db: any, id: string, lst: string, state = "scheduled", rel = 0) 
 describe("promoted migrations", () => {
   test("every staged pair is present in migrations/ byte for byte", () => {
     const staged = readdirSync(STAGED).filter((f) => /^\d\d_.*\.sql$/.test(f));
-    expect(staged.length).toBe(34);
+    expect(staged.length).toBe(36);
     for (const f of staged) {
       const live = f.endsWith(".up.sql") ? `migrations/${f}` : `migrations/down/${f}`;
       expect(readFileSync(live), live).toEqual(readFileSync(`${STAGED}/${f}`));
     }
   });
-  test("applies 01 to 17 on an empty database", () => {
-    expect(upFiles().length).toBe(17);
+  test("applies 01 to 18 on an empty database", () => {
+    expect(upFiles().length).toBe(18);
     const t = tableNames(migratedDb());
     for (const n of ["account", "notice", "listing", "listing_plan", "price_check", "mention", "claim", "launch_day", "launch", "launch_result", "award", "mod_case", "ban", "job_run"]) expect(t).toContain(n);
   });
   test("down files in reverse order leave an empty schema", () => {
     const db = migratedDb();
-    expect(downFiles().length).toBe(17);
+    expect(downFiles().length).toBe(18);
     for (const f of downFiles()) db.exec(readFileSync(`migrations/down/${f}`, "utf8"));
     expect(tableNames(db)).toEqual([]);
   });

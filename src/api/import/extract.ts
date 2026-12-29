@@ -1,5 +1,5 @@
 // Reads listing facts out of a page the guarded fetcher returned. Pure: no network, no throws.
-export interface Extracted { name?: string; tagline?: string; logo_url?: string; pricing_link?: string }
+export interface Extracted { name?: string; tagline?: string; logo_url?: string; picture_url?: string; description?: string; pricing_link?: string }
 
 const ENTITIES: Record<string, string> = { "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"', "&#39;": "'", "&apos;": "'", "&nbsp;": " " };
 const decode = (s: string) => s.replace(/&(amp|lt|gt|quot|apos|nbsp|#39);/g, (m) => ENTITIES[m] ?? m).replace(/\s+/g, " ").trim();
@@ -48,8 +48,11 @@ export function extractFacts(html: string, pageUrl: string, sharedHost = false):
   const raw = (sharedHost ? null : metaContent(html, "og:site_name")) ?? metaContent(html, "og:title") ?? (title ? decode(title) : null);
   const name = raw ? cleanName(raw, sharedHost) : null;
   const tagline = metaContent(html, "og:description") ?? metaContent(html, "description");
-  const icon = html.match(/<link\b[^>]*rel\s*=\s*["'][^"']*icon[^"']*["'][^>]*>/i)?.[0].match(/href\s*=\s*["']([^"']+)["']/i)?.[1];
-  const logo = absolute(metaContent(html, "og:image") ?? icon, pageUrl);
+  // the icon is the logo, the share image is the picture of the product; a page with no icon keeps the share image as its logo
+  const links = (html.match(/<link\b[^>]*rel\s*=\s*["'][^"']*icon[^"']*["'][^>]*>/gi) ?? []).filter((l) => !/mask-icon/i.test(l));
+  const icon = (links.find((l) => /apple-touch-icon/i.test(l)) ?? links[0])?.match(/href\s*=\s*["']([^"']+)["']/i)?.[1];
+  const picture = absolute(metaContent(html, "og:image"), pageUrl);
+  const logo = absolute(icon, pageUrl) ?? picture;
   let pricing: string | null = null;
   for (const a of html.matchAll(/<a\b[^>]*href\s*=\s*["']([^"']+)["'][^>]*>/gi)) {
     if (/pricing/i.test(a[1])) {
@@ -61,6 +64,8 @@ export function extractFacts(html: string, pageUrl: string, sharedHost = false):
     ...(name ? { name: name.slice(0, 60) } : {}),
     ...(tagline ? { tagline: fitTagline(tagline) } : {}),
     ...(logo ? { logo_url: logo } : {}),
+    ...(picture && picture !== logo ? { picture_url: picture } : {}),
+    ...(tagline && tagline.length > 70 ? { description: fitTagline(tagline, 600) } : {}),
     ...(pricing ? { pricing_link: pricing } : {}),
   };
 }

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { tintOf } from "../../../theme/brand-css";
+import { cssUrl } from "../lib/css-url";
 import { labelOf } from "../lib/labels";
 import type { LaunchCardData } from "./launch-row";
 import { ProductLogo } from "./product-logo";
@@ -9,6 +10,7 @@ export function LaunchCard({ launch, vote }: { launch: LaunchCardData; vote: Rea
   return (
     <article className="voto-launch">
       <div className="voto-cover" data-tint={tintOf(launch.name)}>
+        {launch.picture_url ? <div className="voto-shot" style={{ backgroundImage: cssUrl(launch.picture_url) }} /> : null}
         <span><ProductLogo src={launch.logo_url} name={launch.name} size={96} /></span>
       </div>
       <div className="voto-launch-text">

@@ -7,7 +7,7 @@ export interface AccountRow {
 export interface NoticeRow { id: string; account_id: string; kind: string; subject_id: string | null; body: string; emailed_at: number | null; read_at: number | null; created_at: number }
 export interface ListingRow {
   id: string; product_key: string; app_store_key: string | null; maker_id: string | null; origin: "maker" | "seed"; name: string; tagline: string;
-  website_url: string | null; app_store_url: string | null; logo_url: string | null; category: string; kind: string;
+  website_url: string | null; app_store_url: string | null; logo_url: string | null; category: string; kind: string; picture_url?: string | null; description?: string | null;
   platforms: string[]; pricing_model: string; plans: PlanRow[]; free_trial_days: number | null; offer_text: string | null;
   offer_ends_on: string | null; pricing_url: string | null; refunds: string | null; source_repo: string | null;
   badge_verified_at: number | null; price_status: "unchecked" | "ok" | "changed" | "not_checked"; price_changed_on: string | null;

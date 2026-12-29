@@ -1,12 +1,10 @@
 import { BRAND } from "../../../theme/brand-css";
+import { cssUrl } from "../lib/css-url";
 
 /** Where each ballot hangs above the box: left and top in px, and its turn in degrees. The last one is halfway into the slot. */
 const PLACES = [
   [8, 92, -12], [96, 20, 7], [196, 52, -6], [300, 6, 10], [384, 98, 14], [106, 124, 9], [292, 112, -9], [196, 168, 4],
 ] as const;
-
-/** The logo as a background, so one that does not load leaves a blank ballot and not a broken-image mark. */
-const cssUrl = (src: string) => `url("${src.replace(/["\\\s]/g, encodeURIComponent)}")`;
 
 /** The picture of the board: logos of products listed on Voto, over a ballot box. A picture only: it says nothing about votes, so it is hidden from assistive technology. */
 export function BallotBox({ logos }: { logos: string[] }) {

@@ -3,10 +3,12 @@ import { useState } from "react";
 import { useLoaderData } from "react-router";
 import { tintOf } from "../../../theme/brand-css";
 import { liveAt } from "../../domain/launch/calendar";
+import { type ListedProduct, ListedRow } from "../components/listed";
 import { Page } from "../components/page";
 import { ProductLogo } from "../components/product-logo";
 import { VoteButton, type VoteState } from "../components/vote-button";
 import type { Me } from "../context";
+import { cssUrl } from "../lib/css-url";
 import { labelOf } from "../lib/labels";
 import { formatPtDay } from "../lib/time";
 import { castVote, takeBackVote } from "../lib/vote-client";
@@ -16,7 +18,7 @@ const planLine = (p: Plan) => `${p.amount_minor % 100 === 0 ? p.amount_minor / 1
 
 export interface ListingData {
   id: string; maker_id: string | null; origin: string; name: string; tagline: string; website_url: string | null; app_store_url: string | null; logo_url: string | null;
-  category: string; kind: string; platforms: string[]; pricing_model: string; free_trial_days: number | null; refunds: string | null; pricing_url: string | null;
+  category: string; kind: string; platforms: string[]; picture_url?: string | null; description?: string | null; pricing_model: string; free_trial_days: number | null; refunds: string | null; pricing_url: string | null;
   plans: Plan[] | null;
   offer: { text: string; ends_on: string } | null;
   source_repo: string | null; stars_frozen: number | null;
@@ -26,6 +28,9 @@ export interface MentionData { id: string; source: string; author?: string | nul
 export interface ListingLaunch { id: string; day: string; state: string }
 export interface ListingLoaderData {
   me: Me | null;
+  maker?: { name: string; avatar_url: string | null } | null;
+  /** Listed products of the same category. */
+  similar?: ListedProduct[];
   listing: ListingData | null;
   mentions: MentionData[];
   launch: ListingLaunch | null;
@@ -146,6 +151,63 @@ function Mentions({ items }: { items: MentionData[] }) {
   );
 }
 
+function Similar({ products, category }: { products: ListedProduct[]; category: string }) {
+  return (
+    <VStack gap={3}>
+      <h2 className="voto-h2">{category === "other" ? "More products" : `More in ${labelOf(category)}`}</h2>
+      <div className="voto-rows">
+        {products.map((p) => <ListedRow key={p.id} product={p} />)}
+      </div>
+    </VStack>
+  );
+}
+
+/** The picture and the description beside the facts; a listing with neither shows the facts alone, side by side. */
+function ProductFacts({ l, maker }: { l: ListingData; maker: ListingLoaderData["maker"] }) {
+  const facts = (
+    <>
+              {maker ? (
+                <div className="voto-fact">
+                  <h2 className="voto-name">Made by</h2>
+                  <HStack gap={3} vAlign="center">
+                    <Avatar src={maker.avatar_url ?? undefined} name={maker.name} size={48} tooltip={false} />
+                    <Text weight="semibold">{maker.name}</Text>
+                  </HStack>
+                </div>
+              ) : null}
+              <div className="voto-fact">
+                <h2 className="voto-name">Links</h2>
+                <MetadataList>
+                  {l.website_url ? <MetadataListItem label="Website"><RealLink url={l.website_url} /></MetadataListItem> : null}
+                  {l.app_store_url ? <MetadataListItem label="App Store"><RealLink url={l.app_store_url} /></MetadataListItem> : null}
+                  {l.pricing_url ? <MetadataListItem label="Pricing page"><RealLink url={l.pricing_url} /></MetadataListItem> : null}
+                  {l.source_repo ? <MetadataListItem label="Source repo"><RealLink url={l.source_repo} label={repoLabel(l.source_repo)} /></MetadataListItem> : null}
+                  {l.source_repo && l.stars_frozen !== null ? <MetadataListItem label="Ranker stars"><Text>{l.stars_frozen} at 00:01 PT on the launch day</Text></MetadataListItem> : null}
+                </MetadataList>
+              </div>
+              <div className="voto-fact">
+                <h2 className="voto-name">Price</h2>
+                <PriceFacts l={l} />
+              </div>
+    </>
+  );
+  if (!l.picture_url && !l.description) return <div className="voto-facts">{facts}</div>;
+  return (
+    <div className="voto-story">
+      <VStack gap={6}>
+        {l.picture_url ? <div className="voto-picture" role="img" aria-label={`Picture of ${l.name}`} data-tint={tintOf(l.name)} style={{ backgroundImage: cssUrl(l.picture_url) }} /> : null}
+        {l.description ? (
+          <VStack gap={2}>
+            <h2 className="voto-h2">What it does</h2>
+            <p className="voto-about">{l.description}</p>
+          </VStack>
+        ) : null}
+      </VStack>
+      <aside className="voto-side">{facts}</aside>
+    </div>
+  );
+}
+
 function voteStateOf(v: ListingViewProps): VoteState {
   if (!v.me) return "signed_out";
   if (v.state === "locked" || v.state === "revealed") return "locked";
@@ -218,22 +280,8 @@ export function ListingView(v: ListingViewProps) {
                 </HStack>
               </Card>
             ) : null}
-            <div className="voto-facts">
-              <div className="voto-fact">
-                <h2 className="voto-name">Links</h2>
-                <MetadataList>
-                  {l.website_url ? <MetadataListItem label="Website"><RealLink url={l.website_url} /></MetadataListItem> : null}
-                  {l.app_store_url ? <MetadataListItem label="App Store"><RealLink url={l.app_store_url} /></MetadataListItem> : null}
-                  {l.pricing_url ? <MetadataListItem label="Pricing page"><RealLink url={l.pricing_url} /></MetadataListItem> : null}
-                  {l.source_repo ? <MetadataListItem label="Source repo"><RealLink url={l.source_repo} label={repoLabel(l.source_repo)} /></MetadataListItem> : null}
-                  {l.source_repo && l.stars_frozen !== null ? <MetadataListItem label="Ranker stars"><Text>{l.stars_frozen} at 00:01 PT on the launch day</Text></MetadataListItem> : null}
-                </MetadataList>
-              </div>
-              <div className="voto-fact">
-                <h2 className="voto-name">Price</h2>
-                <PriceFacts l={l} />
-              </div>
-            </div>
+            <ProductFacts l={l} maker={v.maker} />
+            {v.similar?.length ? <Similar products={v.similar} category={l.category} /> : null}
             <VStack gap={3}>
               <h2 className="voto-h2">Mentions elsewhere</h2>
               <Mentions items={v.mentions} />

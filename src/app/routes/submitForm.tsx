@@ -160,6 +160,7 @@ export function SubmitFormView(v: SubmitFormViewProps) {
                         {values.logo_url ? <ProductLogo src={asUrl(values.logo_url)} name={values.name} /> : null}
                         <TextInput label="Logo address" description={mark("logo_url")} value={values.logo_url} onChange={(x) => set({ logo_url: x })} isOptional isDisabled={locked} status={err("logo_url")} />
                       </HStack>
+                      <TextInput label="Picture address" labelTooltip="A screenshot or share image of your product, wide rather than tall. It shows on your page and your launch card." description={mark("picture_url")} value={values.picture_url} onChange={(x) => set({ picture_url: x })} isOptional isDisabled={locked} status={err("picture_url")} />
                       <Grid columns={{ minWidth: 260 }} gap={4}>
                         <TextInput label="Name" description={mark("name")} value={values.name} onChange={(x) => set({ name: x })} isRequired isDisabled={locked} status={err("name")} />
                         <TextInput label="Tagline" labelTooltip="One line under the name, up to 70 characters." description={mark("tagline") ?? (values.tagline.length > 60 ? `${values.tagline.length} of 70 characters` : undefined)} value={values.tagline} onChange={(x) => set({ tagline: x })} isOptional isDisabled={locked} status={err("tagline")} />
@@ -168,6 +169,7 @@ export function SubmitFormView(v: SubmitFormViewProps) {
                         <Selector label="Category" description={mark("category")} options={asOptions(CATEGORIES)} value={values.category} onChange={(x) => set({ category: x })} isRequired isDisabled={locked} status={err("category")} />
                         <Selector label="Kind" description={mark("kind")} options={asOptions(KINDS)} value={values.kind} onChange={(x) => set({ kind: x })} isRequired isDisabled={locked} />
                       </Grid>
+                      <TextArea label="What it does" description={mark("description")} value={values.description} onChange={(x) => set({ description: x })} maxLength={600} rows={4} isOptional isDisabled={locked} status={err("description")} />
                       <CheckboxList label="Platforms" description={mark("platforms")} value={values.platforms} onChange={(x) => set({ platforms: x })} isRequired isDisabled={locked} status={err("platforms")}>
                         <Grid columns={{ minWidth: 130 }} gap={1}>
                           {PLATFORMS.map((pl) => (

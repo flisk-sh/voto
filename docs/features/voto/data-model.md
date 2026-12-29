@@ -196,6 +196,8 @@ Moderators are an allow-list in config (SAD §8), so there is no role column.
 | `tagline` | TEXT | NOT NULL, 1–70 chars; optional for the Maker: a listing without one stores its name here, read back as no tagline | AC-07, AC-08 |
 | `website_url`, `app_store_url` | TEXT | at least one NOT NULL | |
 | `logo_url` | TEXT | | |
+| `picture_url` | TEXT | | a wide picture of the product (migration 18) |
+| `description` | TEXT | | "What it does", at most 600 characters (migration 18) |
 | `category` | TEXT | NOT NULL | <!-- TBD: fixed list or free text; not decided in the spec --> |
 | `kind` | TEXT | NOT NULL, CHECK in (`software`, `app`, `hardware`, `service`) | |
 | `platforms` | TEXT | NOT NULL DEFAULT `'[]'` | JSON array, never queried |

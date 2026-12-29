@@ -14,14 +14,14 @@ import type { Ctx, Handler } from "./types";
 export const MAX_SUBMISSIONS_PER_DAY = 3;
 /** Fields a Maker may still change while the launch is live (AC-23). */
 const FACT_FIELDS = new Set(["pricing_model", "plans", "free_trial_days", "offer", "pricing_url", "refunds", "source_repo"]);
-const ALL_FIELDS = new Set(["name", "tagline", "website_url", "app_store_url", "logo_url", "category", "kind", "platforms", ...FACT_FIELDS]);
+const ALL_FIELDS = new Set(["name", "tagline", "website_url", "app_store_url", "logo_url", "picture_url", "description", "category", "kind", "platforms", ...FACT_FIELDS]);
 
 const fail = (fields: Record<string, string>) => new Outcome("validation.failed", { fields });
 
 function toRow(id: string, makerId: string, f: ListingInput, key: string): ListingIn {
   return {
     id, product_key: key, app_store_key: appStoreKey(f.app_store_url), maker_id: makerId, origin: "maker", name: f.name.trim(), tagline: storedTagline(f.name, f.tagline), website_url: f.website_url ?? null, app_store_url: f.app_store_url ?? null,
-    logo_url: f.logo_url ?? null, category: f.category, kind: f.kind, platforms: f.platforms, pricing_model: f.pricing_model, plans: f.plans ?? [],
+    logo_url: f.logo_url ?? null, picture_url: f.picture_url || null, description: f.description?.trim() || null, category: f.category, kind: f.kind, platforms: f.platforms, pricing_model: f.pricing_model, plans: f.plans ?? [],
     free_trial_days: f.free_trial_days ?? null, offer_text: f.offer?.text ?? null, offer_ends_on: f.offer?.ends_on ?? null, pricing_url: f.pricing_url ?? null,
     refunds: f.refunds ?? null, source_repo: f.source_repo ?? null,
   };
@@ -104,7 +104,7 @@ export const handlers: Record<string, Handler> = {
     if (launch && isLocked({ state: launch.state as any }) && keys.some((k) => !FACT_FIELDS.has(k))) throw new Outcome("listing.locked"); // AC-23
 
     const merged: ListingInput = {
-      name: listing.name, tagline: shownTagline(listing), website_url: listing.website_url, app_store_url: listing.app_store_url, logo_url: listing.logo_url, category: listing.category,
+      name: listing.name, tagline: shownTagline(listing), website_url: listing.website_url, app_store_url: listing.app_store_url, logo_url: listing.logo_url, picture_url: listing.picture_url, description: listing.description, category: listing.category,
       kind: listing.kind, platforms: listing.platforms, pricing_model: listing.pricing_model as any, plans: listing.plans, free_trial_days: listing.free_trial_days,
       offer: listing.offer_text && listing.offer_ends_on ? { text: listing.offer_text, ends_on: listing.offer_ends_on } : null, pricing_url: listing.pricing_url,
       refunds: listing.refunds, source_repo: listing.source_repo, ...patch,
@@ -125,6 +125,9 @@ export const handlers: Record<string, Handler> = {
     if (newKey !== listing.product_key && (await spamReason(merged, ctx.deps))) throw fail({ website_url: "Use your product's own website, not a shortened link or a site that a Moderator refused." });
     const { plans, offer, ...rest } = patch;
     const fields: Record<string, unknown> = { ...rest, product_key: newKey, app_store_key: newStoreKey };
+    // cleared fields are stored as empty, as a submit stores them
+    if ("description" in patch) fields.description = merged.description?.trim() || null;
+    if ("picture_url" in patch) fields.picture_url = merged.picture_url || null;
     if ("name" in patch || "tagline" in patch) fields.tagline = storedTagline(merged.name, merged.tagline);
     if ("offer" in patch) {
       fields.offer_text = offer?.text ?? null;

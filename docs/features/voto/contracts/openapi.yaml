@@ -1912,6 +1912,18 @@ components:
           - string
           - 'null'
           format: uri
+        picture_url:
+          type:
+          - string
+          - 'null'
+          format: uri
+          description: A wide picture of the product, shown on its page and its launch card.
+        description:
+          type:
+          - string
+          - 'null'
+          maxLength: 600
+          description: What the product does, in the Maker's words. No vote counts, ranks or scores.
         category:
           type: string
           maxLength: 40
@@ -2030,6 +2042,18 @@ components:
           - string
           - 'null'
           format: uri
+        picture_url:
+          type:
+          - string
+          - 'null'
+          format: uri
+          description: A wide picture of the product, shown on its page and its launch card.
+        description:
+          type:
+          - string
+          - 'null'
+          maxLength: 600
+          description: What the product does, in the Maker's words. No vote counts, ranks or scores.
         category:
           type: string
         kind:
@@ -2188,6 +2212,12 @@ components:
           - string
           - 'null'
           format: uri
+        picture_url:
+          type:
+          - string
+          - 'null'
+          format: uri
+          description: A wide picture of the product, shown on its page and its launch card.
         category:
           type: string
         kind:

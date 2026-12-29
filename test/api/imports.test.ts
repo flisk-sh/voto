@@ -220,3 +220,13 @@ describe("import limits are counted after validation and cannot be raced (review
     expect((await imp(other.cookie, "https://acme.example.test/")).status).toBe(200); // the site still has room for someone else
   });
 });
+
+describe("import reads a picture and a longer description", () => {
+  test("the icon is the logo, the share image the picture, and a long page description is kept", async () => {
+    const long = "Acme Notes keeps every note on your own devices and syncs them only when you ask it to, with no account.";
+    w.pages["https://rich.example.test/"] = `<title>Rich</title><link rel="mask-icon" href="/mask.svg"><link rel="apple-touch-icon" href="/touch.png"><meta property="og:image" content="/share.png"><meta property="og:description" content="${long}">`;
+    const m = await w.signIn();
+    const res = await w.call("POST", "/api/v1/imports", { cookie: m.cookie, body: { url: "https://rich.example.test/" } });
+    expect((await res.json() as any).fields).toMatchObject({ logo_url: "https://rich.example.test/touch.png", picture_url: "https://rich.example.test/share.png", description: long });
+  });
+});

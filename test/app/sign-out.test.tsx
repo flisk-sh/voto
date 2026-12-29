@@ -39,14 +39,14 @@ describe("sign out", () => {
     expect(csp.match(/script-src[^;]*/)![0]).not.toContain("unsafe-inline");
   });
   test("the bar's Log out: a same-origin form POST to /sign-out clears the session and goes to the board", async () => {
-    const res = await worker.fetch(new Request("https://voto.flisk.si/sign-out", { method: "POST", headers: { origin: "https://voto.flisk.si" } }), {});
+    const res = await worker.fetch(new Request("https://voto.flisk.si/auth/signout", { method: "POST", headers: { origin: "https://voto.flisk.si" } }), {});
     expect(res.status).toBe(303);
     expect(res.headers.get("location")).toBe("/");
     expect(res.headers.get("set-cookie")).toBe(auth.signOut({ PUBLIC_ORIGIN: "https://voto.flisk.si" }));
     expect(res.headers.get("set-cookie")).toMatch(/^__Host-flisk_voto=; .*Max-Age=0/);
   });
   test("a POST from another site cannot sign anybody out", async () => {
-    const res = await worker.fetch(new Request("https://voto.flisk.si/sign-out", { method: "POST", headers: { origin: "https://evil.example" } }), {});
+    const res = await worker.fetch(new Request("https://voto.flisk.si/auth/signout", { method: "POST", headers: { origin: "https://evil.example" } }), {});
     expect(res.status).toBe(404);
     expect(res.headers.get("set-cookie")).toBeNull();
   });

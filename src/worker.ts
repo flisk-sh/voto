@@ -111,7 +111,8 @@ export default {
       if (request.method !== "POST" || !(await tickAllowed(request, env))) return errorResponse("resource.not_found");
       return Response.json(await tickNow(env), { headers: { "cache-control": "no-store" } });
     }
-    if (url.pathname === "/sign-out" && request.method === "POST") return signOutForm(request, env);
+    // /sign-out is the old address.
+    if ((url.pathname === "/auth/signout" || url.pathname === "/sign-out") && request.method === "POST") return signOutForm(request, env);
     if (url.pathname === "/auth/start" && request.method === "GET") return signInStart(request, env);
     if (url.pathname === "/auth/done" && request.method === "GET") return signInDone(request, env);
     if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/badge/")) {

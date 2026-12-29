@@ -1,5 +1,5 @@
-import { cssUrl } from "../lib/css-url";
 import { BRAND } from "../../../theme/brand-css";
+import { cssUrl } from "../lib/css-url";
 
 /** Where each ballot hangs above the box: left and top in px, and its turn in degrees. The last one is halfway into the slot. */
 const PLACES = [

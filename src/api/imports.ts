@@ -1,7 +1,7 @@
 import { type Plan, readPrices, structuredPlans } from "../adapters/ai/price-reader";
-import { scanMarkup } from "../domain/seal/scan";
 import { Outcome } from "../domain/errors";
 import { isSharedHost } from "../domain/launch/product-key";
+import { scanMarkup } from "../domain/seal/scan";
 import { requireAccount } from "./auth";
 import { ok, readJson } from "./http";
 import { classifyLink, extractFacts, productSiteLink } from "./import/extract";

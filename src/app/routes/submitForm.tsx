@@ -95,6 +95,7 @@ function formBanner(v: SubmitFormViewProps, p: Record<string, string>, live: boo
         endContent={
           <HStack gap={2} wrap="wrap">
             {v.already.unclaimed ? <Button label="Claim it" href={`/claim/${v.already.listingId}`} /> : null}
+            {!v.already.unclaimed && v.already.mine === false ? <Button label="It is mine" href={`/claim/${v.already.listingId}`} /> : null}
             {v.already.mine && v.already.relaunch === false ? <Button label="See my launches" href="/me/launches" /> : null}
             <Button label="See the listing" variant="secondary" href={`/listings/${v.already.listingId}`} />
           </HStack>

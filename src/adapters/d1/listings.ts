@@ -131,7 +131,10 @@ export function listingsRepo(db: D1Like) {
     },
     /** Only an unclaimed listing can be claimed: false when somebody else got there first. */
     async setMaker(id: string, makerId: string, now: number): Promise<boolean> {
-      return (await exec(db, "update listing set maker_id = ?, updated_at = ? where id = ? and maker_id is null", makerId, now, id)) > 0;
+      // The person who proved the website last is the Maker, and the launches go with the listing (ADR-0022).
+      const moved = (await exec(db, "update listing set maker_id = ?, updated_at = ? where id = ?", makerId, now, id)) > 0;
+      if (moved) await exec(db, "update launch set maker_id = ?, updated_at = ? where listing_id = ?", makerId, now, id);
+      return moved;
     },
     async setBadgeVerified(id: string, at: number | null, now: number) { await exec(db, "update listing set badge_verified_at = ?, updated_at = ? where id = ?", at, now, id); },
     /** A failed read changes the state but not the date of the last good check, so the listing stays due. */

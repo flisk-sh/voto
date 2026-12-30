@@ -17,7 +17,7 @@ export const handlers: Record<string, Handler> = {
     const account = await requireAccount(ctx); // a banned account is refused (OQ-API-1: built as the contract says)
     const listing = isUuid(ctx.params.listing_id) ? await ctx.deps.repos.listings.get(ctx.params.listing_id) : null;
     if (!listing) throw new Outcome("resource.not_found");
-    if (listing.maker_id !== null) throw new Outcome("listing.already_claimed");
+    if (listing.maker_id === account.id) throw new Outcome("listing.already_claimed"); // it is theirs
     const now = ctx.deps.now();
     const open = await ctx.deps.repos.listings.pendingClaim(listing.id, account.id);
     if (open && now - open.created_at < CLAIM_TTL_MS) return ok(claimBody(open), 201);
@@ -38,10 +38,12 @@ export const handlers: Record<string, Handler> = {
       throw new Outcome("claim.proof_missing", { expired: true });
     }
     const listing = (await ctx.deps.repos.listings.get(claim.listing_id))!;
-    if (listing.maker_id !== null && listing.maker_id !== account.id) throw new Outcome("listing.already_claimed");
+    const before = listing.maker_id;
     const proof = await claimProof(ctx.deps, listing, claim.code);
     if (proof !== "found") throw new Outcome("claim.proof_missing", proof === "unreadable" ? { unreadable: true } : undefined);
-    if (!(await ctx.deps.repos.listings.setMaker(listing.id, account.id, now))) throw new Outcome("listing.already_claimed"); // somebody proved it first
+    if (!(await ctx.deps.repos.listings.setMaker(listing.id, account.id, now))) throw new Outcome("resource.not_found");
+    if (before && before !== account.id)
+      await ctx.deps.repos.notices.add({ account_id: before, kind: "claimed", subject_id: listing.id, body: `${listing.name} now belongs to the person who proved they run its website.` }, now);
     await ctx.deps.repos.listings.setClaimState(claim.id, "claimed", now);
     await ctx.deps.repos.notices.add({ account_id: account.id, kind: "claimed", subject_id: listing.id, body: `You are now the Maker of ${listing.name}.` }, now);
     await ctx.deps.snapshots.dropListing(listing.id);

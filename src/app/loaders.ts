@@ -274,11 +274,12 @@ export async function claimLoader({ request, context, params }: LoaderArgs): Pro
   const origin = new URL(request.url).origin;
   const base = { me, listingId: id, name: res.body.name, logoUrl: res.body.logo_url, badgeCode: embedCode(origin, id), code: null as string | null, claimId: null as string | null };
   if (me.account.state === "banned") return { ...base, state: "banned" };
-  if (res.body.maker_id !== null) return { ...base, state: res.body.maker_id === me.account.id ? "yours" : "already_claimed" };
+  if (res.body.maker_id === me.account.id) return { ...base, state: "yours" };
+  const hasMaker = res.body.maker_id !== null;
   // Reading a page never changes anything: an open claim is shown, and a new one starts from the button (a POST).
   const open = await context.deps.repos.listings.pendingClaim(id, me.account.id);
-  if (open && context.deps.now() - open.created_at < CLAIM_TTL_MS) return { ...base, code: open.code, claimId: open.id, state: "default" };
-  return { ...base, state: "default" };
+  if (open && context.deps.now() - open.created_at < CLAIM_TTL_MS) return { ...base, hasMaker, code: open.code, claimId: open.id, state: "default" };
+  return { ...base, hasMaker, state: "default" };
 }
 
 /**

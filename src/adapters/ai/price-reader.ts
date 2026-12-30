@@ -1,10 +1,12 @@
 // Prices from structured data first, then Workers AI within its free allowance (ADR-0010).
 // The Maker always confirms, so a misread never becomes a fact on its own.
 export interface Plan { name: string; amount_minor: number; currency: string; billing_period: "once" | "month" | "year" }
-export interface AiLike { run(model: string, input: { prompt: string }): Promise<{ response?: string; choices?: { message?: { content?: string }; text?: string }[] }> }
+export interface AiLike { run(model: string, input: { prompt: string; max_tokens?: number; temperature?: number }): Promise<{ response?: string; choices?: { message?: { content?: string }; text?: string }[] }> }
 // Cloudflare retires models: llama-3.1-8b-instruct, used before, was withdrawn on 2026-05-30. The current list:
 // https://developers.cloudflare.com/workers-ai/models/
 export const MODEL = "@cf/ibm-granite/granite-4.0-h-micro";
+// The model stops at 256 tokens unless told otherwise, which cut a list of five or more plans in the middle. Ten plans fit in this.
+const MAX_TOKENS = 1200;
 const PERIODS = ["once", "month", "year"];
 
 function minor(price: unknown): number | null {
@@ -66,9 +68,14 @@ export async function readPrices(html: string, ai: AiLike): Promise<{ source: "s
   if (structured.length) return { source: "structured", plans: structured };
   try {
     const prompt = `Read the pricing text and answer with only JSON: {"plans":[{"name":string,"amount_minor":integer,"currency":"ISO 4217","billing_period":"once"|"month"|"year"}]}. Use {"plans":[]} when no price is stated.\n\n${stripTags(html).slice(0, 8000)}`;
-    const res = await ai.run(MODEL, { prompt });
+    const res = await ai.run(MODEL, { prompt, max_tokens: MAX_TOKENS, temperature: 0 });
     const text = res.response ?? res.choices?.[0]?.message?.content ?? res.choices?.[0]?.text ?? ""; // newer models answer in `choices`
-    const json = text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1);
+    const json = text.slice(Math.max(0, text.indexOf("{")), text.lastIndexOf("}") + 1);
+    if (!json.startsWith("{")) {
+      // Words instead of JSON mean that it found no price. An answer that is empty or stops inside the JSON is the model's fault.
+      if (text.trim() && !text.includes("{")) return null;
+      throw new Error(text.trim() ? "the answer stopped inside its JSON" : "the answer was empty");
+    }
     const plans = validatePlans(JSON.parse(json));
     return plans ? { source: "ai", plans } : null;
   } catch (e) {

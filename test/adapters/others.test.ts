@@ -131,6 +131,19 @@ describe("price reader (ADR-0010)", () => {
       expect(await readPrices("<p>x</p>", { run: async () => ({ response }) })).toBeNull();
     expect(await readPrices("<p>x</p>", { run: async () => { throw new Error("quota"); } })).toBeNull();
   });
+  test("the model gets room for ten plans", async () => {
+    let asked: { max_tokens?: number } = {};
+    await readPrices("<p>x</p>", { run: async (_m, input) => { asked = input; return { response: '{"plans":[]}' }; } });
+    expect(asked.max_tokens).toBeGreaterThanOrEqual(1000);
+  });
+  test("words without JSON are no price and no error; an empty or cut answer is an error that says so", async () => {
+    const log = console.error, lines: string[] = [];
+    console.error = (...a: unknown[]) => { lines.push(a.join(" ")); };
+    try {
+      for (const response of ["No price is stated.", "", '{"plans":[{"name":"Pro",']) expect(await readPrices("<p>x</p>", { run: async () => ({ response }) })).toBeNull();
+    } finally { console.error = log; }
+    expect(lines).toEqual(["prices were not read by Workers AI: the answer was empty", "prices were not read by Workers AI: the answer stopped inside its JSON"]);
+  });
   test("structured data wins and the model is not called", async () => {
     let called = false;
     const r = await readPrices(ld({ "@type": "Offer", price: "5", priceCurrency: "USD" }), { run: async () => { called = true; return { response: "{}" }; } });

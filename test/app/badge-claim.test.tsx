@@ -71,10 +71,9 @@ describe("SCR-10 Claim listing", () => {
   test("proof_missing: warning with Try again", () => {
     expect(text(html(<ClaimView state="proof_missing" {...cv} />))).toContain("We could not find the claim code on your site yet.");
   });
-  test("already_claimed: info, no claim form", () => {
-    const t = text(html(<ClaimView state="already_claimed" {...cv} />));
-    expect(t).toContain("This listing already has a Maker.");
-    expect(t).not.toContain("Check my website");
+  test("a listing somebody else runs: the claim says that proof moves it", () => {
+    const t = text(html(<ClaimView state="default" {...cv} hasMaker />));
+    expect(t).toContain("Someone else runs this listing.");
   });
   test("banned: error with a link to the notice", () => {
     const h = html(<ClaimView state="banned" {...cv} />);
@@ -132,10 +131,10 @@ describe("SCR-09 and SCR-10 through the loaders", () => {
     const a = await liveLaunch(w);
     expect((await page(w, `/claim/${a.listingId}`, a.maker.cookie)).text).toContain("You already run this listing.");
   });
-  test("a listing that already has a Maker is already_claimed", async () => {
+  test("a listing somebody else runs can be claimed with proof", async () => {
     const a = await liveLaunch(w);
     const v = await w.signIn();
-    expect((await page(w, `/claim/${a.listingId}`, v.cookie)).text).toContain("This listing already has a Maker.");
+    expect((await page(w, `/claim/${a.listingId}`, v.cookie)).text).toContain("Someone else runs this listing.");
   });
   test("a banned account is told it cannot claim", async () => {
     const a = await liveLaunch(w);

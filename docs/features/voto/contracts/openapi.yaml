@@ -1113,7 +1113,7 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
-          description: The listing already has a Maker
+          description: The caller already is the Maker of this listing
           content:
             application/json:
               schema:

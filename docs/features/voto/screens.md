@@ -222,7 +222,7 @@ Sources of the states: spec §5 ACs, `sad.md` §6 branches, and the error codes 
 | checking | Checking the site | Spinner | scr10-claim · State=checking |
 | claimed | Proof found: account becomes Maker, go to SCR-06 | Banner (success), Button | scr10-claim · State=claimed |
 | proof_missing | `claim.proof_missing` | Banner (warning), Button (Try again) | scr10-claim · State=proof_missing |
-| already_claimed | `listing.already_claimed` | Banner (info) | scr10-claim · State=already_claimed |
+| has_maker | Somebody else runs the listing: proof of the website moves it (ADR-0022) | the claim steps | scr10-claim · State=default |
 | banned | `account.banned` — banned accounts cannot claim | Banner (danger), Link (to SCR-14) | scr10-claim · State=banned |
 
 ### SCR-11 — Report dialog

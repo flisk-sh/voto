@@ -64,10 +64,20 @@ describe("claims (AC-30)", () => {
     expect(next.id).not.toBe(c.id);
     expect(next.code).not.toBe(c.code);
   });
-  test("a claimed listing cannot be claimed again: 409 listing.already_claimed", async () => {
-    const { listingId } = await liveLaunch(w);
-    const m = await w.signIn();
-    expect((await expectContract("startClaim", await start(m.cookie, listingId), 409)).code).toBe("listing.already_claimed");
+  test("the Maker cannot claim their own listing again: 409 listing.already_claimed", async () => {
+    const { listingId, maker } = await liveLaunch(w);
+    expect((await expectContract("startClaim", await start(maker.cookie, listingId), 409)).code).toBe("listing.already_claimed");
+  });
+  test("whoever proves the website takes a listing somebody else submitted, with its launches (ADR-0022)", async () => {
+    const { listingId, launchId, maker } = await liveLaunch(w);
+    const real = await w.signIn();
+    const c: any = await expectContract("startClaim", await start(real.cookie, listingId), 201);
+    const l = (await w.repos.listings.get(listingId))!;
+    w.pages[l.website_url!] = metaOf(c.code);
+    await expectContract("checkClaim", await check(real.cookie, c.id), 200);
+    expect((await w.repos.listings.get(listingId))!.maker_id).toBe(real.account.id);
+    expect((await w.repos.launches.get(launchId))!.maker_id).toBe(real.account.id);
+    expect(w.d1.raw.query("select kind from notice where account_id = ?").all(maker.account.id)).toEqual([{ kind: "claimed" }]);
   });
   test("401 anonymous, 403 banned (OQ-API-1, built as the contract says), 404 unknown listing or someone else's claim", async () => {
     const id = await seeded();
@@ -119,7 +129,7 @@ describe("proof must come from the listing's own website (review 27)", () => {
     w.pages[`https://apps.example.test/app/${id}`] = `<p>a review that says ${c.code}</p>`;
     expect((await expectContract("checkClaim", await check(m.cookie, c.id), 409)).code).toBe("claim.proof_missing");
   });
-  test("two people with open claims: the first proof wins and the second is told it is claimed", async () => {
+  test("two people with open claims: the one who proves the website last holds it", async () => {
     const id = await seeded();
     const a = await w.signIn();
     const b = await w.signIn();
@@ -127,8 +137,8 @@ describe("proof must come from the listing's own website (review 27)", () => {
     const cb: any = await (await start(b.cookie, id)).json();
     w.pages[`https://${id}.example.test`] = `${metaOf(ca.code)}${metaOf(cb.code)}`;
     await expectContract("checkClaim", await check(a.cookie, ca.id), 200);
-    expect((await expectContract("checkClaim", await check(b.cookie, cb.id), 409)).code).toBe("listing.already_claimed");
-    expect((await w.repos.listings.get(id))!.maker_id).toBe(a.account.id);
+    await expectContract("checkClaim", await check(b.cookie, cb.id), 200);
+    expect((await w.repos.listings.get(id))!.maker_id).toBe(b.account.id);
   });
   test("the badge check is held to the same rule", async () => {
     const { listingId, maker } = await liveLaunch(w);

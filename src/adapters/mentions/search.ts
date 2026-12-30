@@ -2,7 +2,7 @@
 // The endpoint shapes are those the two services document publicly; they are kept in this one module.
 import type { GuardedFetcher } from "../fetcher/guarded-fetch";
 
-export interface FoundMention { source: "hacker_news" | "bluesky"; author: string | null; title: string | null; url: string; posted_at: number }
+export interface FoundMention { source: "hacker_news" | "bluesky" | "flisk"; author: string | null; title: string | null; url: string; posted_at: number }
 export type SourceRead = { kind: "ok"; items: FoundMention[] } | { kind: "unavailable" };
 
 export const hnUrl = (q: string) => `https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=10&query=${encodeURIComponent(q)}`;
@@ -45,4 +45,31 @@ export async function searchBluesky(f: GuardedFetcher, q: string): Promise<Sourc
   } catch {
     return { kind: "unavailable" };
   }
+}
+
+/** Pages of the Flisk blog and the repos each one lists (ADR-0023). One small file of ours, not a search. */
+export const FLISK_STORIES = "https://flisk.si/blog/stories.json";
+export interface FliskStory { url: string; title: string; date: string; repos: string[] }
+
+export async function readFliskStories(f: GuardedFetcher): Promise<FliskStory[]> {
+  const res = await f.fetchPublic(FLISK_STORIES);
+  if (!res.ok) return [];
+  try {
+    const items = JSON.parse(res.text)?.items;
+    if (!Array.isArray(items)) return [];
+    return items.filter((s: any) => typeof s?.url === "string" && s.url.startsWith("https://flisk.si/blog/") && typeof s.title === "string" && !Number.isNaN(Date.parse(s.date)) && Array.isArray(s.repos));
+  } catch {
+    return [];
+  }
+}
+
+/** The newest three pages that list this product's repo. The title names the product, as the listing page asks of a mention. */
+export function fliskMentions(stories: FliskStory[], name: string, sourceRepo: string | null): FoundMention[] {
+  const repo = sourceRepo?.toLowerCase().replace(/^https:\/\/(www\.)?github\.com\//, "").replace(/(\.git)?\/*$/, "");
+  if (!repo) return [];
+  return stories
+    .filter((s) => s.repos.some((r) => typeof r === "string" && r.toLowerCase() === repo))
+    .sort((a, b) => Date.parse(b.date) - Date.parse(a.date))
+    .slice(0, 3)
+    .map((s) => ({ source: "flisk" as const, author: "Flisk blog", title: clip(`${name} on the Flisk blog: ${s.title}`, 200), url: s.url, posted_at: Date.parse(s.date) }));
 }

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test } from "bun:test";
-import { bskyUrl, hnUrl } from "../../src/adapters/mentions/search";
+import { bskyUrl, FLISK_STORIES, fliskMentions, hnUrl } from "../../src/adapters/mentions/search";
 import { ptDay, weekKey } from "../../src/domain/launch/calendar";
 import { badgeRecheck } from "../../src/jobs/badge-recheck";
 import type { JobCtx } from "../../src/jobs/job-run";
@@ -140,6 +140,15 @@ describe("mentions (AC-29)", () => {
     const again = ctx();
     await mentions(again);
     expect(again.fetcher.used()).toBe(0);
+  });
+  test("a Flisk blog page that lists the product's repo is a mention that names the product", () => {
+    const story = (n: number, repos: string[]) => ({ url: `https://flisk.si/blog/daily-2026-12-0${n}/`, title: "Rising today", date: `2026-12-0${n}`, repos });
+    const stories = [story(1, ["Me/Thing"]), story(2, ["me/thing"]), story(3, ["me/thing"]), story(4, ["me/thing"]), story(5, ["other/thing"])];
+    const got = fliskMentions(stories, "Thing", "https://github.com/me/thing");
+    expect(got.map((m) => m.url.slice(-3, -1))).toEqual(["04", "03", "02"]);
+    expect(got[0]).toMatchObject({ source: "flisk", title: "Thing on the Flisk blog: Rising today" });
+    expect(fliskMentions(stories, "Thing", null)).toEqual([]);
+    expect(new URL(FLISK_STORIES).host).toBe("flisk.si");
   });
   test("Bluesky is searched on the host that answers without a sign-in", () => {
     expect(new URL(bskyUrl("voto.flisk.si")).host).toBe("api.bsky.app"); // public.api.bsky.app refuses searchPosts with a 403

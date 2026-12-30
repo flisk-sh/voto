@@ -1,5 +1,5 @@
 import type { ListingRow } from "../adapters/d1/types";
-import { type SourceRead, searchBluesky, searchHackerNews } from "../adapters/mentions/search";
+import { type FliskStory, fliskMentions, readFliskStories, type SourceRead, searchBluesky, searchHackerNews } from "../adapters/mentions/search";
 import { addDays, ptDay, weekKey } from "../domain/launch/calendar";
 import { budgetLeft, type JobCtx, once, RESERVE, UNIT_COST } from "./job-run";
 
@@ -18,10 +18,11 @@ const hostOf = (u: string | null) => {
   }
 };
 
-async function search(ctx: JobCtx, l: ListingRow) {
+async function search(ctx: JobCtx, l: ListingRow, stories: () => Promise<FliskStory[]>) {
   const q = hostOf(l.website_url) ?? l.name; // the website is the more exact search; the name is the fallback
   const reads: SourceRead[] = [await searchHackerNews(ctx.fetcher, q), await searchBluesky(ctx.fetcher, q)];
-  const found = reads.flatMap((r) => (r.kind === "ok" ? r.items : []));
+  const ours = l.source_repo ? fliskMentions(await stories(), l.name, l.source_repo) : [];
+  const found = [...ours, ...reads.flatMap((r) => (r.kind === "ok" ? r.items : []))];
   if (found.length) await ctx.deps.repos.listings.saveMentions(l.id, found, ctx.now); // known URLs are skipped
   if (reads.some((r) => r.kind === "unavailable")) throw new Error("a discussion site was unavailable"); // retried on a later tick; 3 in a row is dead for the slot
 }
@@ -36,9 +37,11 @@ export async function mentions(ctx: JobCtx): Promise<void> {
     [await ctx.deps.repos.listings.mentionsDue("recent", from, today, hour, Math.min(MENTION_BATCH, Math.max(1, Math.floor((budgetLeft(ctx) - RESERVE) / UNIT_COST)))), hour],
     [await ctx.deps.repos.listings.mentionsDue("other", from, today, week, Math.min(MENTION_BATCH, Math.max(1, Math.floor((budgetLeft(ctx) - RESERVE) / UNIT_COST)))), week],
   ];
+  let read: Promise<FliskStory[]> | undefined; // read once a tick, and only when a listing has a repo
+  const stories = () => (read ??= readFliskStories(ctx.fetcher));
   for (const [listings, slot] of plans)
     for (const l of listings) {
-      if (ctx.fetcher.remaining() < SOURCE_CALLS || budgetLeft(ctx) < UNIT_COST + RESERVE) return; // mentions are the first to be dropped when the budget is tight
-      await once(ctx, "mentions", `${l.id}:${slot}`, () => search(ctx, l), { maxAttempts: MENTION_MAX_FAILURES, backoffMs: MENTION_BACKOFF_MS });
+      if (ctx.fetcher.remaining() < SOURCE_CALLS + 1 || budgetLeft(ctx) < UNIT_COST + RESERVE) return; // mentions are the first to be dropped when the budget is tight
+      await once(ctx, "mentions", `${l.id}:${slot}`, () => search(ctx, l, stories), { maxAttempts: MENTION_MAX_FAILURES, backoffMs: MENTION_BACKOFF_MS });
     }
 }

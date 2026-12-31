@@ -123,7 +123,7 @@ export function MyLaunchesView(v: MyLaunchesViewProps) {
             </HStack>
             <TabList value={tab} onChange={() => {}} hasDivider>
               {TABS.map((t) => (
-                <TabItem key={t.id} value={t.id} label={v.rows.length ? `${t.label} ${v.rows.filter((r) => inTab(r, t.id)).length}` : t.label} href={t.id === "all" ? "/me/launches" : `/me/launches?tab=${t.id}`} />
+                <TabItem key={t.id} value={t.id} label={v.rows.length ? `${t.label} ${v.rows.filter((r) => inTab(r, t.id)).length}` : t.label} href={t.id === "all" ? "/me/launches" : `/me/launches/${t.id}`} />
               ))}
             </TabList>
             {v.state === "loading" ? (

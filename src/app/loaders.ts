@@ -190,7 +190,14 @@ export async function submitFormLoader({ request, context }: LoaderArgs): Promis
 }
 
 /** SCR-07. The Maker's launches through the API; a changed price is read per listing so the page can ask for the update (AC-19). */
-export async function myLaunchesLoader({ request, context }: LoaderArgs): Promise<MyLaunchesLoaderData> {
+export async function myLaunchesLoader({ request, context, params }: LoaderArgs): Promise<MyLaunchesLoaderData> {
+  // Each tab has its own path (.github ADR-0024); `?tab=`, the address before, leads there.
+  const url = new URL(request.url);
+  const old = url.searchParams.get("tab");
+  if (old !== null) {
+    url.searchParams.delete("tab");
+    throw redirect(`/me/launches${["scheduled", "live", "past"].includes(old) ? `/${old}` : ""}${url.search}`, 301);
+  }
   const me = await loadMe(context);
   if (!me) throw toSignIn(request);
   const res = await api<{ items: { launch: Omit<MyLaunchRow, "listing_name">; listing_name: string }[] }>(context, "GET", "/api/v1/me/launches?limit=100");
@@ -201,7 +208,8 @@ export async function myLaunchesLoader({ request, context }: LoaderArgs): Promis
   const logos = new Map(mine.map((l) => [l.id, l.logo_url]));
   const sites = new Map(mine.map((l) => [l.id, l.website_url]));
   const rows = items.map((i) => ({ ...i.launch, listing_name: i.listing_name, logo_url: logos.get(i.launch.listing_id) ?? null, website_url: sites.get(i.launch.listing_id) ?? null, needs_day: i.launch.state === "scheduled" && (dayStates.get(i.launch.day) ?? "scheduled") !== "scheduled" }));
-  const tab = new URL(request.url).searchParams.get("tab");
+  const tab = params?.tab;
+  if (tab && !["scheduled", "live", "past"].includes(tab)) throw redirect("/me/launches");
   const changed: MyLaunchesLoaderData["changed"] = mine.filter((l) => l.price_status === "changed").map((l) => ({ listing_id: l.id, name: l.name }));
   // a claimed product with no launch yet is on no other page of its Maker: without it here a claim looks lost
   const launched = new Set(items.map((i) => i.launch.listing_id));

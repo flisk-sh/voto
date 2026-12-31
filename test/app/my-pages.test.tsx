@@ -240,3 +240,9 @@ describe("the three screens through the loaders", () => {
     expect(launchId).toBeTruthy();
   });
 });
+
+test("the old address of a tab leads to its path", async () => {
+  const { myLaunchesLoader } = await import("../../src/app/loaders");
+  const answer = await myLaunchesLoader({ request: new Request("https://voto.flisk.si/me/launches?tab=live&lang=uk"), context: {} as never, params: {} } as never).catch((r: Response) => r);
+  expect([(answer as Response).status, (answer as Response).headers.get("location")]).toEqual([301, "/me/launches/live?lang=uk"]);
+});

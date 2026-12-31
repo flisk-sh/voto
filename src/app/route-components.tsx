@@ -24,7 +24,7 @@ export const routeComponents = [
   { id: "SCR-04", path: "/sign-in", Component: SignInRoute, ErrorBoundary: RouteError },
   { id: "SCR-05", path: "/submit", Component: SubmitLinkRoute, ErrorBoundary: RouteError },
   { id: "SCR-06", path: "/submit/form", Component: SubmitFormRoute, ErrorBoundary: RouteError },
-  { id: "SCR-07", path: "/me/launches", Component: MyLaunchesRoute, ErrorBoundary: RouteError },
+  { id: "SCR-07", path: "/me/launches/:tab?", Component: MyLaunchesRoute, ErrorBoundary: RouteError },
   { id: "SCR-08", path: "/me/launches/:launchId/results", Component: MyResultsRoute, ErrorBoundary: RouteError },
   { id: "SCR-09", path: "/me/launches/:launchId/badge", Component: BadgeRoute, ErrorBoundary: RouteError },
   { id: "SCR-10", path: "/claim/:listingId", Component: ClaimRoute, ErrorBoundary: RouteError },

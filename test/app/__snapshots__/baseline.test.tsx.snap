@@ -957,7 +957,7 @@ exports[`markup baseline SCR-07 my launches 1`] = `
 <span data-selected="selected">
 </span>
 </a>
-<a data-astryx-pressable="" data-astryx-edge-comp="" data-tab-value="scheduled" tabindex="-1" href="/me/launches?tab=scheduled">
+<a data-astryx-pressable="" data-astryx-edge-comp="" data-tab-value="scheduled" tabindex="-1" href="/me/launches/scheduled">
 <span aria-hidden="true">
 </span>
 <span>
@@ -967,7 +967,7 @@ exports[`markup baseline SCR-07 my launches 1`] = `
 <span>
 </span>
 </a>
-<a data-astryx-pressable="" data-astryx-edge-comp="" data-tab-value="live" tabindex="-1" href="/me/launches?tab=live">
+<a data-astryx-pressable="" data-astryx-edge-comp="" data-tab-value="live" tabindex="-1" href="/me/launches/live">
 <span aria-hidden="true">
 </span>
 <span>
@@ -977,7 +977,7 @@ exports[`markup baseline SCR-07 my launches 1`] = `
 <span>
 </span>
 </a>
-<a data-astryx-pressable="" data-astryx-edge-comp="" data-tab-value="past" tabindex="-1" href="/me/launches?tab=past">
+<a data-astryx-pressable="" data-astryx-edge-comp="" data-tab-value="past" tabindex="-1" href="/me/launches/past">
 <span aria-hidden="true">
 </span>
 <span>

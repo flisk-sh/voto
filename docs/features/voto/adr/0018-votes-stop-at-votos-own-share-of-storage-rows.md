@@ -45,3 +45,9 @@ Rows per call, measured in Cloudflare's local runtime on a day with 5,000 votes:
 ## Links
 
 - Related ADR: ADR-0001, ADR-0003, ADR-0017
+
+## Added 1 January 2027: requests count too
+
+The account also has 100,000 Durable Object requests a day, and every alarm is one. A day's object set its alarm to the wipe time again after
+the wipe, so it woke without end and used 111,429 requests, which stopped every object of the account until midnight UTC. An object now sets an
+alarm only while something is left to wake for (`test/adapters/dayvotes/alarm-after-wipe.test.ts`).

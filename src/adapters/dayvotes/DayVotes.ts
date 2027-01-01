@@ -58,6 +58,7 @@ export class DayVotes {
   }
   async #rearm(store: DayVotesStore) {
     const at = store.nextAlarmAt();
+    if (at === null) return; // nothing is left to wake for
     if ((await this.state.storage.getAlarm?.()) === at) return; // setting it again would write a row for every vote
     await this.state.storage.setAlarm(at);
   }

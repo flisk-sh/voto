@@ -175,17 +175,22 @@ export class DayVotesStore {
   }
 
   runDeleteAlarm(): void {
-    if (this.now() > this.#deleteAfter()) {
+    if (this.now() >= this.#deleteAfter()) {
       this.sql.exec("delete from vote");
       this.sql.exec("delete from vote_score");
     }
   }
 
-  /** The next time this object must wake: lock, then the day end (scoring), then deletion. */
-  nextAlarmAt(): number {
+  /**
+   * The next time this object must wake: lock, then the day end (scoring), then deletion. Null once the votes are wiped: an alarm set
+   * to a time that has passed fires at once, and here it would do so without end.
+   */
+  nextAlarmAt(): number | null {
     const s = this.#state();
     if (s === "open") return voteLockAt(this.day);
     if (s === "locked") return dayEndsAt(this.day);
-    return this.#deleteAfter();
+    const wipe = this.#deleteAfter();
+    if (this.now() >= wipe && !this.sql.exec("select 1 from vote limit 1").toArray().length) return null;
+    return wipe;
   }
 }
